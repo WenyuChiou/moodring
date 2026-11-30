@@ -4188,7 +4188,8 @@
     "2026-11-23",
     "2026-11-24",
     "2026-11-25",
-    "2026-11-27"
+    "2026-11-27",
+    "2026-11-30"
   ],
   "us_score": [
     75.9,
@@ -8379,7 +8380,8 @@
     45.3,
     41.6,
     42.0,
-    50.0
+    50.0,
+    null
   ],
   "tw_score": [
     84.1,
@@ -12570,7 +12572,8 @@
     null,
     null,
     null,
-    null
+    null,
+    24.2
   ],
   "divergence": [
     8.3,
@@ -16693,6 +16696,7 @@
     null,
     null,
     4.8,
+    null,
     null,
     null,
     null,
@@ -22424,7 +22428,7 @@
     134.95,
     136.51,
     136.74,
-    136.55,
+    136.54,
     135.77,
     135.33,
     135.83,
@@ -22631,7 +22635,7 @@
     155.35,
     156.15,
     156.41,
-    156.58,
+    156.59,
     156.5,
     156.82,
     157.84,
@@ -22996,7 +23000,7 @@
     175.68,
     175.59,
     173.95,
-    174.36,
+    174.35,
     173.67,
     171.25,
     169.32,
@@ -23079,7 +23083,7 @@
     166.85,
     167.67,
     167.81,
-    170.51,
+    170.52,
     170.3,
     170.02,
     171.0,
@@ -23365,7 +23369,7 @@
     205.68,
     205.86,
     205.41,
-    205.92,
+    205.93,
     206.0,
     205.75,
     205.99,
@@ -23541,7 +23545,7 @@
     239.44,
     239.88,
     240.42,
-    240.05,
+    240.06,
     241.81,
     243.38,
     242.55,
@@ -24085,7 +24089,7 @@
     270.47,
     249.35,
     262.25,
-    249.46,
+    249.47,
     225.6,
     244.88,
     218.09,
@@ -24176,7 +24180,7 @@
     294.69,
     295.54,
     297.93,
-    298.56,
+    298.57,
     300.26,
     296.68,
     294.77,
@@ -24334,7 +24338,7 @@
     353.29,
     348.92,
     355.33,
-    353.56,
+    353.57,
     358.61,
     360.85,
     364.5,
@@ -24636,7 +24640,7 @@
     369.39,
     378.22,
     376.69,
-    384.44,
+    384.43,
     368.94,
     366.68,
     366.84,
@@ -25061,7 +25065,7 @@
     469.5,
     470.01,
     472.57,
-    471.96,
+    471.97,
     475.7,
     475.33,
     467.58,
@@ -25072,7 +25076,7 @@
     482.32,
     482.53,
     485.32,
-    485.11,
+    485.1,
     478.42,
     482.77,
     486.1,
@@ -25153,7 +25157,7 @@
     513.24,
     519.34,
     519.33,
-    518.7,
+    518.69,
     520.3,
     521.55,
     525.83,
@@ -25332,7 +25336,7 @@
     588.38,
     585.7,
     582.79,
-    583.08,
+    583.09,
     573.78,
     582.73,
     572.52,
@@ -30147,7 +30151,9 @@
     "2026-11-23",
     "2026-11-24",
     "2026-11-25",
-    "2026-11-26"
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30"
   ],
   "twii": [
     4698.29,
@@ -34521,7 +34527,9 @@
     36811.89,
     40122.35,
     38195.43,
-    39151.81
+    39151.81,
+    39308.08,
+    40584.55
   ],
   "tsmc_dates": [
     "2009-01-02",
@@ -38903,7 +38911,9 @@
     "2026-11-23",
     "2026-11-24",
     "2026-11-25",
-    "2026-11-26"
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30"
   ],
   "tsmc": [
     25.5,
@@ -41049,7 +41059,7 @@
     175.33,
     176.14,
     175.33,
-    176.95,
+    176.94,
     176.14,
     176.54,
     176.54,
@@ -42013,7 +42023,7 @@
     532.68,
     540.88,
     545.43,
-    550.89,
+    550.9,
     559.09,
     558.18,
     552.72,
@@ -42053,7 +42063,7 @@
     542.43,
     547.91,
     547.91,
-    544.25,
+    544.26,
     539.68,
     539.68,
     541.51,
@@ -42547,8 +42557,8 @@
     524.71,
     529.48,
     530.43,
-    531.38,
-    531.38,
+    531.39,
+    531.39,
     544.74,
     545.7,
     554.28,
@@ -42747,7 +42757,7 @@
     916.91,
     909.17,
     859.84,
-    872.41,
+    872.42,
     887.89,
     869.51,
     874.35,
@@ -42944,11 +42954,11 @@
     1042.99,
     1067.59,
     1067.59,
-    1072.51,
+    1072.5,
     1067.59,
     1062.67,
     1062.67,
-    1072.51,
+    1072.5,
     1082.34,
     1082.34,
     1077.42,
@@ -43285,7 +43295,9 @@
     2030.0,
     2230.0,
     2150.0,
-    2145.0
+    2145.0,
+    2180.0,
+    2230.0
   ],
   "nikkei_dates": [
     "2009-01-05",
@@ -47660,7 +47672,9 @@
     "2026-11-20",
     "2026-11-24",
     "2026-11-25",
-    "2026-11-26"
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30"
   ],
   "nikkei": [
     9043.12,
@@ -52035,7 +52049,9 @@
     56436.65,
     58644.63,
     57011.62,
-    57499.16
+    57499.16,
+    58711.11,
+    59852.15
   ],
   "kospi_dates": [
     "2009-01-02",
@@ -56445,7 +56461,9 @@
     "2026-11-23",
     "2026-11-24",
     "2026-11-25",
-    "2026-11-26"
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30"
   ],
   "kospi": [
     1157.4,
@@ -60855,7 +60873,9 @@
     4708.54,
     5006.03,
     4697.51,
-    4711.21
+    4711.21,
+    4915.68,
+    5112.8
   ],
   "stoxx50_dates": [
     "2009-01-05",
@@ -69848,7 +69868,7 @@
     6089.2
   ],
   "snapshot": {
-    "date": "2026-11-27",
+    "date": "2026-11-30",
     "data_sources": {
       "market_prices": "Yahoo Finance (yfinance)",
       "tw_margin": "FinMind API (TWSE OpenData)",
@@ -69868,14 +69888,14 @@
       "US_10Y_yield": 4.94
     },
     "tw_market": {
-      "TAIEX_close": 39152.0,
-      "TAIEX_RSI14": 48.7,
-      "TAIEX_SMA20": 41157.0,
-      "TAIEX_vs_52w_high_pct": 78.6,
-      "TAIEX_5d_return_pct": 1.89,
-      "TAIEX_20d_return_pct": -15.56,
-      "TSMC_close": null,
-      "TSMC_vs_52w_high_pct": null
+      "TAIEX_close": 40581.0,
+      "TAIEX_RSI14": 44.5,
+      "TAIEX_SMA20": 40644.0,
+      "TAIEX_vs_52w_high_pct": 81.5,
+      "TAIEX_5d_return_pct": 10.24,
+      "TAIEX_20d_return_pct": -9.66,
+      "TSMC_close": 2225.0,
+      "TSMC_vs_52w_high_pct": 86.1
     },
     "tw_retail_indicators": {
       "margin_balance": 8724920,
@@ -69887,25 +69907,25 @@
       "foreign_consecutive_days": 10,
       "foreign_consecutive_direction": "sell",
       "TSMC_margin_balance": 28191,
-      "TSMC_margin_30d_change_pct": -14.23
+      "TSMC_margin_30d_change_pct": -17.35
     },
     "jp_market": {
-      "NIKKEI_close": 57499.16,
-      "NIKKEI_RSI14": 40.3,
-      "NIKKEI_SMA20": 60235.77,
-      "NIKKEI_vs_52w_high_pct": 79.5,
-      "NIKKEI_5d_return_pct": -2.58,
-      "NIKKEI_20d_return_pct": -9.12,
-      "jp_moodring_score": 20.5
+      "NIKKEI_close": 59833.2,
+      "NIKKEI_RSI14": 53.4,
+      "NIKKEI_SMA20": 59732.3,
+      "NIKKEI_vs_52w_high_pct": 82.7,
+      "NIKKEI_5d_return_pct": 6.02,
+      "NIKKEI_20d_return_pct": -7.46,
+      "jp_moodring_score": 21.4
     },
     "kr_market": {
-      "KOSPI_close": 4711.21,
-      "KOSPI_RSI14": 41.4,
-      "KOSPI_SMA20": 5195.0,
-      "KOSPI_vs_52w_high_pct": 51.7,
-      "KOSPI_5d_return_pct": -8.3,
-      "KOSPI_20d_return_pct": -20.66,
-      "kr_moodring_score": 14.6
+      "KOSPI_close": 5113.56,
+      "KOSPI_RSI14": 47.1,
+      "KOSPI_SMA20": 5116.97,
+      "KOSPI_vs_52w_high_pct": 56.1,
+      "KOSPI_5d_return_pct": 8.6,
+      "KOSPI_20d_return_pct": -12.72,
+      "kr_moodring_score": 18.1
     },
     "eu_market": {
       "STOXX50_close": 6089.2,
@@ -69917,13 +69937,13 @@
       "eu_moodring_score": 49.3
     },
     "global_context": {
-      "Gold": 3668.0,
-      "USDJPY": 159.57,
-      "USDTWD": 32.97
+      "Gold": 3717.0,
+      "USDJPY": 159.45,
+      "USDTWD": 32.93
     }
   },
   "agents": {
-    "date": "2026-11-27",
+    "date": "2026-11-30",
     "generated_by": "Claude (claude-opus-4-6)",
     "data_sources": {
       "market_prices": "Yahoo Finance (yfinance)",
@@ -69933,7 +69953,7 @@
       "behavioral_theory": "Prospect Theory (Kahneman & Tversky, 1979), Herding Model (Banerjee, 1992)"
     },
     "us_base_score": 50.0,
-    "tw_base_score": 20.2,
+    "tw_base_score": 24.2,
     "us_agent": {
       "adjusted_score_delta": -1,
       "sentiment_level": "NEUTRAL",
@@ -69948,7 +69968,7 @@
       ],
       "what_quant_misses": "252 天分位把 86.2 讀成偏熱，但有兩件事它算不進去。一是這波往上是幾根權值大陽線拉的，量能沒跟上，價量背離被平均值抹平。二是這週 Fed 點陣圖，利率預期一動估值分母先變，這種事件風險不在歷史分位裡。分數只講你站多高，不會告訴你退潮那天跌得多急。",
       "forward_outlook": "美股 Moodring 50.0，中性，多空都有道理；五天衝了 +9.7 分，FOMO 蠻濃；SPY RSI 47.7，方向不明，觀望為主；VIX 23.8，還是有點緊張，不算穩；10Y 殖利率 4.94%，算高，估值壓力在；SPY 能不能守住 SMA20 (738) 蠻關鍵的。",
-      "narrative_en": "SPY at 728. RSI 47.7 (neutral). 5d return +1.7%. 20d return -5.3%. Moodring score 50.0 (neutral — no strong directional signal). VIX at 23.81 (elevated). Gold $3,668.",
+      "narrative_en": "SPY at 728. RSI 47.7 (neutral). 5d return +1.7%. 20d return -5.3%. Moodring score 50.0 (neutral — no strong directional signal). VIX at 23.81 (elevated). Gold $3,717.",
       "narrative_tw": "最近美股 SPY 728漲漲跌跌，VIX 23.8，近 5 日 +1.7%，WSB 板也安靜了很多...沒有 meme stock 爆發，也沒有大崩盤，就這樣橫著。繼續 diamond hands 好了，等真正的訊號出來再說。FOMO 上車虧過一次就夠了。",
       "key_factors_tw": [
         "RSI 47.7 中性偏弱 — 無強力技術訊號",
@@ -69962,11 +69982,11 @@
       "action_thresholds": {
         "market": "us",
         "lookback_days": 252,
-        "sample_size": 217,
-        "computed_at": "2026-11-27",
+        "sample_size": 216,
+        "computed_at": "2026-11-30",
         "p20": 44.5,
-        "p40": 55.8,
-        "p60": 72.5,
+        "p40": 56.2,
+        "p60": 72.6,
         "p80": 82.3,
         "fallback": false
       },
@@ -69976,24 +69996,24 @@
       "adjusted_score_delta": 2,
       "sentiment_level": "EXTREME_FEAR",
       "conviction": "MEDIUM",
-      "narrative": "慘了！台股 39152 跌不停，三大法人連賣 10 天，台積電 nan 也在跌...PTT stock 板一片哀號，大家都在說要畢業了。我的融資快要斷頭，朋友說要停損，但我捨不得割，繼續套牢下去。這次真的是韭菜了。",
+      "narrative": "慘了！台股 40581 跌不停，三大法人連賣 10 天，台積電 2225 也在跌...PTT stock 板一片哀號，大家都在說要畢業了。我的融資快要斷頭，朋友說要停損，但我捨不得割，繼續套牢下去。這次真的是韭菜了。",
       "key_factors": [
-        "台積電融資月增 -14.2% — 融資增速正常",
+        "台積電融資月增 -17.4% — 融資增速正常",
         "融資餘額 5 日 +2.28% — 散戶槓桿擴張",
         "外資賣超 296.3億，連賣 10日 — 外資賣壓持續",
         "散戶估計買超 213億 — 散戶逆勢接刀",
-        "TAIEX RSI 48.7 — 中性偏弱，無自動反彈護盾"
+        "TAIEX RSI 44.5 — 中性偏弱，無自動反彈護盾"
       ],
       "what_quant_misses": "分位把 94.0 讀成極熱，但有兩件事它量不出來。一是外資連買雖到 5 天，方向能不能延續才是盤面關鍵，這比分數更早定生死。二是這波靠指數權值撐、台積電還沒補漲，擴散度不夠，這種結構被單一分數平均掉。台股從中性急拉回貪婪常是幾天內的事，追的人容易買在半山腰，該盯的是籌碼連不連續，不是分數落哪一區。",
-      "forward_outlook": "台股 Moodring 20.2，盤感很差，先躺著比較安全；外資連賣 10 天，等他們翻買再說，至少要連買 2-3 天才算確認；TAIEX SMA20 (41157) 守住才算穩，失守要小心。",
-      "narrative_en": "TAIEX at 39,152. Moodring score 20.2 (extreme fear — historically strong buy signal). Foreign investors net sell TWD 296.3B, 10d consecutive sell. Margin balance 5d change +2.3%. TSMC margin 30d change -14.2%.",
-      "narrative_tw": "慘了！台股 39152 跌不停，三大法人連賣 10 天，台積電 nan 也在跌...PTT stock 板一片哀號，大家都在說要畢業了。我的融資快要斷頭，朋友說要停損，但我捨不得割，繼續套牢下去。這次真的是韭菜了。",
+      "forward_outlook": "台股 Moodring 24.2，盤感很差，先躺著比較安全；外資連賣 10 天，等他們翻買再說，至少要連買 2-3 天才算確認；TAIEX SMA20 (40644) 守住才算穩，失守要小心。",
+      "narrative_en": "TAIEX at 40,581. Moodring score 24.2 (extreme fear — historically strong buy signal). Foreign investors net sell TWD 296.3B, 10d consecutive sell. Margin balance 5d change +2.3%. TSMC margin 30d change -17.4%.",
+      "narrative_tw": "慘了！台股 40581 跌不停，三大法人連賣 10 天，台積電 2225 也在跌...PTT stock 板一片哀號，大家都在說要畢業了。我的融資快要斷頭，朋友說要停損，但我捨不得割，繼續套牢下去。這次真的是韭菜了。",
       "key_factors_tw": [
-        "台積電融資月增 -14.2% — 融資增速正常",
+        "台積電融資月增 -17.4% — 融資增速正常",
         "融資餘額 5 日 +2.28% — 散戶槓桿擴張",
         "外資賣超 296.3億，連賣 10日 — 外資賣壓持續",
         "散戶估計買超 213億 — 散戶逆勢接刀",
-        "TAIEX RSI 48.7 — 中性偏弱，無自動反彈護盾"
+        "TAIEX RSI 44.5 — 中性偏弱，無自動反彈護盾"
       ],
       "watch_for_tw": "外資已連賣 10 日，翻買（連買 2-3 天）才是反彈確認訊號；觀察 TAIEX 能否守住 SMA20 及外資方向性轉變。",
       "action": "積極加碼",
@@ -70001,51 +70021,51 @@
         "market": "tw",
         "lookback_days": 252,
         "sample_size": 133,
-        "computed_at": "2026-11-27",
-        "p20": 41.7,
+        "computed_at": "2026-11-30",
+        "p20": 41.3,
         "p40": 47.2,
         "p60": 71.4,
         "p80": 92.9,
         "fallback": false
       },
-      "cross_market_summary": "TW Moodring 22.2；TAIEX RSI 48.7 中性；外資連賣 10 天（296.3億）；散戶逆勢接刀 213億；台積電融資月減 14.2%。"
+      "cross_market_summary": "TW Moodring 26.2；TAIEX RSI 44.5 中性偏弱；外資連賣 10 天（296.3億）；散戶逆勢接刀 213億；台積電融資月減 17.4%。"
     },
     "summary": {
       "us_final_score": 49.0,
-      "tw_final_score": 22.2,
-      "divergence": 26.8,
-      "cross_market_view": "US (49.0) 和 TW (22.2) 分歧 26.8 — TW 回升至恐懼區，US 仍偏弱。US RSI 47.7 中性，台股 RSI 48.7 中性。TW 外資連賣 10 天（296.3億）；散戶逆勢接刀 213億；台積電融資月減 14.2%。韓股 (14.6) 恐懼區，歐股 Moodring 49.3 仍在中性，RSI 40.6 偏弱。",
+      "tw_final_score": 26.2,
+      "divergence": 22.8,
+      "cross_market_view": "US (49.0) 和 TW (26.2) 分歧 22.8 — TW 回升至恐懼區，US 仍偏弱。US RSI 47.7 中性，台股 RSI 44.5 中性偏弱。TW 外資連賣 10 天（296.3億）；散戶逆勢接刀 213億；台積電融資月減 17.4%。韓股 (18.1) 恐懼區，歐股 Moodring 49.3 仍在中性，RSI 40.6 偏弱。",
       "actionable_signal": "逢低布局 — US RSI 47.7 中性，趨勢持續觀察。 TW 散戶槓桿加速追買+外資賣超，不宜追多。等外資翻買連確認（2-3 天+）再動。"
     },
     "jp_agent": {
       "adjusted_score_delta": 0,
       "sentiment_level": "EXTREME_FEAR",
       "conviction": "MEDIUM",
-      "narrative": "日經 57499 一片慘烈，円高來了，出口股全部在跌...渡邊太太們的外幣部位也虧大了。BOJ 到底要怎麼搞？NISA 帳戶裡的配當股也在縮水，真的要先出場了。",
+      "narrative": "日經 59833 一片慘烈，円高來了，出口股全部在跌...渡邊太太們的外幣部位也虧大了。BOJ 到底要怎麼搞？NISA 帳戶裡的配當股也在縮水，真的要先出場了。",
       "key_factors": [
-        "日經 RSI 40.3 中性",
-        "5 日報酬 -2.6% — 溫和下跌",
-        "20 日報酬 -9.1% — 累積跌幅顯著，逆勢訊號升溫",
-        "USDJPY 159.6 — 日圓偏弱，出口股獲利"
+        "日經 RSI 53.4 中性",
+        "5 日報酬 +6.0% — 小幅反彈",
+        "20 日報酬 -7.5% — 中等回調",
+        "USDJPY 159.4 — 日圓偏弱，出口股獲利"
       ],
       "what_quant_misses": "BOJ 利率決策和日圓套利交易平倉是目前日股最大不確定因素，非技術指標可以量化。日圓一旦快速升值（如 USD/JPY 跌破 155），可能引發套利交易大規模平倉。",
-      "forward_outlook": "日股 Moodring 20.5，怕了，先躺著；五天跌了 -38.8 分，感覺在轉折；USD/JPY 159.6，円安繼續幫出口股衝；RSI 40.3，方向待確認。",
-      "narrative_en": "Nikkei at 57,499. RSI 40.3 (neutral). 5d return -2.6%. 20d return -9.1%. Moodring score 20.5 (extreme fear — historically strong buy signal).",
-      "narrative_tw": "日經 57499 一片慘烈，円高來了，出口股全部在跌...渡邊太太們的外幣部位也虧大了。BOJ 到底要怎麼搞？NISA 帳戶裡的配當股也在縮水，真的要先出場了。",
+      "forward_outlook": "日股 Moodring 21.4，怕了，先躺著；五天跌了 -25.4 分，感覺在轉折；USD/JPY 159.4，円安繼續幫出口股衝；RSI 53.4，方向待確認；近五天 +6.0%，很強，衝勁在。",
+      "narrative_en": "Nikkei at 59,833. RSI 53.4 (neutral). 5d return +6.0%. 20d return -7.5%. Moodring score 21.4 (extreme fear — historically strong buy signal).",
+      "narrative_tw": "日經 59833 一片慘烈，円高來了，出口股全部在跌...渡邊太太們的外幣部位也虧大了。BOJ 到底要怎麼搞？NISA 帳戶裡的配當股也在縮水，真的要先出場了。",
       "key_factors_tw": [
-        "日經 RSI 40.3 中性",
-        "5 日報酬 -2.6% — 溫和下跌",
-        "20 日報酬 -9.1% — 累積跌幅顯著，逆勢訊號升溫",
-        "USDJPY 159.6 — 日圓偏弱，出口股獲利"
+        "日經 RSI 53.4 中性",
+        "5 日報酬 +6.0% — 小幅反彈",
+        "20 日報酬 -7.5% — 中等回調",
+        "USDJPY 159.4 — 日圓偏弱，出口股獲利"
       ],
-      "watch_for_tw": "USD/JPY 159.6 円安，BOJ 什麼時候出手干預是最大不確定；日經 RSI 40.3，等一個方向性突破。",
+      "watch_for_tw": "USD/JPY 159.4 円安，BOJ 什麼時候出手干預是最大不確定；日經 RSI 53.4，等一個方向性突破。",
       "action": "積極加碼",
-      "cross_market_summary": "日經 Moodring 20.5 恐懼；RSI 40.3 偏弱；20 日 -9.1%；USDJPY 159.6 日圓偏弱（利出口）。",
+      "cross_market_summary": "日經 Moodring 21.4 恐懼；RSI 53.4 中性；20 日 -7.5%；USDJPY 159.4 日圓偏弱（利出口）。",
       "action_thresholds": {
         "market": "jp",
         "lookback_days": 252,
         "sample_size": 252,
-        "computed_at": "2026-11-27",
+        "computed_at": "2026-11-30",
         "p20": 47.9,
         "p40": 53.3,
         "p60": 57.2,
@@ -70057,31 +70077,31 @@
       "adjusted_score_delta": 0,
       "sentiment_level": "EXTREME_FEAR",
       "conviction": "MEDIUM",
-      "narrative": "KOSPI 4711 崩盤！三星、海力士一起跌，外資鯨魚在大賣...Naver 股版上 개미（散戶螞蟻）哀鴻遍野，信用交易帳戶紛紛被追繳。三星信仰還撐得住嗎？DRAM 需求真的不行了？先減碼再說。",
+      "narrative": "KOSPI 5114 崩盤！三星、海力士一起跌，外資鯨魚在大賣...Naver 股版上 개미（散戶螞蟻）哀鴻遍野，信用交易帳戶紛紛被追繳。三星信仰還撐得住嗎？DRAM 需求真的不行了？先減碼再說。",
       "key_factors": [
-        "KOSPI RSI 41.4 中性",
-        "5 日報酬 -8.3% — 小幅下跌",
-        "20 日報酬 -20.7% — 中期回調",
-        "Moodring 14.6 — 逆勢買入區間"
+        "KOSPI RSI 47.1 中性",
+        "5 日報酬 +8.6% — 近期走強",
+        "20 日報酬 -12.7% — 中期回調",
+        "Moodring 18.1 — 逆勢買入區間"
       ],
       "what_quant_misses": "三星/SK 海力士記憶體週期、DRAM 現貨價格和韓元匯率是韓股特有催化劑，Z-score 無法量化。AI 記憶體需求預期是近期主要題材。",
-      "forward_outlook": "韓股 Moodring 14.6，怕了，先扛著；KOSPI RSI 41.4，三星/海力士出貨方向是關鍵；近五天 KOSPI -8.3%，跌比較急；KOSPI SMA20 (5195) 能不能守住蠻關鍵。",
-      "narrative_en": "KOSPI at 4,711. RSI 41.4 (neutral). 5d return -8.3%. 20d return -20.7%. Moodring score 14.6 (extreme fear — historically strong buy signal).",
-      "narrative_tw": "KOSPI 4711 崩盤！三星、海力士一起跌，外資鯨魚在大賣...Naver 股版上 개미（散戶螞蟻）哀鴻遍野，信用交易帳戶紛紛被追繳。三星信仰還撐得住嗎？DRAM 需求真的不行了？先減碼再說。",
+      "forward_outlook": "韓股 Moodring 18.1，怕了，先扛著；五天漲了 +11.1 分，衝勁蠻強；KOSPI RSI 47.1，三星/海力士出貨方向是關鍵；近五天 KOSPI +8.6%，追高要小心；KOSPI SMA20 (5117) 能不能守住蠻關鍵。",
+      "narrative_en": "KOSPI at 5,114. RSI 47.1 (neutral). 5d return +8.6%. 20d return -12.7%. Moodring score 18.1 (extreme fear — historically strong buy signal).",
+      "narrative_tw": "KOSPI 5114 崩盤！三星、海力士一起跌，外資鯨魚在大賣...Naver 股版上 개미（散戶螞蟻）哀鴻遍野，信用交易帳戶紛紛被追繳。三星信仰還撐得住嗎？DRAM 需求真的不行了？先減碼再說。",
       "key_factors_tw": [
-        "KOSPI RSI 41.4 中性",
-        "5 日報酬 -8.3% — 小幅下跌",
-        "20 日報酬 -20.7% — 中期回調",
-        "Moodring 14.6 — 逆勢買入區間"
+        "KOSPI RSI 47.1 中性",
+        "5 日報酬 +8.6% — 近期走強",
+        "20 日報酬 -12.7% — 中期回調",
+        "Moodring 18.1 — 逆勢買入區間"
       ],
-      "watch_for_tw": "KOSPI RSI 41.4，三星/SK 海力士 AI 記憶體出貨是最大催化劑；近五天 KOSPI -8.3%，跌比較急，支撐在哪先確認。",
+      "watch_for_tw": "KOSPI RSI 47.1，三星/SK 海力士 AI 記憶體出貨是最大催化劑；近五天 KOSPI +8.6%，衝太快了，追高要謹慎。",
       "action": "積極加碼",
-      "cross_market_summary": "韓股 Moodring 14.6 恐懼；KOSPI RSI 41.4 偏弱；近 5 日 -8.3%；月報酬 -20.7%。",
+      "cross_market_summary": "韓股 Moodring 18.1 恐懼；KOSPI RSI 47.1 中性；近 5 日 +8.6%；月報酬 -12.7%。",
       "action_thresholds": {
         "market": "kr",
         "lookback_days": 252,
         "sample_size": 252,
-        "computed_at": "2026-11-27",
+        "computed_at": "2026-11-30",
         "p20": 49.0,
         "p40": 56.6,
         "p60": 61.6,
@@ -70115,7 +70135,7 @@
         "market": "eu",
         "lookback_days": 252,
         "sample_size": 252,
-        "computed_at": "2026-11-27",
+        "computed_at": "2026-11-30",
         "p20": 46.2,
         "p40": 49.8,
         "p60": 57.4,
@@ -70123,9 +70143,9 @@
         "fallback": false
       }
     },
-    "global_narrative": "2026-11-27：美股 SPY RSI 47.7 中性，VIX 23.81，Moodring 49.0 偏弱中性。台股回升至 Moodring 22.2，TAIEX RSI 48.7，外資連賣 10 天（296.3億），散戶逆勢接刀 213億。日經 Moodring 20.5 恐懼，USDJPY 159.6 日圓偏弱。韓股 Moodring 14.6 由上週恐懼區回落恐懼，KOSPI 近 5 日 -8.3%。歐股 Moodring 49.3 中性，STOXX50 RSI 40.6 偏弱，20 日 -0.7%。整體：US/EU 技術偏空，等外資翻買確認。",
-    "jp_base_score": 20.5,
-    "kr_base_score": 14.6,
+    "global_narrative": "2026-11-30：美股 SPY RSI 47.7 中性，VIX 23.81，Moodring 49.0 偏弱中性。台股回升至 Moodring 26.2，TAIEX RSI 44.5，外資連賣 10 天（296.3億），散戶逆勢接刀 213億。日經 Moodring 21.4 恐懼，USDJPY 159.4 日圓偏弱。韓股 Moodring 18.1 由上週恐懼區回落恐懼，KOSPI 近 5 日 +8.6%。歐股 Moodring 49.3 中性，STOXX50 RSI 40.6 偏弱，20 日 -0.7%。整體：US/EU 技術偏空，等外資翻買確認。",
+    "jp_base_score": 21.4,
+    "kr_base_score": 18.1,
     "eu_base_score": 49.3
   },
   "jp_score": [
@@ -74459,7 +74479,8 @@
     15.7,
     13.1,
     15.4,
-    20.5
+    20.5,
+    21.4
   ],
   "jp_dates": [
     "2009-04-01",
@@ -78788,7 +78809,8 @@
     "2026-11-24",
     "2026-11-25",
     "2026-11-26",
-    "2026-11-27"
+    "2026-11-27",
+    "2026-11-30"
   ],
   "kr_score": [
     53.3,
@@ -83153,7 +83175,8 @@
     19.4,
     9.4,
     12.1,
-    14.6
+    14.6,
+    18.1
   ],
   "kr_dates": [
     "2009-03-30",
@@ -87514,7 +87537,8 @@
     "2026-11-24",
     "2026-11-25",
     "2026-11-26",
-    "2026-11-27"
+    "2026-11-27",
+    "2026-11-30"
   ],
   "eu_score": [
     44.4,
@@ -91958,6 +91982,7 @@
     42.0,
     33.9,
     43.7,
+    49.3,
     49.3
   ],
   "eu_dates": [
@@ -96398,6 +96423,7 @@
     "2026-11-24",
     "2026-11-25",
     "2026-11-26",
-    "2026-11-27"
+    "2026-11-27",
+    "2026-11-30"
   ]
 }

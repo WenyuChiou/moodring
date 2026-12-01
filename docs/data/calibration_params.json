@@ -30,20 +30,18 @@
     "reason": "Auto-recalibrated: IC -0.012 → OOS -0.1619 (in-sample 0.1357) | weights rsi=0.20 high=0.20 mom=0.60 | floor=70.0 h_range=15.0 m_range=10.0"
   },
   "jp": {
-    "rsi_weight": 0.4,
-    "vs_high_weight": 0.4,
-    "momentum_weight": 0.2,
-    "vs_high_floor": 85.0,
+    "rsi_weight": 0.2,
+    "vs_high_weight": 0.2,
+    "momentum_weight": 0.6,
+    "vs_high_floor": 70.0,
     "vs_high_range": 15.0,
-    "momentum_range": 10.0,
-    "calibration_date": "2026-07-01",
-    "ic_at_calibration": 0.0749,
-    "ic_insample": 0.2026,
-    "ic_oos": -0.3793,
-    "ic_estimated_post": -0.3793,
-    "reason": "Auto-recalibrated: IC 0.0749 → OOS -0.3793 (in-sample 0.2026) | weights rsi=0.40 high=0.40 mom=0.20 | floor=85.0 h_range=15.0 m_range=10.0",
-    "last_checked": "2026-11-01",
-    "health_at_check": "poor"
+    "momentum_range": 15.0,
+    "calibration_date": "2026-12-01",
+    "ic_at_calibration": 0.0064,
+    "ic_insample": -0.1908,
+    "ic_oos": -0.4272,
+    "ic_estimated_post": -0.4272,
+    "reason": "Auto-recalibrated: IC 0.0064 → OOS -0.4272 (in-sample -0.1908) | weights rsi=0.20 high=0.20 mom=0.60 | floor=70.0 h_range=15.0 m_range=15.0"
   },
   "kr": {
     "rsi_weight": 0.33,

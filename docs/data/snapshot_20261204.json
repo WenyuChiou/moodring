@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-04",
+  "data_sources": {
+    "market_prices": "Yahoo Finance (yfinance)",
+    "tw_margin": "FinMind API (TWSE OpenData)",
+    "tw_institutional": "FinMind API (三大法人)",
+    "scoring_method": "Linear floor-range normalization with RSI and momentum components",
+    "behavioral_params": "Kahneman & Tversky (1979), Banerjee (1992)"
+  },
+  "us_market": {
+    "SPY_close": null,
+    "SPY_RSI14": 42.9,
+    "SPY_SMA20": null,
+    "SPY_SMA60": null,
+    "SPY_vs_52w_high_pct": null,
+    "SPY_5d_return_pct": null,
+    "SPY_20d_return_pct": null,
+    "VIX": 18.46,
+    "US_10Y_yield": 5.08
+  },
+  "tw_market": {
+    "TAIEX_close": 41929.0,
+    "TAIEX_RSI14": 45.2,
+    "TAIEX_SMA20": 40516.0,
+    "TAIEX_vs_52w_high_pct": 84.2,
+    "TAIEX_5d_return_pct": 7.09,
+    "TAIEX_20d_return_pct": 0.85,
+    "TSMC_close": 2310.0,
+    "TSMC_vs_52w_high_pct": 89.4
+  },
+  "tw_retail_indicators": {
+    "margin_balance": 8595094,
+    "margin_5d_change_pct": -1.49,
+    "margin_5d_trend": "DECREASING",
+    "institutional_net_TWD": 508.4,
+    "retail_net_est_TWD": -508.4,
+    "foreign_net_TWD": 343.8,
+    "foreign_consecutive_days": 1,
+    "foreign_consecutive_direction": "buy",
+    "TSMC_margin_balance": 26415,
+    "TSMC_margin_30d_change_pct": -23.21
+  },
+  "jp_market": {
+    "NIKKEI_close": 61984.67,
+    "NIKKEI_RSI14": 53.9,
+    "NIKKEI_SMA20": 59464.81,
+    "NIKKEI_vs_52w_high_pct": 85.7,
+    "NIKKEI_5d_return_pct": 7.8,
+    "NIKKEI_20d_return_pct": -0.33,
+    "jp_moodring_score": 59.5
+  },
+  "kr_market": {
+    "KOSPI_close": 5668.25,
+    "KOSPI_RSI14": 57.6,
+    "KOSPI_SMA20": 5101.62,
+    "KOSPI_vs_52w_high_pct": 62.2,
+    "KOSPI_5d_return_pct": 20.31,
+    "KOSPI_20d_return_pct": 5.28,
+    "kr_moodring_score": 41.3
+  },
+  "eu_market": {
+    "STOXX50_close": 6210.59,
+    "STOXX50_RSI14": 41.3,
+    "STOXX50_SMA20": 6174.35,
+    "STOXX50_vs_52w_high_pct": 94.8,
+    "STOXX50_5d_return_pct": 5.36,
+    "STOXX50_20d_return_pct": -0.88,
+    "eu_moodring_score": 58.4
+  },
+  "global_context": {
+    "Gold": 3762.0,
+    "USDJPY": 160.96,
+    "USDTWD": 32.95
+  }
+}

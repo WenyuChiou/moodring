@@ -2,22 +2,22 @@
   "us": {
     "market": "us",
     "lookback_days": 252,
-    "sample_size": 216,
+    "sample_size": 217,
     "computed_at": "2026-12-10",
-    "p20": 44.5,
-    "p40": 57.2,
-    "p60": 72.6,
+    "p20": 44.4,
+    "p40": 56.6,
+    "p60": 72.5,
     "p80": 82.3,
     "fallback": false
   },
   "tw": {
     "market": "tw",
     "lookback_days": 252,
-    "sample_size": 125,
+    "sample_size": 124,
     "computed_at": "2026-12-10",
-    "p20": 40.8,
-    "p40": 48.5,
-    "p60": 74.5,
+    "p20": 41.1,
+    "p40": 48.9,
+    "p60": 74.8,
     "p80": 93.1,
     "fallback": false
   },
@@ -26,7 +26,7 @@
     "lookback_days": 252,
     "sample_size": 252,
     "computed_at": "2026-12-10",
-    "p20": 48.2,
+    "p20": 47.9,
     "p40": 53.3,
     "p60": 57.2,
     "p80": 61.2,
@@ -54,5 +54,5 @@
     "p80": 74.6,
     "fallback": false
   },
-  "generated_at": "2026-12-10T01:36:48+00:00"
+  "generated_at": "2026-12-10T21:04:38+00:00"
 }

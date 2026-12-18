@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "generated_by": "Claude (claude-opus-4-6)",
   "data_sources": {
     "market_prices": "Yahoo Finance (yfinance)",
@@ -9,87 +9,87 @@
     "behavioral_theory": "Prospect Theory (Kahneman & Tversky, 1979), Herding Model (Banerjee, 1992)"
   },
   "us_base_score": 47.3,
-  "tw_base_score": 17.7,
+  "tw_base_score": 58.1,
   "us_agent": {
     "adjusted_score_delta": -1,
     "sentiment_level": "NEUTRAL",
     "conviction": "HIGH",
-    "narrative": "最近美股 SPY 719漲漲跌跌，VIX 20.3，近 5 日 +2.2%，WSB 板也安靜了很多...沒有 meme stock 爆發，也沒有大崩盤，就這樣橫著。繼續 diamond hands 好了，等真正的訊號出來再說。FOMO 上車虧過一次就夠了。",
+    "narrative": "最近美股 SPY nan漲漲跌跌，VIX 20.4，近 5 日 +nan%，WSB 板也安靜了很多...沒有 meme stock 爆發，也沒有大崩盤，就這樣橫著。繼續 diamond hands 好了，等真正的訊號出來再說。FOMO 上車虧過一次就夠了。",
     "key_factors": [
-      "RSI 45.5 中性偏弱 — 無強力技術訊號",
-      "VIX 20.3 偏高未破 30 — 恐慌升溫但非極端",
-      "20 日報酬 -1.5% — 溫和回調",
+      "RSI 30.0 接近超賣 — 技術支撐區間",
+      "VIX 20.4 偏高未破 30 — 恐慌升溫但非極端",
+      "20 日報酬 +nan% — 穩健上漲",
       "10Y 殖利率 4.97% — 聯準會降息預期分歧"
     ],
     "what_quant_misses": "252 天分位把 86.2 讀成偏熱，但有兩件事它算不進去。一是這波往上是幾根權值大陽線拉的，量能沒跟上，價量背離被平均值抹平。二是這週 Fed 點陣圖，利率預期一動估值分母先變，這種事件風險不在歷史分位裡。分數只講你站多高，不會告訴你退潮那天跌得多急。",
-    "forward_outlook": "美股 Moodring 47.3，偏弱，不太敢進場；五天衝了 +12.0 分，FOMO 蠻濃；SPY RSI 45.5，方向不明，觀望為主；VIX 20.3，還是有點緊張，不算穩；10Y 殖利率 4.97%，算高，估值壓力在；SPY 能不能守住 SMA20 (718) 蠻關鍵的。",
-    "narrative_en": "SPY at 719. RSI 45.5 (neutral). 5d return +2.2%. 20d return -1.5%. Moodring score 47.3 (neutral — no strong directional signal). VIX at 20.32 (elevated). Gold $3,725.",
-    "narrative_tw": "最近美股 SPY 719漲漲跌跌，VIX 20.3，近 5 日 +2.2%，WSB 板也安靜了很多...沒有 meme stock 爆發，也沒有大崩盤，就這樣橫著。繼續 diamond hands 好了，等真正的訊號出來再說。FOMO 上車虧過一次就夠了。",
+    "forward_outlook": "美股 Moodring 47.3，偏弱，不太敢進場；五天衝了 +12.0 分，FOMO 蠻濃；SPY RSI 30.0 快超賣了，逢低可以留意；VIX 20.4，還是有點緊張，不算穩；10Y 殖利率 4.97%，算高，估值壓力在；SPY 能不能守住 SMA20 (nan) 蠻關鍵的。",
+    "narrative_en": "SPY at ?. RSI 30.0 (near oversold). Moodring score 47.3 (neutral — no strong directional signal). VIX at 20.38 (elevated). Gold $3,724.",
+    "narrative_tw": "最近美股 SPY nan漲漲跌跌，VIX 20.4，近 5 日 +nan%，WSB 板也安靜了很多...沒有 meme stock 爆發，也沒有大崩盤，就這樣橫著。繼續 diamond hands 好了，等真正的訊號出來再說。FOMO 上車虧過一次就夠了。",
     "key_factors_tw": [
-      "RSI 45.5 中性偏弱 — 無強力技術訊號",
-      "VIX 20.3 偏高未破 30 — 恐慌升溫但非極端",
-      "20 日報酬 -1.5% — 溫和回調",
+      "RSI 30.0 接近超賣 — 技術支撐區間",
+      "VIX 20.4 偏高未破 30 — 恐慌升溫但非極端",
+      "20 日報酬 +nan% — 穩健上漲",
       "10Y 殖利率 4.97% — 聯準會降息預期分歧"
     ],
-    "watch_for_tw": "SPY 能否收復 SMA20 (718) 是短線趨勢轉折關鍵；VIX 20.3 需回落 20 以下才代表恐慌解除；10Y 殖利率 4.97% — 注意聯準會措辭及就業數據。",
+    "watch_for_tw": "等待 RSI 從超賣區回升（目標重回 40+）；SPY 能否收復 SMA20 (nan) 是短線趨勢轉折關鍵；VIX 20.4 需回落 20 以下才代表恐慌解除；10Y 殖利率 4.97% — 注意聯準會措辭及就業數據。",
     "action": "逢低布局",
     "action_thresholds": {
       "market": "us",
       "lookback_days": 252,
-      "sample_size": 217,
-      "computed_at": "2026-12-17",
+      "sample_size": 216,
+      "computed_at": "2026-12-18",
       "p20": 44.1,
-      "p40": 56.6,
-      "p60": 72.5,
+      "p40": 57.2,
+      "p60": 72.6,
       "p80": 82.3,
       "fallback": false
     },
-    "cross_market_summary": "US Moodring 46.3；SPY RSI 45.5 中性；VIX 20.32 偏高；20 日 -1.5%；SPY 高於 SMA20 (718)。"
+    "cross_market_summary": "US Moodring 46.3；SPY RSI 30.0 接近超賣；VIX 20.38 偏高；20 日 +nan%；SPY 高於 SMA20 (nan)。"
   },
   "tw_agent": {
     "adjusted_score_delta": 2,
-    "sentiment_level": "EXTREME_FEAR",
+    "sentiment_level": "GREEDY",
     "conviction": "MEDIUM",
-    "narrative": "慘了！台股 36867 跌不停，三大法人連賣 1 天，台積電 nan 也在跌...PTT stock 板一片哀號，大家都在說要畢業了。我的融資快要斷頭，朋友說要停損，但我捨不得割，繼續套牢下去。這次真的是韭菜了。",
+    "narrative": "台股最近有點起色！三大法人偏買，台積電 2145 開始往上走...PTT stock 板氣氛轉好，當沖仔也開始賺錢了。要加碼嗎？心裡很癢，但還是怕追高變韭菜。再等一天確認三大法人方向。",
     "key_factors": [
-      "台積電融資月增 -18.8% — 融資增速正常",
+      "台積電融資月增 -16.7% — 融資增速正常",
       "融資餘額 5 日 +0.41% — 融資餘額穩定",
       "外資賣超 96.2億，連賣 1日 — 外資賣壓持續",
       "散戶估計賣超 156億 — 散戶跟空",
-      "TAIEX RSI 39.9 — 中性偏弱，無自動反彈護盾"
+      "TAIEX RSI 48.5 — 中性偏弱，無自動反彈護盾"
     ],
     "what_quant_misses": "分位把 94.0 讀成極熱，但有兩件事它量不出來。一是外資連買雖到 5 天，方向能不能延續才是盤面關鍵，這比分數更早定生死。二是這波靠指數權值撐、台積電還沒補漲，擴散度不夠，這種結構被單一分數平均掉。台股從中性急拉回貪婪常是幾天內的事，追的人容易買在半山腰，該盯的是籌碼連不連續，不是分數落哪一區。",
-    "forward_outlook": "台股 Moodring 17.7，盤感很差，先躺著比較安全；外資連賣 1 天，等他們翻買再說，至少要連買 2-3 天才算確認；TAIEX SMA20 (38858) 守住才算穩，失守要小心。",
-    "narrative_en": "TAIEX at 36,867. Moodring score 17.7 (extreme fear — historically strong buy signal). Foreign investors net sell TWD 96.2B, 1d consecutive sell. Margin balance 5d change +0.4%. TSMC margin 30d change -18.8%.",
-    "narrative_tw": "慘了！台股 36867 跌不停，三大法人連賣 1 天，台積電 nan 也在跌...PTT stock 板一片哀號，大家都在說要畢業了。我的融資快要斷頭，朋友說要停損，但我捨不得割，繼續套牢下去。這次真的是韭菜了。",
+    "forward_outlook": "台股 Moodring 58.1，偏多但 FOMO 氛圍蠻濃，追高要小心；外資連賣 1 天，等他們翻買再說，至少要連買 2-3 天才算確認；TAIEX SMA20 (38882) 守住才算穩，失守要小心。",
+    "narrative_en": "TAIEX at 38,911. Moodring score 58.1 (neutral — no strong directional signal). Foreign investors net sell TWD 96.2B, 1d consecutive sell. Margin balance 5d change +0.4%. TSMC margin 30d change -16.7%.",
+    "narrative_tw": "台股最近有點起色！三大法人偏買，台積電 2145 開始往上走...PTT stock 板氣氛轉好，當沖仔也開始賺錢了。要加碼嗎？心裡很癢，但還是怕追高變韭菜。再等一天確認三大法人方向。",
     "key_factors_tw": [
-      "台積電融資月增 -18.8% — 融資增速正常",
+      "台積電融資月增 -16.7% — 融資增速正常",
       "融資餘額 5 日 +0.41% — 融資餘額穩定",
       "外資賣超 96.2億，連賣 1日 — 外資賣壓持續",
       "散戶估計賣超 156億 — 散戶跟空",
-      "TAIEX RSI 39.9 — 中性偏弱，無自動反彈護盾"
+      "TAIEX RSI 48.5 — 中性偏弱，無自動反彈護盾"
     ],
     "watch_for_tw": "外資已連賣 1 日，翻買（連買 2-3 天）才是反彈確認訊號；觀察 TAIEX 能否守住 SMA20 及外資方向性轉變。",
-    "action": "積極加碼",
+    "action": "觀望持有",
     "action_thresholds": {
       "market": "tw",
       "lookback_days": 252,
       "sample_size": 119,
-      "computed_at": "2026-12-17",
+      "computed_at": "2026-12-18",
       "p20": 40.7,
       "p40": 48.9,
       "p60": 76.7,
       "p80": 93.2,
       "fallback": false
     },
-    "cross_market_summary": "TW Moodring 19.7；TAIEX RSI 39.9 中性偏弱；外資連賣 1 天（96.2億）；散戶同步減碼 156億；台積電融資月減 18.8%。"
+    "cross_market_summary": "TW Moodring 60.1；TAIEX RSI 48.5 中性；外資連賣 1 天（96.2億）；散戶同步減碼 156億；台積電融資月減 16.7%。"
   },
   "summary": {
     "us_final_score": 46.3,
-    "tw_final_score": 19.7,
-    "divergence": 26.6,
-    "cross_market_view": "US (46.3) 和 TW (19.7) 分歧 26.6 — TW 回升至恐懼區，US 仍偏弱。US RSI 45.5 中性，台股 RSI 39.9 中性偏弱。TW 外資連賣 1 天（96.2億）；散戶同步減碼 156億；台積電融資月減 18.8%。韓股 (37.7) 恐懼區，歐股 Moodring 48.3 仍在中性，RSI 46.7 偏弱。",
-    "actionable_signal": "逢低布局 — US RSI 45.5 中性，趨勢持續觀察。"
+    "tw_final_score": 60.1,
+    "divergence": 13.8,
+    "cross_market_view": "US (46.3) 和 TW (60.1) 分歧 13.8 — TW 回升至貪婪區，US 仍偏弱。US RSI 30.0 接近超賣，台股 RSI 48.5 中性。TW 外資連賣 1 天（96.2億）；散戶同步減碼 156億；台積電融資月減 16.7%。韓股 (36.5) 恐懼區，歐股 Moodring 48.3 仍在中性，RSI 44.0 偏弱。",
+    "actionable_signal": "逢低布局 — US RSI 30.0 接近超賣，技術支撐區間。"
   },
   "jp_agent": {
     "adjusted_score_delta": 0,
@@ -97,33 +97,33 @@
     "conviction": "MEDIUM",
     "narrative": "日股有回穩跡象！日圓走勢有利，出口股受惠...渡邊太太的外幣部位也開始回血，日經新聞說企業獲利展望改善。NISA 帳戶想趁這波買進一點高配當ETF，等 BOJ 確認不急升息就加碼。",
     "key_factors": [
-      "日經 RSI 52.3 中性",
-      "5 日報酬 -2.2% — 溫和下跌",
-      "20 日報酬 -1.4% — 中等回調",
-      "USDJPY 161.5 — 日圓偏弱，出口股獲利"
+      "日經 RSI 57.6 中性",
+      "5 日報酬 +1.5% — 小幅反彈",
+      "20 日報酬 +2.8% — 中等回調",
+      "USDJPY 161.3 — 日圓偏弱，出口股獲利"
     ],
     "what_quant_misses": "BOJ 利率決策和日圓套利交易平倉是目前日股最大不確定因素，非技術指標可以量化。日圓一旦快速升值（如 USD/JPY 跌破 155），可能引發套利交易大規模平倉。",
-    "forward_outlook": "日股 Moodring 58.3，看盤不動，等方向；五天跌了 -38.8 分，感覺在轉折；USD/JPY 161.5，円安繼續幫出口股衝；RSI 52.3，方向待確認。",
-    "narrative_en": "Nikkei at 58,033. RSI 52.3 (neutral). 5d return -2.2%. 20d return -1.4%. Moodring score 58.3 (neutral — no strong directional signal).",
+    "forward_outlook": "日股 Moodring 71.3，偏多，感覺還有動能；五天漲了 +24.5 分，動能蠻強；USD/JPY 161.3，円安繼續幫出口股衝；RSI 57.6，方向待確認。",
+    "narrative_en": "Nikkei at 60,692. RSI 57.6 (neutral). 5d return +1.5%. 20d return +2.8%. Moodring score 71.3 (greedy — caution warranted).",
     "narrative_tw": "日股有回穩跡象！日圓走勢有利，出口股受惠...渡邊太太的外幣部位也開始回血，日經新聞說企業獲利展望改善。NISA 帳戶想趁這波買進一點高配當ETF，等 BOJ 確認不急升息就加碼。",
     "key_factors_tw": [
-      "日經 RSI 52.3 中性",
-      "5 日報酬 -2.2% — 溫和下跌",
-      "20 日報酬 -1.4% — 中等回調",
-      "USDJPY 161.5 — 日圓偏弱，出口股獲利"
+      "日經 RSI 57.6 中性",
+      "5 日報酬 +1.5% — 小幅反彈",
+      "20 日報酬 +2.8% — 中等回調",
+      "USDJPY 161.3 — 日圓偏弱，出口股獲利"
     ],
-    "watch_for_tw": "USD/JPY 161.5 円安，BOJ 什麼時候出手干預是最大不確定；日經 RSI 52.3，等一個方向性突破。",
-    "action": "逐步減碼",
-    "cross_market_summary": "日經 Moodring 58.3 貪婪；RSI 52.3 中性；20 日 -1.4%；USDJPY 161.5 日圓偏弱（利出口）。",
+    "watch_for_tw": "USD/JPY 161.3 円安，BOJ 什麼時候出手干預是最大不確定；日經 RSI 57.6，等一個方向性突破。",
+    "action": "積極減碼",
+    "cross_market_summary": "日經 Moodring 71.3 貪婪；RSI 57.6 中性；20 日 +2.8%；USDJPY 161.3 日圓偏弱（利出口）。",
     "action_thresholds": {
       "market": "jp",
       "lookback_days": 252,
       "sample_size": 252,
-      "computed_at": "2026-12-17",
-      "p20": 47.9,
-      "p40": 53.3,
-      "p60": 57.2,
-      "p80": 61.2,
+      "computed_at": "2026-12-18",
+      "p20": 48.2,
+      "p40": 53.4,
+      "p60": 57.3,
+      "p80": 61.3,
       "fallback": false
     }
   },
@@ -131,29 +131,29 @@
     "adjusted_score_delta": 0,
     "sentiment_level": "FEARFUL",
     "conviction": "MEDIUM",
-    "narrative": "KOSPI 5040，韓股最近 -4.2%，外資鯨魚一直賣，개미們在硬撐...Naver 股版氣氛很差，三星感覺被市場嫌棄，AI 記憶體題材還有沒有用？信用交易風險升高，不確定要不要繼續 hold。",
+    "narrative": "KOSPI 5186，韓股最近 -3.1%，外資鯨魚一直賣，개미們在硬撐...Naver 股版氣氛很差，三星感覺被市場嫌棄，AI 記憶體題材還有沒有用？信用交易風險升高，不確定要不要繼續 hold。",
     "key_factors": [
-      "KOSPI RSI 58.8 中性",
-      "5 日報酬 -4.2% — 小幅下跌",
-      "20 日報酬 -0.6% — 中期持穩"
+      "KOSPI RSI 57.5 中性",
+      "5 日報酬 -3.1% — 小幅下跌",
+      "20 日報酬 +0.9% — 中期持穩"
     ],
     "what_quant_misses": "三星/SK 海力士記憶體週期、DRAM 現貨價格和韓元匯率是韓股特有催化劑，Z-score 無法量化。AI 記憶體需求預期是近期主要題材。",
-    "forward_outlook": "韓股 Moodring 37.7，偏弱，觀望為主；KOSPI RSI 58.8，三星/海力士出貨方向是關鍵；近五天 KOSPI -4.2%，跌比較急；KOSPI SMA20 (5104) 能不能守住蠻關鍵。",
-    "narrative_en": "KOSPI at 5,040. RSI 58.8 (neutral). 5d return -4.2%. 20d return -0.6%. Moodring score 37.7 (fearful — contrarian opportunity building).",
-    "narrative_tw": "KOSPI 5040，韓股最近 -4.2%，外資鯨魚一直賣，개미們在硬撐...Naver 股版氣氛很差，三星感覺被市場嫌棄，AI 記憶體題材還有沒有用？信用交易風險升高，不確定要不要繼續 hold。",
+    "forward_outlook": "韓股 Moodring 36.5，偏弱，觀望為主；五天漲了 +29.5 分，衝勁蠻強；KOSPI RSI 57.5，三星/海力士出貨方向是關鍵；近五天 KOSPI -3.1%，跌比較急；KOSPI SMA20 (5106) 能不能守住蠻關鍵。",
+    "narrative_en": "KOSPI at 5,186. RSI 57.5 (neutral). 5d return -3.1%. 20d return +0.9%. Moodring score 36.5 (fearful — contrarian opportunity building).",
+    "narrative_tw": "KOSPI 5186，韓股最近 -3.1%，外資鯨魚一直賣，개미們在硬撐...Naver 股版氣氛很差，三星感覺被市場嫌棄，AI 記憶體題材還有沒有用？信用交易風險升高，不確定要不要繼續 hold。",
     "key_factors_tw": [
-      "KOSPI RSI 58.8 中性",
-      "5 日報酬 -4.2% — 小幅下跌",
-      "20 日報酬 -0.6% — 中期持穩"
+      "KOSPI RSI 57.5 中性",
+      "5 日報酬 -3.1% — 小幅下跌",
+      "20 日報酬 +0.9% — 中期持穩"
     ],
-    "watch_for_tw": "KOSPI RSI 58.8，三星/SK 海力士 AI 記憶體出貨是最大催化劑；近五天 KOSPI -4.2%，跌比較急，支撐在哪先確認。",
+    "watch_for_tw": "KOSPI RSI 57.5，三星/SK 海力士 AI 記憶體出貨是最大催化劑；近五天 KOSPI -3.1%，跌比較急，支撐在哪先確認。",
     "action": "積極加碼",
-    "cross_market_summary": "韓股 Moodring 37.7 恐懼；KOSPI RSI 58.8 中性；近 5 日 -4.2%；月報酬 -0.6%。",
+    "cross_market_summary": "韓股 Moodring 36.5 恐懼；KOSPI RSI 57.5 中性；近 5 日 -3.1%；月報酬 +0.9%。",
     "action_thresholds": {
       "market": "kr",
       "lookback_days": 252,
       "sample_size": 252,
-      "computed_at": "2026-12-17",
+      "computed_at": "2026-12-18",
       "p20": 49.0,
       "p40": 56.6,
       "p60": 61.6,
@@ -165,29 +165,29 @@
     "adjusted_score_delta": 0,
     "sentiment_level": "NEUTRAL",
     "conviction": "LOW",
-    "narrative": "STOXX50 6051，近 5 日 -1.1%，不上不下，方向不明確。德法政局、俄烏還有地緣風險，太多不確定性。我的歐股 ETF 部位先不動，ECB 下次開會前別輕易加碼。",
+    "narrative": "STOXX50 5949，近 5 日 -4.2%，不上不下，方向不明確。德法政局、俄烏還有地緣風險，太多不確定性。我的歐股 ETF 部位先不動，ECB 下次開會前別輕易加碼。",
     "key_factors": [
-      "STOXX50 RSI 46.7 中性",
-      "5 日報酬 -1.1% — 小幅震盪",
-      "20 日報酬 -1.0% — 中期回調"
+      "STOXX50 RSI 44.0 中性",
+      "5 日報酬 -4.2% — 近期持續下跌",
+      "20 日報酬 -3.3% — 中期回調"
     ],
     "what_quant_misses": "ECB 政策路徑、俄烏局勢和德國財政刺激的規模是歐股非對稱風險的主要來源，這些因素使技術超賣的反彈幅度難以預估。",
-    "forward_outlook": "歐股 Moodring 48.3，偏弱，先觀望；五天跌了 -4.6 分，注意修正；STOXX50 RSI 46.7，ECB 降息路徑是這邊的核心劇本；STOXX50 SMA20 (6087) 是近期重要支撐。",
-    "narrative_en": "STOXX50 at 6,051. RSI 46.7 (neutral). 5d return -1.1%. 20d return -1.0%. Moodring score 48.3 (neutral — no strong directional signal).",
-    "narrative_tw": "STOXX50 6051，近 5 日 -1.1%，不上不下，方向不明確。德法政局、俄烏還有地緣風險，太多不確定性。我的歐股 ETF 部位先不動，ECB 下次開會前別輕易加碼。",
+    "forward_outlook": "歐股 Moodring 48.3，偏弱，先觀望；五天跌了 -4.6 分，注意修正；STOXX50 RSI 44.0，ECB 降息路徑是這邊的核心劇本；近五天 STOXX50 -4.2%，跌比較快；STOXX50 SMA20 (6090) 是近期重要支撐。",
+    "narrative_en": "STOXX50 at 5,949. RSI 44.0 (neutral). 5d return -4.2%. 20d return -3.3%. Moodring score 48.3 (neutral — no strong directional signal).",
+    "narrative_tw": "STOXX50 5949，近 5 日 -4.2%，不上不下，方向不明確。德法政局、俄烏還有地緣風險，太多不確定性。我的歐股 ETF 部位先不動，ECB 下次開會前別輕易加碼。",
     "key_factors_tw": [
-      "STOXX50 RSI 46.7 中性",
-      "5 日報酬 -1.1% — 小幅震盪",
-      "20 日報酬 -1.0% — 中期回調"
+      "STOXX50 RSI 44.0 中性",
+      "5 日報酬 -4.2% — 近期持續下跌",
+      "20 日報酬 -3.3% — 中期回調"
     ],
-    "watch_for_tw": "STOXX50 RSI 46.7，ECB 怎麼降息才是真正影響歐股的變數；地緣政治跟歐元走勢是另外兩個要看的變數。",
+    "watch_for_tw": "STOXX50 RSI 44.0，ECB 怎麼降息才是真正影響歐股的變數；近五天 STOXX50 -4.2%，地緣政治溢價難量化。",
     "action": "逢低布局",
-    "cross_market_summary": "歐股 Moodring 48.3 中性；STOXX50 RSI 46.7 偏弱；近 5 日 -1.1%；20 日 -1.0%。",
+    "cross_market_summary": "歐股 Moodring 48.3 中性；STOXX50 RSI 44.0 偏弱；近 5 日 -4.2%；20 日 -3.3%。",
     "action_thresholds": {
       "market": "eu",
       "lookback_days": 252,
       "sample_size": 252,
-      "computed_at": "2026-12-17",
+      "computed_at": "2026-12-18",
       "p20": 46.0,
       "p40": 49.8,
       "p60": 57.9,
@@ -195,8 +195,8 @@
       "fallback": false
     }
   },
-  "global_narrative": "2026-12-17：美股 SPY RSI 45.5 中性，VIX 20.32，Moodring 46.3 偏弱中性。台股回升至 Moodring 19.7，TAIEX RSI 39.9，外資連賣 1 天（96.2億）。日經 Moodring 58.3 貪婪，USDJPY 161.5 日圓偏弱。韓股 Moodring 37.7 由上週恐懼區回落恐懼，KOSPI 近 5 日 -4.2%。歐股 Moodring 48.3 中性，STOXX50 RSI 46.7 偏弱，20 日 -1.0%。整體：US/EU 技術偏空，等外資翻買確認。",
-  "jp_base_score": 58.3,
-  "kr_base_score": 37.7,
+  "global_narrative": "2026-12-18：美股 SPY RSI 30.0 接近超賣，VIX 20.38，Moodring 46.3 偏弱中性。台股回升至 Moodring 60.1，TAIEX RSI 48.5，外資連賣 1 天（96.2億）。日經 Moodring 71.3 貪婪，USDJPY 161.3 日圓偏弱。韓股 Moodring 36.5 由上週恐懼區回落恐懼，KOSPI 近 5 日 -3.1%。歐股 Moodring 48.3 中性，STOXX50 RSI 44.0 偏弱，20 日 -3.3%。整體：US/EU 技術偏空，等外資翻買確認。",
+  "jp_base_score": 71.3,
+  "kr_base_score": 36.5,
   "eu_base_score": 48.3
 }

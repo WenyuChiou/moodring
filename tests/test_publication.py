@@ -174,7 +174,7 @@ def test_live_source_timeout_rate_limit_empty_and_truncated(monkeypatch, result,
 
 
 @pytest.mark.parametrize("failure_kind", ["rate_limit", "timeout", "dns", "http", "no_status"])
-def test_yahoo_history_preserves_transport_evidence_and_restores_config(monkeypatch, failure_kind):
+def test_yahoo_history_preserves_transport_evidence_and_restores_config(monkeypatch, failure_kind, request):
     import yfinance as yf
     from curl_cffi.requests import Response
     from curl_cffi.requests.exceptions import DNSError, HTTPError as CurlHTTPError, Timeout
@@ -193,7 +193,11 @@ def test_yahoo_history_preserves_transport_evidence_and_restores_config(monkeypa
         "no_status": CurlHTTPError("HTTP Error 502: Bad Gateway"),
     }[failure_kind]
     debug = yf.config.debug
-    monkeypatch.setattr(debug, "hide_exceptions", True)
+    # NestedConfig resolves this field dynamically. Restore through its setter,
+    # since deleting a regular attribute during pytest teardown is invalid here.
+    previous = debug.hide_exceptions
+    request.addfinalizer(lambda: setattr(debug, "hide_exceptions", previous))
+    debug.hide_exceptions = True
     monkeypatch.setattr(base.cache.get_tz_cache(), "lookup", lambda ticker: None)
 
     def fail_tz_fetch(*args, **kwargs):

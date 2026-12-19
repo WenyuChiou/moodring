@@ -26,6 +26,7 @@ let currentSnapshots={};
 const marketTabs={us:"美國",tw:"台灣",jp:"日本",kr:"韓國",eu:"歐洲"};
 // A single stroke style for actions and status. Accessible names stay on the controls.
 const paths={
+  play:"M8 4.5v15l12-7.5z M3 5v14",
   info:"M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20 M12 11v5 M12 7.5v.2",
   globe:"M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20 M2 12h20 M12 2c-5 5-5 15 0 20 5-5 5-15 0-20",
   calendar:"M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2 M7 3v4 M17 3v4 M3 10h18",
@@ -231,7 +232,19 @@ function renderRetail(observation, brief, behavior){
     retail.replaceChildren(make("p",t("Margin financing balance NT$","融資餘額新台幣 ")+balance+t(" billion"," 億元")+change),line);
     return;
   }
-  retail.textContent=t("No verified retail data available for this market.","暫無可核對的散戶觀測。");
+  const sources={
+    us:["AAII", "https://www.aaii.com/sentimentsurvey",t("Members’ six-month outlook","會員對未來半年的看法")],
+    jp:["JPX", "https://www.jpx.co.jp/english/markets/statistics-equities/investor-type/index.html",t("Weekly trading by investor type","每週各類投資人的買賣金額")],
+    kr:["Gallup Korea","https://www.gallup.co.kr/gallupdb/report.asp",t("Survey reports","歷次民意調查")],
+    eu:["AMF","https://www.amf-france.org/en",t("French regulator’s retail investor reports","法國監管機構的散戶研究")]
+  };
+  if(sources[key]){
+    const [source,href,kind]=sources[key];
+    const link=make("a",source+" · "+kind+" ↗");
+    link.href=href;
+    retail.replaceChildren(link,make("p",t("Price heat uses closes. No survey or trading data enter it.",
+      "熱度依收盤價計算。調查和交易動向可另查原始資料。")));
+  }else retail.textContent=t("No verified retail data available for this market.","暫無可核對的散戶觀測。");
 }
 
 function renderRegimeResearch(observation, study){
@@ -287,12 +300,17 @@ function renderScoreDelta(m,snapshots){
   node.hidden=false;
   node.title=prior.observed_date+" · "+fmt(prior.score);
 }
+function checkExpired(health){
+  const stamp=Date.parse(health?.last_attempt_at);
+  return Number.isFinite(stamp) && Date.now()-stamp>6*60*60*1000;
+}
 function releaseStatus(m,health){
   const labels={verified:t("Verified","已核對"),closed:t("Using last close","沿用前次收盤"),pending:t("Pending · last close","待更新，顯示前次收盤"),failed:t("Update failed · last reading","更新失敗，顯示前次資料"),archived:t("Historical reading","歷史觀測")};
   const verified=["verified","closed"].includes(m.status),overdue=Number.isFinite(Date.parse(m.next_due_at))&&Date.now()>Date.parse(m.next_due_at);
   if(health?.status==="failed")return labels.failed;
   if(!verified || health?.status==="archived")return labels.archived;
   if(overdue)return t("Update overdue · last reading","更新延遲，顯示前次資料");
+  if(checkExpired(health))return t("No check in 6h","已逾 6 小時未檢查");
   if(health?.status==="unknown")return t("Update status unavailable","更新狀態未知");
   return ["verified","closed","pending"].includes(health?.status)?labels[health.status]:m.status==="closed"?labels.closed:t("Updated","已更新");
 }
@@ -307,8 +325,9 @@ function renderMarkets(records,health){
     let state=info.status || "unknown";
     if(archived)state="archived";
     else if(overdue && state!=="failed")state="overdue";
+    else if(checkExpired(info) && state!=="failed")state="stale";
     const labels={pending:t("Pending","待更新"),failed:t("Failed","失敗"),archived:t("Archive","舊檔"),
-      overdue:t("Late","延遲"),unknown:t("Unknown","待查")};
+      overdue:t("Late","延遲"),stale:t("6h+","逾 6h"),unknown:t("Unknown","待查")};
     const missing=info.recent?.missing_dates?.length || 0;
     const issue=labels[state] || (missing?t(missing+(missing===1?" gap":" gaps"),"缺 "+missing+" 日"):"");
     link.dataset.state=state;
@@ -340,6 +359,9 @@ function renderCoverage(m,health){
   const failed={timeout:t("Provider timed out","來源連線逾時"),connection:t("Provider unavailable","來源連線失敗"),
     unverified:t("Close could not be verified","收盤資料未通過核對")};
   const zone=m.source.timezone||"UTC";
+  if(m.source.reused_prior_close){
+    detail(t("Prior close verified separately","前一日原價已核對"),m.source.reused_prior_close.session_date);
+  }
   if(failed[health?.issue])detail(t("Last error","最近錯誤"),failed[health.issue]);
   if(Number.isFinite(Date.parse(health?.last_attempt_at))){
     detail(t("Last check","最近檢查"),marketTime(health.last_attempt_at,zone));
@@ -375,6 +397,103 @@ function renderQuote(m,snapshot){
   }
   box.hidden=false;
 }
+function labNumber(parent,label,value){
+  const cell=make("div","");
+  cell.append(make("span",label),make("b",value));
+  parent.append(cell);
+}
+function renderLab(m,report){
+  const current=report?.current, sample=current?.sample, cards=report?.cards;
+  if(!sample || current.as_of!==m.observed_date || !Array.isArray(cards) || cards.length<3 ||
+     !Number.isInteger(sample.n) || sample.n<60 || ![sample.low,sample.high,sample.median].every(num))return;
+  const panel=byId("similar-panel"), game=byId("blind-panel");
+  const metrics=make("div","");metrics.className="lab-numbers";
+  labNumber(metrics,t("Median","報酬中位數"),percent(sample.median));
+  labNumber(metrics,t("Positive","上漲占比"),fmt(100*sample.up/sample.n)+"%");
+  labNumber(metrics,t("Lost ≥5%","跌幅 ≥5%"),fmt(100*sample.loss5/sample.n)+"%");
+  const [trend,risk]=current.condition.split("_");
+  const criteria=[trend==="up"?t("Flat or rising","持平或上漲"):t("Falling","下跌"),
+    risk==="high"?t("Higher volatility","高波動"):t("Lower volatility","低波動")];
+  if(current.split!=="pooled"){
+    const cut=report.model.groups[current.condition].heat_cut;
+    criteria.push(t("Heat ","熱度 ")+(current.split==="warm"?"≥ ":"< ")+String(cut));
+  }
+  const heading=make("strong",criteria.join(" · "));
+  const baseline=make("small",t("Without heat, the median was ","同樣漲跌與波動條件，未分熱度時的中位數為 ")+percent(current.price_median));
+  const cap=t(" past dates · 20 sessions from the next close"," 個歷史訊號日，從次一收盤起算 20 個交易日");
+  panel.replaceChildren(heading,make("p",sample.n+cap),metrics,
+    make("p",t("Middle 80% of returns ","中間八成報酬落在 ")+percent(sample.low)+" ～ "+percent(sample.high)),baseline,
+    make("small",t("Overlapping samples through "+report.model.last_maturity+". Adding heat did not improve the 5% loss probability test.",
+        "截至 "+report.model.last_maturity+"，樣本有重疊。這是歷史占比，加入熱度未能改善跌幅達 5% 的機率估計。")));
+  const demo=cards.slice();
+  for(let i=demo.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [demo[i],demo[j]]=[demo[j],demo[i]];
+  }
+  let round=0,hits=0,modelHits=0;
+  const answer=make("div","");answer.setAttribute("role","status");
+  function draw(){
+    const row=demo[round];
+    const prompt=make("strong",t("Will prices rise in the 20 sessions after the next close?","從次日收盤起，20 日後會漲嗎？"));
+    const bar=make("div","");bar.className="lab-numbers";
+    labNumber(bar,t("Heat","當天熱度"),fmt(row.heat));
+    labNumber(bar,t("Prior 20","前 20 日"),percent(row.change));
+    labNumber(bar,t("Daily volatility","日波動率"),row.vol.toFixed(2)+"%");
+    const controls=make("div",""); controls.className="lab-choices";
+    answer.replaceChildren();
+    let locked=false;
+    function reveal(up){
+      if(locked)return;
+      locked=true;
+      const actual=row.actual>0;
+      if(up===actual)hits++;
+      if((row.aug>0)===actual)modelHits++;
+      round++;
+      const last=round===3;
+      const next=make("button",last?t("Play again","再玩一次"):t("Next date","下一題"));
+      next.type="button";next.id="next-case";next.append(icon("right"));
+      next.onclick=()=>{
+        if(last){
+          round=hits=modelHits=0;
+          demo.push(...demo.splice(0,3));
+        }
+        draw();
+        byId("choose-up").focus({preventScroll:true});
+      };
+      const tally=t("You "+hits+" / "+round+"   ·   Model "+modelHits+" / "+round,
+                    "你答對 "+hits+" / "+round+"   ·   模型 "+modelHits+" / "+round);
+      controls.replaceChildren(make("strong",tally),next);
+      const result=make("strong",t("Actual ","實際 ")+percent(row.actual));
+      result.id="revealed-return";
+      answer.replaceChildren(result,make("span",t("Group median ","模型中位數 ")+percent(row.aug)),
+        make("small",t("Signal ","訊號日 ")+row.date+" · "+row.entry+" → "+row.end),
+        make("small",last?t("Three rounds cannot establish predictive skill.","三題成績不足以判斷預測力。"):
+          t("The model used only outcomes available before that quarter.","模型只用當季開始前已到期的歷史資料。")));
+      next.focus({preventScroll:true});
+    }
+    for(const up of [true,false]){
+      const btn=make("button",up?t("Higher","上漲"):t("Flat or lower","持平或下跌"));
+      btn.type="button";btn.id=up?"choose-up":"choose-down";
+      btn.prepend(icon(up?"up":"down"));
+      btn.onclick=()=>reveal(up);
+      controls.append(btn);
+    }
+    game.replaceChildren(make("small",names[key]+t(" · Historical replay "," · 歷史回放 ")+(round+1)+" / 3"),prompt,bar,controls,answer);
+  }
+  draw();
+  for(const id of ["similar","blind"]){
+    const btn=byId(id);
+    btn.onclick=()=>{
+      const open=btn.getAttribute("aria-expanded")!=="true";
+      for(const name of ["similar","blind"]){
+        const show=name===id && open;
+        byId(name).setAttribute("aria-expanded",String(show));
+        byId(name+"-panel").hidden=!show;
+      }
+    };
+  }
+  byId("lab").hidden=false;
+}
 function renderPrediction(m,study,validation){
   if(!study || study.calibration!==m.calibration?.sha256 || !Number.isInteger(study.n))return;
   const {ic,ic_ci95:icCI,low_minus_high_pp:spread,spread_ci95_pp:spreadCI}=study;
@@ -398,9 +517,23 @@ function renderPrediction(m,study,validation){
     "2022 年 1 月至 2026 年 9 月 10 日，共 "+n+" 個訊號日。用現行公式回算，每季只依先前已到期的紀錄分組。報酬期間重疊，以 42 個交易日為一組重抽 1,600 次。走勢圖從所選日收盤起算。")));
   if(validation){
     const entries=Object.values(validation.forward?.[key]||{});
+    const extra=validation.heat?.markets?.[key]?.audit;
+    if(extra){
+      box.append(make("strong",t("Does heat add to trend and volatility?","已知漲跌與波動，熱度還有幫助嗎？")),
+        make("p",t("Change in accuracy (MAE reduction) ","平均絕對誤差改善量 ")+signed(extra.gain.price,3)+
+          t(" pp. Adjusted interval "," 個百分點。多重比較校正區間 ")+range(extra.intervals["42"].price.family_ci,2)),
+        make("small",t("Adding heat can increase error. Negative values mean worse performance.",
+          "改善量為負，代表加入熱度後誤差變大。")));
+    }
     const settled=entries.filter(row=>num(row.return_pct)).length;
     const status=t("Forward check · ","前瞻追蹤 · ")+settled+" / "+entries.length+t(" settled"," 筆已到期");
     box.append(make("strong",status));
+    const scored=entries.filter(row=>num(row.return_pct) && ["price","heat","history"].every(k=>num(row.estimates?.[k])));
+    if(scored.length){
+      const error=k=>scored.reduce((sum,row)=>sum+Math.abs(row.return_pct-row.estimates[k]),0)/scored.length;
+      box.append(make("p",t("Live mean absolute error (pp) · price / with heat ","前瞻平均絕對誤差（百分點）· 價格 / 加入熱度 ")+
+        error("price").toFixed(2)+" / "+error("heat").toFixed(2)));
+    }
     box.append(make("p",t("Starting "+validation.start+", we record each score before the next open. Recalculated scores are excluded.",
       "從 "+validation.start+" 起，在下一次開盤前記下分數。事後重算的分數不計入。")));
     const comparison=validation.comparison?.markets?.[key];
@@ -1041,7 +1174,7 @@ function watchRelease(version,records,health){
         banner.hidden=true;
         return;
       }
-      const busy=scrollY>0 || document.querySelector("details[open],main :focus") ||
+      const busy=scrollY>0 || document.querySelector('details[open],main :focus,.lab [aria-expanded="true"]') ||
         byId("history-date").selectedIndex<byId("history-date").options.length-1 || trendView.period!==12;
       if(!busy){
         location.reload();
@@ -1090,6 +1223,7 @@ async function load(){
         const validation=extension.public_validation;
         renderPrediction(market,validation.price_study?.[key],validation);
         renderRetail(market,null,extension?.behavior?.[key]);
+        renderLab(market,validation.heat?.markets?.[key]);
       }else if(extension?.local_research_sha256){
         optionalJSON("data/local-research.json").then(overlay=>{
           const research=overlay?.version===p.version && overlay.research?.schema_version===1?overlay.research:null;

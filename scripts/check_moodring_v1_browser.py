@@ -251,6 +251,9 @@ def exercise(browser, base, site, evidence, *, mobile):
         expected_state = health[market]["status"]
         if expected_state in {"verified", "closed"} and page.evaluate("due => Date.now() > Date.parse(due)", latest_market["next_due_at"]):
             expected_state = "overdue"
+        if expected_state in {"verified","closed"} and page.evaluate(
+                "stamp => Date.now()-Date.parse(stamp)>21600000", health[market].get("last_attempt_at")):
+            expected_state = "stale"
         expect(switch).to_have_attribute("data-state", expected_state)
         if expected_state == "closed":
             expect(page.locator("#freshness")).to_have_text("沿用前次收盤" if mobile else "Using last close")
@@ -277,6 +280,29 @@ def exercise(browser, base, site, evidence, *, mobile):
                 expect(page.locator("#comparison")).to_contain_text(f"{expected:.2f}")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             page.locator("#prediction > summary").click()
+        if "heat" in research:
+            report = research["heat"]["markets"][market]
+            page.locator("#similar").click()
+            expect(page.locator("#similar-panel")).to_contain_text(str(report["current"]["sample"]["n"]))
+            page.locator("#blind").click()
+            expect(page.locator("#similar-panel")).to_be_hidden()
+            dates = set()
+            for i in range(3):
+                expect(page.locator("#revealed-return")).to_have_count(0)
+                choice = page.locator("#choose-up" if i % 2 == 0 else "#choose-down")
+                choice.tap() if mobile else choice.press("Enter")
+                expect(page.locator("#revealed-return")).to_be_visible()
+                reveal = page.locator("#blind-panel [role=status]").inner_text()
+                case = next(row for row in report["cards"] if row["date"] in reveal)
+                assert case["entry"] in reveal and case["end"] in reveal and case["date"] not in dates
+                assert f"{case['actual']:+.2f}%" in reveal
+                dates.add(case["date"])
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+                if market == "tw" and i == 0:
+                    page.locator("#lab").screenshot(path=evidence / f"lab-{browser.browser_type.name}-{mobile}.png")
+                page.locator("#next-case").click()
+            expect(page.locator("#choose-up")).to_be_visible()
+            page.locator("#blind").click()
     page.locator("#research-details > summary").click()
     expect(page.locator("#backtest")).to_be_visible()
     expect(page.locator("#stats")).to_be_visible()
@@ -304,10 +330,17 @@ def exercise(browser, base, site, evidence, *, mobile):
     expect(page.locator("#observation-date")).to_have_text(market_records["tw"]["observed_date"])
     page.unroute("**/market-health.json")
 
+    revised["markets"]["tw"]["last_attempt_at"] = "2001-01-01T00:00:01Z"
+    page.route("**/market-health.json", lambda route: route.fulfill(json=revised))
+    page.reload()
+    expect(page.locator('#markets [data-market="tw"]')).to_have_attribute("data-state", re.compile("stale|overdue"))
+    expect(page.locator("#score")).to_have_text(re.compile(r"^\d+\.\d$"))
+    page.unroute("**/market-health.json")
     page.route("**/v1.json", lambda route: route.fulfill(status=503, body="intentional optional failure"))
     page.reload()
     expect(page.locator("#score")).to_have_text(re.compile(r"^\d+\.\d$"))
     expect(page.locator("#download-observations")).to_be_disabled()
+    expect(page.locator("#lab")).to_be_hidden()
     page.unroute("**/v1.json")
     mixed = dict(status="failed", base_version=version, published_version=version,
                  market_results={"us": {"status": "verified"}, "tw": {"status": "failed"}})

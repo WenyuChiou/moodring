@@ -93,6 +93,14 @@
           </section>
           <div id="indicators" role="group" aria-label="Score inputs"></div>
         </section>
+        <section class="lab" id="lab" hidden aria-label="Explore past returns">
+          <div class="lab-actions">
+            <button type="button" id="similar" data-icon="history" aria-controls="similar-panel" aria-expanded="false">Similar markets</button>
+            <button type="button" id="blind" data-icon="play" aria-controls="blind-panel" aria-expanded="false">20-day challenge</button>
+          </div>
+          <div id="similar-panel" class="lab-panel" hidden></div>
+          <div id="blind-panel" class="lab-panel" hidden></div>
+        </section>
         <div class="more">
           <div>
             <details id="formula-details" class="quiet-details">

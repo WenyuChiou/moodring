@@ -92,7 +92,7 @@ def _timestamp(value):
     return stamp
 
 
-def advance_market(entries, market, record, now, *, successful):
+def advance_market(entries, market, record, now, *, successful, report=None):
     """Freeze t before the next open. Settle t+1 to t+21 from a single complete price vintage."""
     if not successful or record.get("status") not in {"verified", "closed"}:
         return
@@ -126,9 +126,13 @@ def advance_market(entries, market, record, now, *, successful):
     if (len(sessions) < 2 or sessions.index[0].date().isoformat() != day
             or not sessions.iloc[0].market_close <= available <= now < sessions.iloc[1].market_open):
         return
-    entries[day] = dict(score=record["score"], formula=record["calibration"]["sha256"],
+    entry = dict(score=record["score"], formula=record["calibration"]["sha256"],
                         available_at=record["available_at"], recorded_at=now.isoformat(),
                         symbol=window["ticker"], adjusted=window["auto_adjust"], window=window["sha256"])
+    if report is not None:
+        from scripts.heat_scenarios import estimates, live_scenario
+        entry["estimates"] = estimates(live_scenario(report, record))
+    entries[day] = entry
 
 
 def update_forward(state: Path, observations, attempts):
@@ -137,7 +141,9 @@ def update_forward(state: Path, observations, attempts):
     if set(ledger) != set(MARKETS):
         raise ValueError("incomplete forward market universe")
     now = datetime.now(timezone.utc)
+    from scripts.heat_scenarios import load_report
+    reports = load_report()["markets"]
     for market, record in observations.items():
-        advance_market(ledger[market], market, record, now,
+        advance_market(ledger[market], market, record, now, report=reports[market],
                        successful=attempts.get(market, {}).get("status") in {"verified", "closed"})
     _atomic_json(path, ledger)

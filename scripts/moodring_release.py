@@ -633,6 +633,7 @@ def build_site(state_dir: Path, output_dir: Path, history_csv: Path | None = Non
     local_research = None
     if public:
         from scripts.public_evidence import FIRST_SESSION
+        from scripts.heat_scenarios import live_scenario, load_report
         study = (state_dir / "score-study.json").read_bytes()
         if sha(study) != STUDY_SHA256:
             raise ValueError("Unverified price study")
@@ -641,6 +642,10 @@ def build_site(state_dir: Path, output_dir: Path, history_csv: Path | None = Non
             raise ValueError("Incomplete public forward ledger")
         v1["public_validation"] = dict(price_study=json.loads(study), forward=forward,
                                        start=FIRST_SESSION, comparison=load(ROOT / "reports/terminal.json"))
+        heat = load_report()
+        v1["public_validation"]["heat"] = heat
+        for code, report in heat["markets"].items():
+            report["current"] = live_scenario(report, original["markets"][code])
     elif (state_dir / LOCAL_RESEARCH_SWITCH).is_file():
         local_research = load(state_dir / LOCAL_RESEARCH_FILE)
     if isinstance(local_research, dict) and local_research.get("schema_version") == 1:

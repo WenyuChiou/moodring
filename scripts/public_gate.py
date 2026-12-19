@@ -1,9 +1,36 @@
 """Validate the deployable tree independently of the private refresh checkpoint."""
+from datetime import date, timedelta
+from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 import sys
 
 from scripts.moodring_release import STATIC, ROOT, MARKETS, load, safe_pointer, verify_site
+from scripts.heat_scenarios import fingerprint, load_report
+from scripts.public_evidence import _timestamp, get_calendar, MARKET_CALENDARS
+
+
+def check_forward(market, entries, snapshots, first_session, model_hash):
+    if not entries:
+        return
+    calendar = get_calendar(MARKET_CALENDARS[market][0])
+    schedule = calendar.schedule(min(entries), date.fromisoformat(max(entries)) + timedelta(days=60))
+    dates = schedule.index.strftime("%Y-%m-%d").tolist()
+    for signal, row in entries.items():
+        snap = snapshots.get(signal)
+        if (signal < first_session or not snap or row["score"] != snap["score"]
+                or row["formula"] != snap["calibration"]["sha256"] or signal not in dates
+                or _timestamp(row["available_at"]) != _timestamp(snap["available_at"])):
+            raise ValueError(f"{market} forward record lacks original evidence")
+        i = dates.index(signal)
+        if not (schedule.iloc[i].market_close <= _timestamp(row["available_at"])
+                <= _timestamp(row["recorded_at"]) < schedule.iloc[i+1].market_open):
+            raise ValueError(f"{market} forward record missed its deadline")
+        if row.get("estimates", {}).get("model_sha256") != model_hash:
+            raise ValueError(f"{market} unknown forward estimator")
+        if "return_pct" in row and (row.get("entry_date") != dates[i+1] or row.get("end_date") != dates[i+21]
+                                    or _timestamp(row["settled_at"]) < schedule.iloc[i+21].market_close):
+            raise ValueError(f"{market} invalid forward settlement")
 
 
 def verify_public(site):
@@ -33,6 +60,10 @@ def verify_public(site):
     if any(k.startswith("local_") for k in metadata):
         raise ValueError("local overlay in public release")
     evidence = metadata["public_validation"]
+    model = load_report()
+    if set(evidence["heat"]["markets"]) != set(MARKETS):
+        raise ValueError("incomplete heat study")
+    calibration = sha256((ROOT / "data/calibration_params.json").read_bytes()).hexdigest()
     records = load(release / "dashboard.json")["markets"]
     health = load(data / "market-health.json")["markets"]
     if not all(set(d) == set(MARKETS) for d in (records, health, evidence["price_study"],
@@ -45,11 +76,13 @@ def verify_public(site):
         last = metadata["trends"][market]["rows"][-1]
         if last["date"] != day or last["score"] != record["score"] or last["score_status"] != "verified":
             raise ValueError(f"{market} chart and observation differ")
-        for signal, row in evidence["forward"][market].items():
-            snap = metadata["snapshots"][market].get(signal)
-            if (signal < evidence["start"] or not snap or row["score"] != snap["score"]
-                    or row["formula"] != snap["calibration"]["sha256"]):
-                raise ValueError(f"{market} forward record lacks original evidence")
+        report = dict(evidence["heat"]["markets"][market])
+        current = report.pop("current")
+        if (report != model["markets"][market] or report["calibration"] != calibration
+                or current["as_of"] != day or current["model_sha256"] != fingerprint(report["model"])):
+            raise ValueError(f"{market} unverified heat scenario")
+        check_forward(market, evidence["forward"][market], metadata["snapshots"][market],
+                      evidence["start"], current["model_sha256"])
     return manifest["version"]
 
 

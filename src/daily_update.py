@@ -3304,7 +3304,8 @@ def _run_transactional_update(args):
                             seed=data_dir.parent / 'stoxx-chart-seed.json',
                         )
                     else:
-                        market_data, receipt = fetch_live_market(market, timeout=args.timeout)
+                        kwargs = {"previous": current_markets.get(market)} if market in ("jp", "kr") else {}
+                        market_data, receipt = fetch_live_market(market, timeout=args.timeout, **kwargs)
                     detail = components(market_data, prefix[market], calibration[market]['params'])
                     drivers = [
                         {'name': name, 'value': detail['raw'][name],

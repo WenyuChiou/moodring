@@ -23,6 +23,39 @@
 * {box-sizing: border-box}
 body, figure, h1, h2, p, dl, dd {margin: 0}
 [hidden] {display: none !important}
+.lab {margin-top: 10px; border-block-end: 1px solid var(--line)}
+.lab-actions, .lab-choices {display: flex; align-items: center; gap: 10px}
+.lab-actions button, .lab-choices button {
+  min-height: 46px; display: inline-flex; align-items: center; justify-content: center;
+  gap: 9px; font-size: 15px; font-weight: 600; padding: 8px 12px; flex: 1;
+  border: 1px solid transparent; background: transparent; color: var(--ink); border-radius: 8px;
+}
+.lab-actions button .icon {color: var(--accent); width: 19px; height: 19px}
+.lab-actions button+button {position: relative}
+.lab-actions button+button::before {content: ""; height: 20px; width: 1px; background: var(--line); position: absolute; left: -6px}
+.lab-actions button:hover, .lab-actions [aria-expanded=true] {background: var(--raised); color: var(--accent)}
+.lab-panel {padding: 20px clamp(12px, 4vw, 40px) 22px; background: var(--surface); border-radius: 10px; margin-block: 10px}
+.lab-panel > strong {display: block; font-size: 17px; line-height: 1.5}
+.lab-panel p, .lab-panel small {display: block; font-size: 14px; color: var(--muted); margin: 4px 0 0; line-height: 1.6}
+.lab-numbers {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-block: 22px}
+.lab-numbers div {display: flex; flex-direction: column; gap: 3px; text-align: center}
+.lab-numbers div+div {border-inline-start: 1px solid var(--line)}
+.lab-numbers span {font-size: 13px; color: var(--muted)}
+.lab-numbers b {font-variant-numeric: tabular-nums; font-size: clamp(18px, 4.6vw, 30px); line-height: 1.4}
+.lab-choices {justify-content: space-between; flex-wrap: wrap}
+.lab-choices button {border-color: var(--rule); background: var(--raised)}
+.lab-choices button:hover {border-color: var(--accent); color: var(--accent)}
+.lab-choices strong {font-size: 15px}
+.lab-choices #next-case {flex: 0 0 auto; color: var(--accent)}
+#blind-panel [role=status]:not(:empty) {margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px}
+#revealed-return {color: var(--heat); font-size: 21px; display: inline-block; margin-right: 18px}
+#revealed-return+span {font-size: 14px}
+@media (max-width: 480px) {
+  .lab-actions button,.lab-choices button {padding-inline: 5px; gap: 5px; font-size: 14px}
+  .lab-numbers span {font-size: 12px}
+  .lab-choices strong {font-size: 13px}
+  #revealed-return {display: block}
+}
 .wrap {max-width: 1200px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 32px)}
 a, summary {color: var(--accent); text-underline-offset: 4px}
 a:hover, summary:hover {text-decoration: underline}

@@ -710,7 +710,43 @@ def _fetch_yahoo_history(symbol: str, *, start: str, end: str, timeout: float):
             debug.hide_exceptions = hide_exceptions
 
 
-def fetch_live_market(market: str, *, now: datetime | None = None, timeout: float = 20.0) -> tuple[dict[str, Any], dict[str, Any]]:
+def _restore_previous_close(market, close, expected, previous, fetched_at):
+    """Recover just the immediately preceding index close from its original receipt.
+
+    Only an otherwise complete new window, with *all* common prices equal, qualifies.
+    In particular this cannot substitute the newest close or a changed adjustment.
+    """
+    import pandas as pd
+
+    if (market not in {"jp", "kr"} or not previous or len(expected) < 252
+            or previous.get("status") not in {"verified", "closed"}):
+        return close, None
+    days = [stamp.date() for stamp in close.index]
+    prior_day = expected[-2]
+    valid_days = [d for d, value in zip(days, close) if not pd.isna(value)]
+    if (valid_days != expected[:-2] + expected[-1:] or
+            days not in (expected, valid_days) or previous.get("observed_date") != prior_day.isoformat()):
+        return close, None
+    source = previous["source"]
+    _price_window_inputs(market, source)
+    window = source["price_window"]
+    available = _parse_time(previous["available_at"], "prior receipt")
+    if (source["as_of"] != prior_day.isoformat() or
+            _parse_time(window["receipt_time"], "prior window") != available or available >= fetched_at):
+        raise PublicationError(f"{market}: inconsistent prior receipt")
+    known = {row["session_date"]: row["adjusted_close"] for row in window["rows"]}
+    for day, price in zip(days, close):
+        if day < prior_day and known.get(day.isoformat()) != price:
+            raise PublicationError(f"{market}: prior window disagrees on {day}")
+    values = dict(zip(days, close))
+    values[prior_day] = known[prior_day.isoformat()]
+    restored = pd.Series([values[d] for d in expected], index=pd.DatetimeIndex(expected))
+    return restored, {"session_date": prior_day.isoformat(), "available_at": previous["available_at"],
+                      "window_sha256": window["sha256"], "matched_sessions": len(expected)-2}
+
+
+def fetch_live_market(market: str, *, now: datetime | None = None, timeout: float = 20.0,
+                      previous=None) -> tuple[dict[str, Any], dict[str, Any]]:
     """Fetch timestamped canonical prices and build a validated market record.
 
     The caller supplies the score formula callback through ``daily_update``;
@@ -769,6 +805,10 @@ def fetch_live_market(market: str, *, now: datetime | None = None, timeout: floa
         raise PublicationError(f"{market}: no price for the last completed session")
     close = close.iloc[retained]
     index = index[retained]
+    close.index = index
+    close, reused = _restore_previous_close(
+        market, close, [stamp.date() for stamp in completed.index], previous, fetched_at)
+    index = close.index
     if close.isna().any():
         raise PublicationError(f"{market}: provider returned NaN price rows")
     required_rows = min_periods if market in {"us", "tw"} else 61
@@ -819,6 +859,7 @@ def fetch_live_market(market: str, *, now: datetime | None = None, timeout: floa
             "fetched_at": receipt_time,
             "provisional_rows_excluded": int(provisional.sum()),
             "empty_announced_closure_rows": int(closed_placeholder.sum()),
+            **({"reused_prior_close": reused} if reused else {}),
             "instrument_role": "proxy" if market == "eu" else "benchmark",
             "price_window": price_window,
         },

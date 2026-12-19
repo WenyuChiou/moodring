@@ -1,3 +1,5 @@
+# Score history pins the original Windows calibration file byte-for-byte.
+data/calibration_params.json text eol=crlf
 # Preserve the byte identity of published bundles and signed-off local evidence.
 reports/candidate/** -text whitespace=cr-at-eol
 reports/evidence/** -text whitespace=cr-at-eol

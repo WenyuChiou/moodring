@@ -175,7 +175,7 @@ jobs:
           grep -Eq '^[a-f0-9]{64}$' candidate/checkpoint-sha256.txt
           test -f candidate/.moodring-site/index.html
           (cd candidate && sha256sum -c archive.sha256)
-          python -m pip install pandas_market_calendars
+          python -m pip install -r requirements.txt
           python -m scripts.public_gate candidate/.moodring-site
           python scripts/moodring_release.py verify --output-dir candidate/.moodring-site
 

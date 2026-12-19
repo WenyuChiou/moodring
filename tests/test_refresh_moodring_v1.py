@@ -546,3 +546,12 @@ def test_workflow_is_scheduled_and_publication_is_double_gated() -> None:
     assert "actions/deploy-pages" in workflow
     assert "state.tar.gpg" in workflow
     assert ".moodring-state/" not in workflow.split("path: |", 1)[1].split("include-hidden-files", 1)[0]
+
+
+def test_refresh_and_publish_use_the_same_pinned_market_dependencies():
+    workflow = (refresh.ROOT / ".github/workflows/daily-update.yml").read_text(encoding="utf-8")
+    requirements = (refresh.ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    for job in workflow.split("\n  publish:\n"):
+        assert "python -m pip install -r requirements.txt" in job
+    for package in ("yfinance", "pandas", "numpy", "pandas_market_calendars", "exchange_calendars"):
+        assert any(line.startswith(package + "==") for line in requirements), package

@@ -1,0 +1,78 @@
+name: Investor data monitor
+
+on:
+  schedule:
+    - cron: '47 22 * * *'
+  workflow_dispatch:
+
+# The existing publisher also writes to moodring-data. Serialize the two writers.
+concurrency:
+  group: moodring-v1-refresh
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.MOODRING_PUBLIC_ENABLED == 'true') }}
+    timeout-minutes: 16
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and check source readers
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements.txt pymupdf
+          python -m pytest -q tests/test_investors.py
+          git fetch --depth=1 origin refs/heads/moodring-data
+          git worktree add --detach state-branch FETCH_HEAD
+          test -s state-branch/state.tar.gpg
+
+      - name: Restore investor observations separately from the live ledger
+        env:
+          MOODRING_STATE_KEY: ${{ secrets.MOODRING_STATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$MOODRING_STATE_KEY"
+          if test -e state-branch/investors.gpg; then
+            printf '%s' "$MOODRING_STATE_KEY" |
+              gpg --batch --pinentry-mode loopback --passphrase-fd 0 \
+              --output "$RUNNER_TEMP/investors.json" --decrypt state-branch/investors.gpg
+            test -s "$RUNNER_TEMP/investors.json"
+          fi
+
+      - name: Record first receipts and revisions
+        run: python -m scripts.collect_investors "$RUNNER_TEMP/investors.json" "$RUNNER_TEMP/health.json"
+
+      - name: Save successful changes even on partial coverage
+        env:
+          MOODRING_STATE_KEY: ${{ secrets.MOODRING_STATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! jq -e 'any(.[]; .event == "new" or .event == "revision")' "$RUNNER_TEMP/health.json" >/dev/null; then
+            echo "No new observations or revisions."
+            exit 0
+          fi
+          printf '%s' "$MOODRING_STATE_KEY" |
+            gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --force-mdc \
+            --output state-branch/investors.gpg "$RUNNER_TEMP/investors.json"
+          printf '%s' "$MOODRING_STATE_KEY" |
+            gpg --batch --pinentry-mode loopback --passphrase-fd 0 \
+            --decrypt state-branch/investors.gpg | cmp - "$RUNNER_TEMP/investors.json"
+          git -C state-branch add -- investors.gpg
+          test "$(git -C state-branch diff --cached --name-only)" = "investors.gpg"
+          git -C state-branch -c user.name=github-actions \
+            -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -m "data: preserve dated investor observations"
+          gh auth setup-git
+          git -C state-branch push origin HEAD:moodring-data
+
+      - name: Flag failures, regressions or overdue periods
+        run: jq -e 'length == 20 and all(.[]; .status == "current")' "$RUNNER_TEMP/health.json"

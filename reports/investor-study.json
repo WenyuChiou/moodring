@@ -1,0 +1,5446 @@
+{
+  "seed": 20261219,
+  "draws": 20000,
+  "block": 42,
+  "family": 30,
+  "exclusive": "2026-09-11",
+  "timing": {
+    "us": [
+      [
+        35,
+        75,
+        1
+      ],
+      [
+        1,
+        6,
+        0
+      ],
+      [
+        3,
+        10,
+        0
+      ],
+      [
+        2,
+        13,
+        0
+      ]
+    ],
+    "tw": [
+      [
+        2,
+        9,
+        5
+      ],
+      [
+        1,
+        7,
+        0
+      ],
+      [
+        2,
+        9,
+        0
+      ],
+      [
+        10,
+        52,
+        0
+      ]
+    ],
+    "jp": [
+      [
+        7,
+        18,
+        1
+      ],
+      [
+        3,
+        10,
+        0
+      ],
+      [
+        9,
+        20,
+        0
+      ],
+      [
+        15,
+        58,
+        0
+      ]
+    ],
+    "kr": [
+      [
+        4,
+        11,
+        5
+      ],
+      [
+        3,
+        10,
+        0
+      ],
+      [
+        3,
+        10,
+        0
+      ],
+      [
+        12,
+        56,
+        0
+      ]
+    ],
+    "eu": [
+      [
+        140,
+        246,
+        1
+      ],
+      [
+        1,
+        7,
+        0
+      ],
+      [
+        140,
+        246,
+        0
+      ],
+      [
+        10,
+        53,
+        0
+      ]
+    ]
+  },
+  "factors": [
+    "position",
+    "options",
+    "flow",
+    "survey"
+  ],
+  "markets": {
+    "us": {
+      "etf": "SPY",
+      "etf_sha256": "f94e5806b5eb2620a5784ec6514171ff5c463115b6d8df0feaab6e5dfa9acb57",
+      "price_sha256": "182767ded58d78dbbdede06aa1eb661dc467d74ba19fdc1c7d9fd7b8aae8c070",
+      "inputs": {
+        "position": {
+          "n": 140,
+          "sha256": "cb384ef791958980cad349bb222b8ef49cd150b2dd1ffb1a0e55636a4807211d",
+          "start": "2015-01-31",
+          "end": "2026-08-31"
+        },
+        "options": {
+          "n": 2972,
+          "sha256": "2b85db19b1c14b9e248ffa42a0830ca8d2005b8c82c443b4778f95f4c883cf83",
+          "start": "2015-01-02",
+          "end": "2026-09-10"
+        },
+        "flow": {
+          "n": 2938,
+          "sha256": "3903f74633f41a009c2228a7377463d2628d9b678cc1868f0607832f2b539303",
+          "start": "2015-01-05",
+          "end": "2026-09-10"
+        },
+        "survey": {
+          "n": 610,
+          "sha256": "713ecaaaf7b45b5dd4db45e990238e883fe7ffa78dbab615b7023d9d3caf489c",
+          "start": "2015-01-01",
+          "end": "2026-09-10"
+        }
+      },
+      "tests": {
+        "position": {
+          "n": 1148,
+          "start": "2022-01-03",
+          "end": "2026-08-11",
+          "periods": {
+            "position": 57
+          },
+          "mean_gain_pp": -0.019677777179206202,
+          "ci95": [
+            -0.055715408387588816,
+            0.014800606167022397
+          ],
+          "adjusted": [
+            -0.07744459721064596,
+            0.03477245634676787
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.039318741693058684,
+            -3.681266535371955e-05
+          ],
+          "improvement_vs_grouping": -0.02664073079749393,
+          "positive_phases": 3,
+          "tested_phases": 21,
+          "lagged_n": 1148,
+          "lagged_gain_pp": -0.033135941859763346,
+          "year": {
+            "2022": -0.03559067374094869,
+            "2023": -0.07957136261611483,
+            "2024": 0.03355094976776161,
+            "2025": -0.01631315152047699,
+            "2026": 0.011482026574197966
+          },
+          "regimes": {
+            "rising": -0.02141849080350402,
+            "falling": -0.01647210654436072,
+            "highvol": -0.007596456247829559,
+            "lowvol": -0.04046222977678782
+          },
+          "errors": {
+            "control": 3.4013367307648616,
+            "estimate": 3.4210145079440677,
+            "grouping": 3.3943737771465736
+          },
+          "hit": {
+            "control": 0.6567944250871081,
+            "estimate": 0.6376306620209059
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 53.0,
+              "mean_net_pp": {
+                "model": 0.9617571461674037,
+                "control": 1.0200141287808973,
+                "invested": 1.0477531211052136
+              },
+              "beat_both": 1
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 51.0,
+              "mean_net_pp": {
+                "model": 0.764891038030391,
+                "control": 0.7841438275529846,
+                "invested": 0.8477531211052135
+              },
+              "beat_both": 3
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1426,
+              "test": 62,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1488,
+              "test": 62,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1550,
+              "test": 64,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1614,
+              "test": 63,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1677,
+              "test": 62,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1739,
+              "test": 62,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1801,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1864,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1927,
+              "test": 61,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1988,
+              "test": 63,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 2051,
+              "test": 64,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 2115,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2179,
+              "test": 53,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2232,
+              "test": 62,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2294,
+              "test": 64,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2358,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2422,
+              "test": 61,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2483,
+              "test": 62,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2545,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1148
+        },
+        "options": {
+          "n": 1148,
+          "start": "2022-01-03",
+          "end": "2026-08-11",
+          "periods": {
+            "options": 1148
+          },
+          "mean_gain_pp": -0.007898179133001006,
+          "ci95": [
+            -0.04606935040910181,
+            0.028742493939238042
+          ],
+          "adjusted": [
+            -0.06977379461795087,
+            0.05167091866351486
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.023826942401176023,
+            0.00803058413517401
+          ],
+          "improvement_vs_grouping": -0.014861132751288721,
+          "positive_phases": 10,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2022": 0.0039007305155527665,
+            "2023": -0.026436129978555427,
+            "2024": -0.06288467928604839,
+            "2025": 0.031557837854930874,
+            "2026": 0.03119226363082862
+          },
+          "regimes": {
+            "rising": -0.01715733380085172,
+            "falling": 0.009153333423634974,
+            "highvol": -0.011866329361309132,
+            "lowvol": -0.0010714562283761267
+          },
+          "errors": {
+            "control": 3.4013367307648616,
+            "estimate": 3.4092349098978625,
+            "grouping": 3.3943737771465736
+          },
+          "hit": {
+            "control": 0.6567944250871081,
+            "estimate": 0.6454703832752613
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 54.0,
+              "mean_net_pp": {
+                "model": 0.9683503083725608,
+                "control": 1.0200141287808973,
+                "invested": 1.0477531211052136
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 51.0,
+              "mean_net_pp": {
+                "model": 0.6782531452950651,
+                "control": 0.7841438275529846,
+                "invested": 0.8477531211052135
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1426,
+              "test": 62,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1488,
+              "test": 62,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1550,
+              "test": 64,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1614,
+              "test": 63,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1677,
+              "test": 62,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1739,
+              "test": 62,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1801,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1864,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1927,
+              "test": 61,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1988,
+              "test": 63,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 2051,
+              "test": 64,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 2115,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2179,
+              "test": 53,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2232,
+              "test": 62,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2294,
+              "test": 64,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2358,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2422,
+              "test": 61,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2483,
+              "test": 62,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2545,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1148
+        },
+        "flow": {
+          "n": 1148,
+          "start": "2022-01-03",
+          "end": "2026-08-11",
+          "periods": {
+            "flow": 674
+          },
+          "mean_gain_pp": -0.0036608911271283737,
+          "ci95": [
+            -0.007657611828633274,
+            -6.107375855241979e-06
+          ],
+          "adjusted": [
+            -0.010322927527414984,
+            0.0019400747696951448
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.004207333494638894,
+            -0.0031144487596178544
+          ],
+          "improvement_vs_grouping": -0.010623844745416132,
+          "positive_phases": 6,
+          "tested_phases": 21,
+          "lagged_n": 506,
+          "lagged_gain_pp": -0.0056182914877441975,
+          "year": {
+            "2022": -0.007138356985078499,
+            "2023": -0.002837915856203692,
+            "2024": -0.004904995025644222,
+            "2025": 0.0007313588105007093,
+            "2026": -0.004231301915309707
+          },
+          "regimes": {
+            "rising": -0.0014449385985137151,
+            "falling": -0.007741754199626657,
+            "highvol": -0.004264252370850425,
+            "lowvol": -0.0026228810253695854
+          },
+          "errors": {
+            "control": 3.4013367307648616,
+            "estimate": 3.40499762189199,
+            "grouping": 3.3943737771465736
+          },
+          "hit": {
+            "control": 0.6567944250871081,
+            "estimate": 0.6567944250871081
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 54.0,
+              "mean_net_pp": {
+                "model": 1.0200141287808973,
+                "control": 1.0200141287808973,
+                "invested": 1.0477531211052136
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 53.0,
+              "mean_net_pp": {
+                "model": 0.784860302944467,
+                "control": 0.7841438275529846,
+                "invested": 0.8477531211052135
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1426,
+              "test": 62,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1488,
+              "test": 62,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1550,
+              "test": 64,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1614,
+              "test": 63,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1677,
+              "test": 62,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1739,
+              "test": 62,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1801,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1864,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1927,
+              "test": 61,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1988,
+              "test": 63,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 2051,
+              "test": 64,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 2115,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2179,
+              "test": 53,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2232,
+              "test": 62,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2294,
+              "test": 64,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2358,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2422,
+              "test": 61,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2483,
+              "test": 62,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2545,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1148
+        },
+        "survey": {
+          "n": 1148,
+          "start": "2022-01-03",
+          "end": "2026-08-11",
+          "periods": {
+            "survey": 240
+          },
+          "mean_gain_pp": -0.025519782324302458,
+          "ci95": [
+            -0.048989809457054626,
+            -0.005915398578642143
+          ],
+          "adjusted": [
+            -0.06623237135531813,
+            0.002683212392726846
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.04044723999620829,
+            -0.010592324652396625
+          ],
+          "improvement_vs_grouping": -0.03256708896423989,
+          "positive_phases": 0,
+          "tested_phases": 21,
+          "lagged_n": 641,
+          "lagged_gain_pp": -0.024112884491932017,
+          "year": {
+            "2022": -0.07006325618051301,
+            "2023": -0.010489217289777152,
+            "2024": -0.007992931409926294,
+            "2025": -0.020826290519129077,
+            "2026": -0.0132468498230025
+          },
+          "regimes": {
+            "rising": -0.02067647856288484,
+            "falling": -0.03443913380572501,
+            "highvol": -0.030557504735565944,
+            "lowvol": -0.01688538812060027
+          },
+          "errors": {
+            "control": 3.4014210837865115,
+            "estimate": 3.4269408661108143,
+            "grouping": 3.3943737771465736
+          },
+          "hit": {
+            "control": 0.6567944250871081,
+            "estimate": 0.6541811846689896
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 54.0,
+              "mean_net_pp": {
+                "model": 1.0092995278855288,
+                "control": 1.0200141287808973,
+                "invested": 1.0477531211052136
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 52.0,
+              "mean_net_pp": {
+                "model": 0.7856890017455601,
+                "control": 0.7841438275529846,
+                "invested": 0.8477531211052135
+              },
+              "beat_both": 3
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1424,
+              "test": 62,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1486,
+              "test": 62,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1548,
+              "test": 64,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1612,
+              "test": 63,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1675,
+              "test": 62,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1737,
+              "test": 62,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1799,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1862,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1925,
+              "test": 61,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1986,
+              "test": 63,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 2049,
+              "test": 64,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 2113,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2177,
+              "test": 53,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2230,
+              "test": 62,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2292,
+              "test": 64,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2356,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2420,
+              "test": 61,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2481,
+              "test": 62,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2543,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1148
+        },
+        "joint": {
+          "n": 1148,
+          "start": "2022-01-03",
+          "end": "2026-08-11",
+          "periods": {
+            "position": 57,
+            "options": 1148,
+            "flow": 674,
+            "survey": 240
+          },
+          "mean_gain_pp": -0.06490861791438758,
+          "ci95": [
+            -0.1220711907177664,
+            -0.013587548941071528
+          ],
+          "adjusted": [
+            -0.1604965331963041,
+            0.01211884001266142
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.12158635925005531,
+            -0.008230876578719825
+          ],
+          "improvement_vs_grouping": -0.071955924554325,
+          "positive_phases": 1,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2022": -0.14741705862092577,
+            "2023": -0.1123948762059992,
+            "2024": -0.03671828490694404,
+            "2025": -0.01214481772508479,
+            "2026": 0.018352012522241685
+          },
+          "regimes": {
+            "rising": -0.0681431955522159,
+            "falling": -0.05895187097739682,
+            "highvol": -0.07024605184826833,
+            "lowvol": -0.0557605337487527
+          },
+          "errors": {
+            "control": 3.4014210837865115,
+            "estimate": 3.4663297017008987,
+            "grouping": 3.3943737771465736
+          },
+          "hit": {
+            "control": 0.6567944250871081,
+            "estimate": 0.6219512195121951
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 52.0,
+              "mean_net_pp": {
+                "model": 0.9243915172087804,
+                "control": 1.0200141287808973,
+                "invested": 1.0477531211052136
+              },
+              "beat_both": 1
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 49.0,
+              "mean_net_pp": {
+                "model": 0.7520492578846271,
+                "control": 0.7841438275529846,
+                "invested": 0.8477531211052135
+              },
+              "beat_both": 1
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1424,
+              "test": 62,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1486,
+              "test": 62,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1548,
+              "test": 64,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1612,
+              "test": 63,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1675,
+              "test": 62,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1737,
+              "test": 62,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1799,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1862,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1925,
+              "test": 61,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1986,
+              "test": 63,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 2049,
+              "test": 64,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 2113,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2177,
+              "test": 53,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2230,
+              "test": 62,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2292,
+              "test": 64,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2356,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2420,
+              "test": 61,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2481,
+              "test": 62,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2543,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1148
+        },
+        "divergence": {
+          "n": 1148,
+          "start": "2022-01-03",
+          "end": "2026-08-11",
+          "periods": {
+            "position": 57,
+            "options": 1148,
+            "flow": 674,
+            "survey": 240
+          },
+          "mean_gain_pp": -0.004248780664800357,
+          "ci95": [
+            -0.012327473249140117,
+            0.003103840074574996
+          ],
+          "adjusted": [
+            -0.01746181943190919,
+            0.007637799844418102
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.005668077440203815,
+            -0.0028294838893968984
+          ],
+          "improvement_vs_grouping": -0.011296087304737778,
+          "positive_phases": 4,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2022": -0.00904170916485555,
+            "2023": -0.0055815638589460604,
+            "2024": 0.0045246382976829634,
+            "2025": -0.008755754165426614,
+            "2026": -0.0014822422821907297
+          },
+          "regimes": {
+            "rising": -0.007848037399201445,
+            "falling": 0.0023795535193442256,
+            "highvol": -0.007418608429859539,
+            "lowvol": 0.001184139263492568
+          },
+          "errors": {
+            "control": 3.4014210837865115,
+            "estimate": 3.405669864451312,
+            "grouping": 3.3943737771465736
+          },
+          "hit": {
+            "control": 0.6567944250871081,
+            "estimate": 0.6576655052264808
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 54.0,
+              "mean_net_pp": {
+                "model": 1.0200141287808973,
+                "control": 1.0200141287808973,
+                "invested": 1.0477531211052136
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 55.0,
+              "median_trades": 53.0,
+              "mean_net_pp": {
+                "model": 0.7884284482145494,
+                "control": 0.7841438275529846,
+                "invested": 0.8477531211052135
+              },
+              "beat_both": 1
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1424,
+              "test": 62,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1486,
+              "test": 62,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1548,
+              "test": 64,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1612,
+              "test": 63,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1675,
+              "test": 62,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1737,
+              "test": 62,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1799,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1862,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1925,
+              "test": 61,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1986,
+              "test": 63,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 2049,
+              "test": 64,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 2113,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2177,
+              "test": 53,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2230,
+              "test": 62,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2292,
+              "test": 64,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2356,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2420,
+              "test": 61,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2481,
+              "test": 62,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2543,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1148
+        }
+      }
+    },
+    "tw": {
+      "etf": "EWT",
+      "etf_sha256": "3f85f2f9476be6998c78373ff317e8c6c5bf683f37c20024bab504cb2c38ceed",
+      "price_sha256": "263df4f7721f217632120ae9ad6459a1905e3a5536c2a587fedb9bfa6f5cdc70",
+      "inputs": {
+        "position": {
+          "n": 2628,
+          "sha256": "b7dae99d75840d8eb4e43584d590e955da9f76a985c46f9241dda52698675139",
+          "start": "2015-12-01",
+          "end": "2026-09-10"
+        },
+        "options": {
+          "n": 2605,
+          "sha256": "eb5701443fe918f0202b5503ee5cc64f2344f40f008adabc957359ce608392ac",
+          "start": "2016-01-04",
+          "end": "2026-09-10"
+        },
+        "flow": {
+          "n": 2628,
+          "sha256": "6a4e2ffdead02b58013c855bf9eedc076158737023a18cbd31c3da6187ffbde8",
+          "start": "2015-12-01",
+          "end": "2026-09-10"
+        },
+        "survey": {
+          "n": 128,
+          "sha256": "337103896637f10ded0add6aaaba299a6669a0621cea76583a258f58ab09fa36",
+          "start": "2016-01-31",
+          "end": "2026-08-31"
+        }
+      },
+      "tests": {
+        "position": {
+          "n": 1081,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "position": 852
+          },
+          "mean_gain_pp": -0.01064141673739706,
+          "ci95": [
+            -0.021576769864948348,
+            -0.000950570861988812
+          ],
+          "adjusted": [
+            -0.028792700815890762,
+            0.003719048104290379
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.004075850573309218,
+            -0.01719484691966589
+          ],
+          "improvement_vs_grouping": 0.04439888098763197,
+          "positive_phases": 0,
+          "tested_phases": 21,
+          "lagged_n": 497,
+          "lagged_gain_pp": -0.01686072308218353,
+          "year": {
+            "2022": -0.0003118091060099769,
+            "2023": -0.01032486676970299,
+            "2024": -0.0036317269777871274,
+            "2025": -0.016126568831021343,
+            "2026": -0.0314687333979693
+          },
+          "regimes": {
+            "rising": -0.012899324563983048,
+            "falling": -0.006902276995090049,
+            "highvol": -0.010033239003000804,
+            "lowvol": -0.013353643704426831
+          },
+          "errors": {
+            "control": 4.748842071549832,
+            "estimate": 4.759483488287229,
+            "grouping": 4.803882369274861
+          },
+          "hit": {
+            "control": 0.637372802960222,
+            "estimate": 0.637372802960222
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 52.0,
+              "median_trades": 52.0,
+              "mean_net_pp": {
+                "model": 1.8091184260659137,
+                "control": 1.8091184260659137,
+                "invested": 1.8091040549026947
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 52.0,
+              "median_trades": 50.0,
+              "mean_net_pp": {
+                "model": 1.5795437164883606,
+                "control": 1.5795437164883606,
+                "invested": 1.6091040549026947
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1349,
+              "test": 49,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1398,
+              "test": 61,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1459,
+              "test": 65,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1524,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1588,
+              "test": 47,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1635,
+              "test": 59,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1694,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1757,
+              "test": 63,
+              "last_maturity": "2023-09-28"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1820,
+              "test": 49,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1869,
+              "test": 61,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1930,
+              "test": 63,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1993,
+              "test": 62,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2055,
+              "test": 48,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2103,
+              "test": 61,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2164,
+              "test": 65,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2229,
+              "test": 62,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2291,
+              "test": 48,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2341,
+              "test": 61,
+              "last_maturity": "2026-03-24"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2400,
+              "test": 30,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1081
+        },
+        "options": {
+          "n": 1111,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "options": 1111
+          },
+          "mean_gain_pp": 0.00012584148129488257,
+          "ci95": [
+            -0.015640924370440727,
+            0.015494478131032568
+          ],
+          "adjusted": [
+            -0.024205305563980574,
+            0.024871409102343586
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            0.007597807938341474,
+            -0.007332686187159898
+          ],
+          "improvement_vs_grouping": 0.0461503055126713,
+          "positive_phases": 10,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2022": -0.012325457345136138,
+            "2023": 0.011674493298443804,
+            "2024": -0.000642073952743205,
+            "2025": 0.014814544653554904,
+            "2026": -0.0210300858848402
+          },
+          "regimes": {
+            "rising": 0.0004905405043595016,
+            "falling": -0.0004857983260616819,
+            "highvol": -0.004793126836563911,
+            "lowvol": 0.022531742169141698
+          },
+          "errors": {
+            "control": 4.760903855757486,
+            "estimate": 4.760778014276191,
+            "grouping": 4.806928319788863
+          },
+          "hit": {
+            "control": 0.630963096309631,
+            "estimate": 0.630963096309631
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 53.0,
+              "median_trades": 53.0,
+              "mean_net_pp": {
+                "model": 1.6929093537582853,
+                "control": 1.6929093537582853,
+                "invested": 1.6929093537582853
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 53.0,
+              "median_trades": 52.0,
+              "mean_net_pp": {
+                "model": 1.4883517376010569,
+                "control": 1.4740503971151522,
+                "invested": 1.4929093537582854
+              },
+              "beat_both": 1
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1377,
+              "test": 55,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1432,
+              "test": 61,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1493,
+              "test": 65,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1558,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1622,
+              "test": 53,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1675,
+              "test": 59,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1734,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1797,
+              "test": 63,
+              "last_maturity": "2023-09-28"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1860,
+              "test": 55,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1915,
+              "test": 61,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1976,
+              "test": 63,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 2039,
+              "test": 62,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2101,
+              "test": 54,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2155,
+              "test": 61,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2216,
+              "test": 65,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2281,
+              "test": 62,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2343,
+              "test": 54,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2397,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2458,
+              "test": 30,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1111
+        },
+        "flow": {
+          "n": 1106,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "flow": 872
+          },
+          "mean_gain_pp": -0.014802428029048504,
+          "ci95": [
+            -0.032140146650543225,
+            0.0002722644331883252
+          ],
+          "adjusted": [
+            -0.04489784186614993,
+            0.008343651973731344
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.01468954555174728,
+            -0.014915310506349729
+          ],
+          "improvement_vs_grouping": 0.03185292586525893,
+          "positive_phases": 6,
+          "tested_phases": 21,
+          "lagged_n": 507,
+          "lagged_gain_pp": -0.023372791962674448,
+          "year": {
+            "2022": -0.03186999799643993,
+            "2023": -0.0006984451437248674,
+            "2024": -0.0011821724850799979,
+            "2025": 0.004720890731030626,
+            "2026": -0.06447005319231033
+          },
+          "regimes": {
+            "rising": -0.008136527111426073,
+            "falling": -0.02598758380607597,
+            "highvol": -0.01884331017544485,
+            "lowvol": 0.00350276809412694
+          },
+          "errors": {
+            "control": 4.762430862240144,
+            "estimate": 4.7772332902691925,
+            "grouping": 4.809086216134452
+          },
+          "hit": {
+            "control": 0.6320072332730561,
+            "estimate": 0.6320072332730561
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 53.0,
+              "median_trades": 53.0,
+              "mean_net_pp": {
+                "model": 1.715551553973964,
+                "control": 1.7160622737642648,
+                "invested": 1.7160622737642648
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 53.0,
+              "median_trades": 52.0,
+              "mean_net_pp": {
+                "model": 1.4938620338733695,
+                "control": 1.4968766507143703,
+                "invested": 1.5160622737642644
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1374,
+              "test": 54,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1428,
+              "test": 61,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1489,
+              "test": 65,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1554,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1618,
+              "test": 52,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1670,
+              "test": 59,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1729,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1792,
+              "test": 63,
+              "last_maturity": "2023-09-28"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1855,
+              "test": 54,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1909,
+              "test": 61,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1970,
+              "test": 63,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 2033,
+              "test": 62,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2095,
+              "test": 53,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2148,
+              "test": 61,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2209,
+              "test": 65,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2274,
+              "test": 62,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2336,
+              "test": 53,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2389,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2450,
+              "test": 30,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1106
+        },
+        "survey": {
+          "n": 1116,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "survey": 57
+          },
+          "mean_gain_pp": -0.025248433986077675,
+          "ci95": [
+            -0.16304440395232078,
+            0.10074244336124588
+          ],
+          "adjusted": [
+            -0.24388101501213397,
+            0.17001070998514653
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.1928641629011822,
+            0.1423672949290268
+          ],
+          "improvement_vs_grouping": 0.019202451183801313,
+          "positive_phases": 8,
+          "tested_phases": 21,
+          "lagged_n": 1113,
+          "lagged_gain_pp": -0.02413550579259625,
+          "year": {
+            "2022": -0.46765514814154113,
+            "2023": 0.021884545245269647,
+            "2024": 0.06305970422519296,
+            "2025": 0.19560472753450445,
+            "2026": 0.1290624012832583
+          },
+          "regimes": {
+            "rising": 0.03490171454864397,
+            "falling": -0.12607566138600673,
+            "highvol": -0.03717119897277936,
+            "lowvol": 0.028374642037856442
+          },
+          "errors": {
+            "control": 4.756901772657333,
+            "estimate": 4.7821502066434105,
+            "grouping": 4.801352657827213
+          },
+          "hit": {
+            "control": 0.6308243727598566,
+            "estimate": 0.6299283154121864
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 53.0,
+              "median_trades": 53.0,
+              "mean_net_pp": {
+                "model": 1.6794199296252263,
+                "control": 1.67906542233543,
+                "invested": 1.67906542233543
+              },
+              "beat_both": 3
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 53.0,
+              "median_trades": 52.0,
+              "mean_net_pp": {
+                "model": 1.4584276971200913,
+                "control": 1.4649694475983948,
+                "invested": 1.47906542233543
+              },
+              "beat_both": 1
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1382,
+              "test": 56,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1438,
+              "test": 61,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1499,
+              "test": 65,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1564,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1628,
+              "test": 54,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1682,
+              "test": 59,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1741,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1804,
+              "test": 63,
+              "last_maturity": "2023-09-28"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1867,
+              "test": 56,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1923,
+              "test": 61,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1984,
+              "test": 63,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 2047,
+              "test": 62,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2109,
+              "test": 55,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2164,
+              "test": 61,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2225,
+              "test": 65,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2290,
+              "test": 62,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2352,
+              "test": 55,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2407,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2468,
+              "test": 30,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1116
+        },
+        "joint": {
+          "n": 1081,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "position": 852,
+            "options": 1081,
+            "flow": 852,
+            "survey": 57
+          },
+          "mean_gain_pp": -0.053526145888490397,
+          "ci95": [
+            -0.20612904548177613,
+            0.0856012996938332
+          ],
+          "adjusted": [
+            -0.30439309020506583,
+            0.16114873624722925
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.2326139448878957,
+            0.12523062205916
+          ],
+          "improvement_vs_grouping": 0.0013544782638804256,
+          "positive_phases": 5,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2022": -0.5486861526004365,
+            "2023": 0.005560312128854448,
+            "2024": 0.06605588316219098,
+            "2025": 0.21573701671514697,
+            "2026": 0.03990766808821889
+          },
+          "regimes": {
+            "rising": 0.01636090618463514,
+            "falling": -0.16926047782285555,
+            "highvol": -0.07081299548558398,
+            "lowvol": 0.023566218728851125
+          },
+          "errors": {
+            "control": 4.74900174512249,
+            "estimate": 4.80252789101098,
+            "grouping": 4.803882369274861
+          },
+          "hit": {
+            "control": 0.637372802960222,
+            "estimate": 0.637372802960222
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 52.0,
+              "median_trades": 52.0,
+              "mean_net_pp": {
+                "model": 1.8094897619041366,
+                "control": 1.8091184260659137,
+                "invested": 1.8091040549026947
+              },
+              "beat_both": 3
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 52.0,
+              "median_trades": 51.0,
+              "mean_net_pp": {
+                "model": 1.6373855457508841,
+                "control": 1.5739862113791006,
+                "invested": 1.6091040549026947
+              },
+              "beat_both": 8
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1347,
+              "test": 49,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1396,
+              "test": 61,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1457,
+              "test": 65,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1522,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1586,
+              "test": 47,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1633,
+              "test": 59,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1692,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1755,
+              "test": 63,
+              "last_maturity": "2023-09-28"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1818,
+              "test": 49,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1867,
+              "test": 61,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1928,
+              "test": 63,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1991,
+              "test": 62,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2053,
+              "test": 48,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2101,
+              "test": 61,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2162,
+              "test": 65,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2227,
+              "test": 62,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2289,
+              "test": 48,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2339,
+              "test": 61,
+              "last_maturity": "2026-03-24"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2398,
+              "test": 30,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1081
+        },
+        "divergence": {
+          "n": 1081,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "position": 852,
+            "options": 1081,
+            "flow": 852,
+            "survey": 57
+          },
+          "mean_gain_pp": -0.02508167798993447,
+          "ci95": [
+            -0.05416806373648033,
+            -0.00011715346539960629
+          ],
+          "adjusted": [
+            -0.07440173655160798,
+            0.011610759070777592
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            0.0021768192016256146,
+            -0.05228978978927356
+          ],
+          "improvement_vs_grouping": 0.02979894616243632,
+          "positive_phases": 3,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2022": 0.0089786983971606,
+            "2023": -0.0035100583559271765,
+            "2024": -0.009573719427495235,
+            "2025": -0.022164483442406038,
+            "2026": -0.15082177789637582
+          },
+          "regimes": {
+            "rising": -0.041988754169597006,
+            "falling": 0.0029167724894084168,
+            "highvol": -0.027969007163920125,
+            "lowvol": -0.012205356471604532
+          },
+          "errors": {
+            "control": 4.74900174512249,
+            "estimate": 4.774083423112425,
+            "grouping": 4.803882369274861
+          },
+          "hit": {
+            "control": 0.637372802960222,
+            "estimate": 0.6234967622571693
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 52.0,
+              "median_trades": 50.0,
+              "mean_net_pp": {
+                "model": 1.7269489255781352,
+                "control": 1.8091184260659137,
+                "invested": 1.8091040549026947
+              },
+              "beat_both": 6
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 52.0,
+              "median_trades": 48.0,
+              "mean_net_pp": {
+                "model": 1.5116554959074324,
+                "control": 1.5739862113791006,
+                "invested": 1.6091040549026947
+              },
+              "beat_both": 3
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1347,
+              "test": 49,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1396,
+              "test": 61,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1457,
+              "test": 65,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1522,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1586,
+              "test": 47,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1633,
+              "test": 59,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1692,
+              "test": 63,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1755,
+              "test": 63,
+              "last_maturity": "2023-09-28"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1818,
+              "test": 49,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1867,
+              "test": 61,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1928,
+              "test": 63,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1991,
+              "test": 62,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2053,
+              "test": 48,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2101,
+              "test": 61,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2162,
+              "test": 65,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2227,
+              "test": 62,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2289,
+              "test": 48,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2339,
+              "test": 61,
+              "last_maturity": "2026-03-24"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2398,
+              "test": 30,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1081
+        }
+      }
+    },
+    "jp": {
+      "etf": "EWJ",
+      "etf_sha256": "ebc1ca2a1678110228ab1ee38f02a57afae96228956b9b69f7bbe580e3091d09",
+      "price_sha256": "77f96afb8e8e0489af421b2f24a3dd24c8d340fd21ed62f1e675b5247d9a455a",
+      "inputs": {
+        "position": {
+          "n": 592,
+          "sha256": "2d361cd92cf097595a557615803a2d38ec5cfc99acd59a97f78f8c094e5473d8",
+          "start": "2015-01-09",
+          "end": "2026-09-04"
+        },
+        "options": {
+          "n": 434,
+          "sha256": "9cb22d2e801dd4d4122049767dbf4cce3490540b2172ffce8e670c12064b653a",
+          "start": "2024-12-16",
+          "end": "2026-09-10"
+        },
+        "flow": {
+          "n": 609,
+          "sha256": "53ad4185546e44aed6e7404234333cd016a65633bbc66411eecdddb5e9905503",
+          "start": "2015-01-10",
+          "end": "2026-09-05"
+        },
+        "survey": {
+          "n": 140,
+          "sha256": "37f635f6300ee4c623bf566b10a99b03cb64358b32512022351cde63aa8f6e70",
+          "start": "2015-01-31",
+          "end": "2026-08-31"
+        }
+      },
+      "tests": {
+        "position": {
+          "n": 1083,
+          "start": "2022-01-04",
+          "end": "2026-08-12",
+          "periods": {
+            "position": 229
+          },
+          "mean_gain_pp": -0.009120215592011833,
+          "ci95": [
+            -0.02836898609485813,
+            0.009643747792816394
+          ],
+          "adjusted": [
+            -0.04078215948631768,
+            0.020988313642663903
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.010202510622811009,
+            -0.008039917415513024
+          ],
+          "improvement_vs_grouping": -0.02513879410774235,
+          "positive_phases": 5,
+          "tested_phases": 21,
+          "lagged_n": 556,
+          "lagged_gain_pp": 0.0007409729587224466,
+          "year": {
+            "2022": -0.002678253373609686,
+            "2023": -0.026804907462714148,
+            "2024": 0.006096579065918507,
+            "2025": -0.010750839732693305,
+            "2026": -0.013078660053442033
+          },
+          "regimes": {
+            "rising": -0.008988064934433165,
+            "falling": -0.009327209868456147,
+            "highvol": -0.01059134949169579,
+            "lowvol": -0.005673948215900338
+          },
+          "errors": {
+            "control": 4.340245982281295,
+            "estimate": 4.349366197873307,
+            "grouping": 4.324227403765564
+          },
+          "hit": {
+            "control": 0.5872576177285319,
+            "estimate": 0.5891043397968606
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 52.0,
+              "median_trades": 45.0,
+              "mean_net_pp": {
+                "model": 0.7555583902314514,
+                "control": 0.7253616809007358,
+                "invested": 0.8253585989064293
+              },
+              "beat_both": 5
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 52.0,
+              "median_trades": 41.0,
+              "mean_net_pp": {
+                "model": 0.6216819141640955,
+                "control": 0.52801129722974,
+                "invested": 0.6253585989064293
+              },
+              "beat_both": 9
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1120,
+              "test": 59,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1179,
+              "test": 53,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1232,
+              "test": 62,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1294,
+              "test": 62,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1356,
+              "test": 60,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1416,
+              "test": 55,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1471,
+              "test": 62,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1533,
+              "test": 62,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1595,
+              "test": 51,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1646,
+              "test": 62,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1708,
+              "test": 62,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1770,
+              "test": 63,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 1833,
+              "test": 50,
+              "last_maturity": "2024-12-30"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 1883,
+              "test": 62,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 1945,
+              "test": 62,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2007,
+              "test": 62,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2069,
+              "test": 51,
+              "last_maturity": "2025-12-30"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2120,
+              "test": 54,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2174,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1083
+        },
+        "options": {
+          "n": 90,
+          "start": "2026-04-01",
+          "end": "2026-08-12",
+          "periods": {
+            "options": 56
+          },
+          "mean_gain_pp": 0.119310633340234,
+          "ci95": [
+            0.06320066825292052,
+            0.17132753977152293
+          ],
+          "adjusted": [
+            0.0265674660409566,
+            0.19824501046443646
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            0.1383513574966502,
+            0.10026990918381785
+          ],
+          "improvement_vs_grouping": 0.05309224111582557,
+          "positive_phases": 16,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2026": 0.119310633340234
+          },
+          "regimes": {
+            "rising": 0.12199031179687013,
+            "falling": 0.11194151758448463,
+            "highvol": 0.119310633340234,
+            "lowvol": null
+          },
+          "errors": {
+            "control": 6.490954587072996,
+            "estimate": 6.371643953732764,
+            "grouping": 6.42473619484859
+          },
+          "hit": {
+            "control": 0.6888888888888889,
+            "estimate": 0.6888888888888889
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 4.0,
+              "mean_net_pp": {
+                "model": 2.124074242627954,
+                "control": 2.124074242627954,
+                "invested": 2.124074242627954
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 4.0,
+              "mean_net_pp": {
+                "model": 1.9240742426279538,
+                "control": 1.9240742426279538,
+                "invested": 1.9240742426279538
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2026Q2",
+              "train": 288,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 349,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 399
+        },
+        "flow": {
+          "n": 1126,
+          "start": "2022-01-04",
+          "end": "2026-08-12",
+          "periods": {
+            "flow": 241
+          },
+          "mean_gain_pp": -0.007503306307806068,
+          "ci95": [
+            -0.04762442215678403,
+            0.0275531862799602
+          ],
+          "adjusted": [
+            -0.07471486038460452,
+            0.04585132777526799
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.012317409416800991,
+            -0.002689203198811141
+          ],
+          "improvement_vs_grouping": -0.03725019038122226,
+          "positive_phases": 9,
+          "tested_phases": 21,
+          "lagged_n": 1049,
+          "lagged_gain_pp": -0.025439808986086172,
+          "year": {
+            "2022": -0.008404707097307597,
+            "2023": -0.031849820127864525,
+            "2024": 0.0060849988482188895,
+            "2025": -0.02138007520942707,
+            "2026": 0.03474064147760303
+          },
+          "regimes": {
+            "rising": -0.018288640384074923,
+            "falling": 0.00969358581380234,
+            "highvol": 0.01028141874240354,
+            "lowvol": -0.04985551941536228
+          },
+          "errors": {
+            "control": 4.396467740604541,
+            "estimate": 4.403971046912347,
+            "grouping": 4.366720856531125
+          },
+          "hit": {
+            "control": 0.6039076376554174,
+            "estimate": 0.58348134991119
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 54.0,
+              "median_trades": 46.0,
+              "mean_net_pp": {
+                "model": 0.7121788758855987,
+                "control": 0.7883676568054525,
+                "invested": 0.8843915030506013
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 54.0,
+              "median_trades": 43.0,
+              "mean_net_pp": {
+                "model": 0.4698954007655761,
+                "control": 0.5734449069829756,
+                "invested": 0.6843915030506015
+              },
+              "beat_both": 1
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1176,
+              "test": 59,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1235,
+              "test": 61,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1296,
+              "test": 62,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1358,
+              "test": 62,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1420,
+              "test": 60,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1480,
+              "test": 62,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1542,
+              "test": 62,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1604,
+              "test": 62,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1666,
+              "test": 58,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1724,
+              "test": 62,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1786,
+              "test": 62,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1848,
+              "test": 63,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 1911,
+              "test": 57,
+              "last_maturity": "2024-12-30"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 1968,
+              "test": 62,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2030,
+              "test": 62,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2092,
+              "test": 62,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2154,
+              "test": 58,
+              "last_maturity": "2025-12-30"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2212,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2273,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1126
+        },
+        "survey": {
+          "n": 1126,
+          "start": "2022-01-04",
+          "end": "2026-08-12",
+          "periods": {
+            "survey": 56
+          },
+          "mean_gain_pp": 0.03923183823264886,
+          "ci95": [
+            -0.04244408911155951,
+            0.11712135417433504
+          ],
+          "adjusted": [
+            -0.096922046024583,
+            0.16604199579624437
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            0.04402881892259241,
+            0.034434857542705304
+          ],
+          "improvement_vs_grouping": 0.009484954159232648,
+          "positive_phases": 17,
+          "tested_phases": 21,
+          "lagged_n": 1126,
+          "lagged_gain_pp": 0.039915067759326385,
+          "year": {
+            "2022": -0.04941904447499252,
+            "2023": 0.1469342079974464,
+            "2024": 0.020076841689274524,
+            "2025": 0.10348722740943889,
+            "2026": -0.06742392526943873
+          },
+          "regimes": {
+            "rising": 0.01960381011197436,
+            "falling": 0.07052814113473814,
+            "highvol": 0.02076904348974227,
+            "lowvol": 0.08319879388167264
+          },
+          "errors": {
+            "control": 4.396467740604541,
+            "estimate": 4.357235902371891,
+            "grouping": 4.366720856531125
+          },
+          "hit": {
+            "control": 0.6039076376554174,
+            "estimate": 0.6065719360568383
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 54.0,
+              "median_trades": 49.0,
+              "mean_net_pp": {
+                "model": 0.7618133013803096,
+                "control": 0.7883676568054525,
+                "invested": 0.8843915030506013
+              },
+              "beat_both": 6
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 54.0,
+              "median_trades": 47.0,
+              "mean_net_pp": {
+                "model": 0.626346650739012,
+                "control": 0.5734449069829756,
+                "invested": 0.6843915030506015
+              },
+              "beat_both": 8
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1176,
+              "test": 59,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1235,
+              "test": 61,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1296,
+              "test": 62,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1358,
+              "test": 62,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1420,
+              "test": 60,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1480,
+              "test": 62,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1542,
+              "test": 62,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1604,
+              "test": 62,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1666,
+              "test": 58,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1724,
+              "test": 62,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1786,
+              "test": 62,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1848,
+              "test": 63,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 1911,
+              "test": 57,
+              "last_maturity": "2024-12-30"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 1968,
+              "test": 62,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2030,
+              "test": 62,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2092,
+              "test": 62,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2154,
+              "test": 58,
+              "last_maturity": "2025-12-30"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2212,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2273,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1126
+        },
+        "joint": {
+          "n": 83,
+          "start": "2026-04-01",
+          "end": "2026-08-12",
+          "periods": {
+            "position": 18,
+            "options": 53,
+            "flow": 20,
+            "survey": 5
+          },
+          "mean_gain_pp": -0.585387284551252,
+          "ci95": [
+            -1.1854388772556832,
+            0.16955778857333148
+          ],
+          "adjusted": [
+            -1.2660780159866576,
+            0.44488040502202447
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            0.04903440331883419,
+            -1.2047036941387173
+          ],
+          "improvement_vs_grouping": -0.8731792403187314,
+          "positive_phases": 2,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2026": -0.585387284551252
+          },
+          "regimes": {
+            "rising": -0.564914020128339,
+            "falling": -0.6357173929242466,
+            "highvol": -0.585387284551252,
+            "lowvol": null
+          },
+          "errors": {
+            "control": 6.440309298990559,
+            "estimate": 7.0256965835418095,
+            "grouping": 6.152517343223081
+          },
+          "hit": {
+            "control": 0.6626506024096386,
+            "estimate": 0.6385542168674698
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 4.0,
+              "mean_net_pp": {
+                "model": 2.011002557398458,
+                "control": 2.0450330488195774,
+                "invested": 2.0450330488195774
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 4.0,
+              "mean_net_pp": {
+                "model": 1.8157644621603628,
+                "control": 1.8450330488195776,
+                "invested": 1.8450330488195776
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2026Q2",
+              "train": 274,
+              "test": 54,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 328,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 378
+        },
+        "divergence": {
+          "n": 83,
+          "start": "2026-04-01",
+          "end": "2026-08-12",
+          "periods": {
+            "position": 18,
+            "options": 53,
+            "flow": 20,
+            "survey": 5
+          },
+          "mean_gain_pp": -0.06981194770746744,
+          "ci95": [
+            -0.20255200532006185,
+            0.0777246280498172
+          ],
+          "adjusted": [
+            -0.25439007008405584,
+            0.11367886681756899
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            0.11542457817717061,
+            -0.2506380801186617
+          ],
+          "improvement_vs_grouping": -0.35760390347494686,
+          "positive_phases": 7,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2026": -0.06981194770746744
+          },
+          "regimes": {
+            "rising": -0.06706852196676961,
+            "falling": -0.07655620265334957,
+            "highvol": -0.06981194770746744,
+            "lowvol": null
+          },
+          "errors": {
+            "control": 6.440309298990559,
+            "estimate": 6.510121246698026,
+            "grouping": 6.152517343223081
+          },
+          "hit": {
+            "control": 0.6626506024096386,
+            "estimate": 0.6626506024096386
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 4.0,
+              "mean_net_pp": {
+                "model": 2.0450330488195774,
+                "control": 2.0450330488195774,
+                "invested": 2.0450330488195774
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 4.0,
+              "mean_net_pp": {
+                "model": 1.8450330488195776,
+                "control": 1.8450330488195776,
+                "invested": 1.8450330488195776
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2026Q2",
+              "train": 274,
+              "test": 54,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 328,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 378
+        }
+      }
+    },
+    "kr": {
+      "etf": "EWY",
+      "etf_sha256": "0d09362eaa289d81cd05aadd58a5390ee0eb54bc7b882982b0fd759349a600e8",
+      "price_sha256": "77ffd97088c442d00bd68abca0278b67bc2d95dd35af9a8d714294c5935f408c",
+      "inputs": {
+        "position": {
+          "n": 2881,
+          "sha256": "7c8334f602f8e19c93a277ec608272586a8e49fc87d52d2f93413f2268aff31c",
+          "start": "2015-01-02",
+          "end": "2026-09-10"
+        },
+        "options": {
+          "n": 434,
+          "sha256": "acacb581abb31d461ebe91e3e481a6501815fac22812b7b86e7137a2dca71a29",
+          "start": "2024-12-16",
+          "end": "2026-09-10"
+        },
+        "flow": {
+          "n": 2625,
+          "sha256": "cd7bdc348bb3264031cefb5c5332fc7e9460db9e75e30499d30b5198a724d2ad",
+          "start": "2015-12-28",
+          "end": "2026-09-10"
+        },
+        "survey": {
+          "n": 128,
+          "sha256": "7060c72fc11bdb34b57584c8fd4c20440578ad0ccacf9bf0eb748a55ba572bcc",
+          "start": "2016-01-31",
+          "end": "2026-08-31"
+        }
+      },
+      "tests": {
+        "position": {
+          "n": 1119,
+          "start": "2022-01-03",
+          "end": "2026-08-11",
+          "periods": {
+            "position": 653
+          },
+          "mean_gain_pp": 0.00047446467251051355,
+          "ci95": [
+            -0.006648387282396005,
+            0.00801084861266047
+          ],
+          "adjusted": [
+            -0.010586403732980032,
+            0.012891682162248147
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            0.00476303688706483,
+            -0.0038064493773749563
+          ],
+          "improvement_vs_grouping": 0.01173087612865611,
+          "positive_phases": 9,
+          "tested_phases": 21,
+          "lagged_n": 498,
+          "lagged_gain_pp": 0.014340826186205939,
+          "year": {
+            "2022": -0.0031930408575770357,
+            "2023": 0.01524480017034547,
+            "2024": -0.010974533969332163,
+            "2025": 0.000870478186872038,
+            "2026": 0.0003668583380583465
+          },
+          "regimes": {
+            "rising": 0.004631610341382949,
+            "falling": -0.004861952931001247,
+            "highvol": 0.0006671503308527307,
+            "lowvol": -0.00021291192092253957
+          },
+          "errors": {
+            "control": 5.644595546757595,
+            "estimate": 5.644121082085084,
+            "grouping": 5.6558519582137405
+          },
+          "hit": {
+            "control": 0.5746201966041108,
+            "estimate": 0.5710455764075067
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 53.0,
+              "median_trades": 48.0,
+              "mean_net_pp": {
+                "model": 1.7977040125055144,
+                "control": 1.8416810051398986,
+                "invested": 2.037599661595544
+              },
+              "beat_both": 2
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 53.0,
+              "median_trades": 43.0,
+              "mean_net_pp": {
+                "model": 1.5550735206983757,
+                "control": 1.5297064839047323,
+                "invested": 1.837599661595544
+              },
+              "beat_both": 1
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1173,
+              "test": 59,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1232,
+              "test": 62,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1294,
+              "test": 63,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1357,
+              "test": 62,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1419,
+              "test": 62,
+              "last_maturity": "2022-12-29"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1481,
+              "test": 61,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1542,
+              "test": 62,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1604,
+              "test": 60,
+              "last_maturity": "2023-09-27"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1664,
+              "test": 61,
+              "last_maturity": "2023-12-28"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1725,
+              "test": 60,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1785,
+              "test": 62,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1847,
+              "test": 61,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 1908,
+              "test": 56,
+              "last_maturity": "2024-12-30"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 1964,
+              "test": 60,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2024,
+              "test": 65,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2089,
+              "test": 54,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2143,
+              "test": 59,
+              "last_maturity": "2025-12-30"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2202,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2263,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1119
+        },
+        "options": {
+          "n": 90,
+          "start": "2026-04-01",
+          "end": "2026-08-11",
+          "periods": {
+            "options": 55
+          },
+          "mean_gain_pp": -0.017037455320526015,
+          "ci95": [
+            -0.03748237003843567,
+            0.001599678562176957
+          ],
+          "adjusted": [
+            -0.04735078836750823,
+            0.005070249280697321
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.0017027792801914761,
+            -0.032372131360860555
+          ],
+          "improvement_vs_grouping": -1.1651648006307738,
+          "positive_phases": 4,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2026": -0.017037455320526015
+          },
+          "regimes": {
+            "rising": -0.0019405629336814556,
+            "falling": -0.040761143356996044,
+            "highvol": -0.017037455320526015,
+            "lowvol": null
+          },
+          "errors": {
+            "control": 16.06853816161482,
+            "estimate": 16.08557561693535,
+            "grouping": 14.920410816304575
+          },
+          "hit": {
+            "control": 0.5777777777777777,
+            "estimate": 0.5777777777777777
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 4.0,
+              "mean_net_pp": {
+                "model": 6.520269387960101,
+                "control": 6.520269387960101,
+                "invested": 6.520269387960101
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 4.0,
+              "mean_net_pp": {
+                "model": 6.320269387960099,
+                "control": 6.320269387960099,
+                "invested": 6.320269387960099
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2026Q2",
+              "train": 287,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 348,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 398
+        },
+        "flow": {
+          "n": 1126,
+          "start": "2022-01-03",
+          "end": "2026-08-11",
+          "periods": {
+            "flow": 665
+          },
+          "mean_gain_pp": -0.0103367540831709,
+          "ci95": [
+            -0.038507468527358,
+            0.01835722392651294
+          ],
+          "adjusted": [
+            -0.055828908045924025,
+            0.033945569153232324
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.031753525718327194,
+            0.011080017551985394
+          ],
+          "improvement_vs_grouping": 0.0006756362106686998,
+          "positive_phases": 7,
+          "tested_phases": 21,
+          "lagged_n": 501,
+          "lagged_gain_pp": -0.040414539627586274,
+          "year": {
+            "2022": -0.03515951240940122,
+            "2023": -0.006536270066723623,
+            "2024": -0.026294728041675278,
+            "2025": 0.012280672701251348,
+            "2026": 0.013794845435405998
+          },
+          "regimes": {
+            "rising": -0.010154693451919633,
+            "falling": -0.010573061351488871,
+            "highvol": -0.014925553586898533,
+            "lowvol": 0.006250627729483895
+          },
+          "errors": {
+            "control": 5.637947107286196,
+            "estimate": 5.648283861369367,
+            "grouping": 5.648959497580036
+          },
+          "hit": {
+            "control": 0.5781527531083481,
+            "estimate": 0.5692717584369449
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 54.0,
+              "median_trades": 45.0,
+              "mean_net_pp": {
+                "model": 1.8468656611703071,
+                "control": 1.8614427090614438,
+                "invested": 2.0530812134732934
+              },
+              "beat_both": 4
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 54.0,
+              "median_trades": 41.0,
+              "mean_net_pp": {
+                "model": 1.7421787348190318,
+                "control": 1.569670348162275,
+                "invested": 1.8530812134732928
+              },
+              "beat_both": 8
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1181,
+              "test": 59,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1240,
+              "test": 62,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1302,
+              "test": 63,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1365,
+              "test": 62,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1427,
+              "test": 62,
+              "last_maturity": "2022-12-29"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1489,
+              "test": 61,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1550,
+              "test": 62,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1612,
+              "test": 60,
+              "last_maturity": "2023-09-27"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1672,
+              "test": 61,
+              "last_maturity": "2023-12-28"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1733,
+              "test": 60,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1793,
+              "test": 62,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1855,
+              "test": 61,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 1916,
+              "test": 58,
+              "last_maturity": "2024-12-30"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 1974,
+              "test": 60,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2034,
+              "test": 65,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2099,
+              "test": 59,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2158,
+              "test": 59,
+              "last_maturity": "2025-12-30"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2217,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2278,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1126
+        },
+        "survey": {
+          "n": 1126,
+          "start": "2022-01-03",
+          "end": "2026-08-11",
+          "periods": {
+            "survey": 56
+          },
+          "mean_gain_pp": -0.13584316011069178,
+          "ci95": [
+            -0.38970822777898156,
+            0.08867368770298893
+          ],
+          "adjusted": [
+            -0.5449620450268855,
+            0.18839070880502096
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            0.09471762282960008,
+            -0.3664039430509836
+          ],
+          "improvement_vs_grouping": -0.12473746659587034,
+          "positive_phases": 1,
+          "tested_phases": 21,
+          "lagged_n": 1126,
+          "lagged_gain_pp": -0.13305135939321525,
+          "year": {
+            "2022": 0.09660160477418543,
+            "2023": 0.14809673227810186,
+            "2024": 0.06260583945656688,
+            "2025": -0.6812240067676283,
+            "2026": -0.425682601723891
+          },
+          "regimes": {
+            "rising": -0.36493507445862916,
+            "falling": 0.1615087940225495,
+            "highvol": -0.1592995465498575,
+            "lowvol": -0.050159500556053206
+          },
+          "errors": {
+            "control": 5.637853804065215,
+            "estimate": 5.773696964175907,
+            "grouping": 5.648959497580036
+          },
+          "hit": {
+            "control": 0.5781527531083481,
+            "estimate": 0.5168738898756661
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 54.0,
+              "median_trades": 42.0,
+              "mean_net_pp": {
+                "model": 1.3246312967144906,
+                "control": 1.8431931023976218,
+                "invested": 2.0530812134732934
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 54.0,
+              "median_trades": 38.0,
+              "mean_net_pp": {
+                "model": 1.2358344311755443,
+                "control": 1.5754574382998576,
+                "invested": 1.8530812134732928
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1184,
+              "test": 59,
+              "last_maturity": "2021-12-30"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1243,
+              "test": 62,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1305,
+              "test": 63,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1368,
+              "test": 62,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1430,
+              "test": 62,
+              "last_maturity": "2022-12-29"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1492,
+              "test": 61,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1553,
+              "test": 62,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1615,
+              "test": 60,
+              "last_maturity": "2023-09-27"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1675,
+              "test": 61,
+              "last_maturity": "2023-12-28"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1736,
+              "test": 60,
+              "last_maturity": "2024-03-29"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1796,
+              "test": 62,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1858,
+              "test": 61,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 1919,
+              "test": 58,
+              "last_maturity": "2024-12-30"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 1977,
+              "test": 60,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2037,
+              "test": 65,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2102,
+              "test": 59,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2161,
+              "test": 59,
+              "last_maturity": "2025-12-30"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2220,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2281,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1126
+        },
+        "joint": {
+          "n": 90,
+          "start": "2026-04-01",
+          "end": "2026-08-11",
+          "periods": {
+            "position": 52,
+            "options": 55,
+            "flow": 54,
+            "survey": 5
+          },
+          "mean_gain_pp": -0.34282620370557326,
+          "ci95": [
+            -0.6401020697997282,
+            -0.037835292496489384
+          ],
+          "adjusted": [
+            -0.8009311659270038,
+            0.12207311041232394
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.32931259757387743,
+            -0.35633980983726904
+          ],
+          "improvement_vs_grouping": -1.5075190126233156,
+          "positive_phases": 8,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2026": -0.34282620370557326
+          },
+          "regimes": {
+            "rising": -0.2919148335738661,
+            "falling": -0.4228297853411132,
+            "highvol": -0.34282620370557326,
+            "lowvol": null
+          },
+          "errors": {
+            "control": 16.085103625222317,
+            "estimate": 16.42792982892789,
+            "grouping": 14.920410816304575
+          },
+          "hit": {
+            "control": 0.5777777777777777,
+            "estimate": 0.5777777777777777
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 3.0,
+              "mean_net_pp": {
+                "model": 5.922728549106794,
+                "control": 6.520269387960101,
+                "invested": 6.520269387960101
+              },
+              "beat_both": 8
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 3.0,
+              "mean_net_pp": {
+                "model": 5.830870938382075,
+                "control": 6.320269387960099,
+                "invested": 6.320269387960099
+              },
+              "beat_both": 9
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2026Q2",
+              "train": 280,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 341,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 391
+        },
+        "divergence": {
+          "n": 90,
+          "start": "2026-04-01",
+          "end": "2026-08-11",
+          "periods": {
+            "position": 52,
+            "options": 55,
+            "flow": 54,
+            "survey": 5
+          },
+          "mean_gain_pp": -1.095853475813599,
+          "ci95": [
+            -2.231913311572013,
+            -0.05122545787195958
+          ],
+          "adjusted": [
+            -2.70458948748076,
+            0.04639892965623953
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -2.0612829581469714,
+            -0.13042399348022626
+          ],
+          "improvement_vs_grouping": -2.260546284731341,
+          "positive_phases": 3,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2026": -1.095853475813599
+          },
+          "regimes": {
+            "rising": -1.710049810760692,
+            "falling": -0.13068780661102322,
+            "highvol": -1.095853475813599,
+            "lowvol": null
+          },
+          "errors": {
+            "control": 16.085103625222317,
+            "estimate": 17.18095710103592,
+            "grouping": 14.920410816304575
+          },
+          "hit": {
+            "control": 0.5777777777777777,
+            "estimate": 0.4666666666666667
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 3.0,
+              "mean_net_pp": {
+                "model": 4.896750171277235,
+                "control": 6.520269387960101,
+                "invested": 6.520269387960101
+              },
+              "beat_both": 6
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 4.0,
+              "median_trades": 3.0,
+              "mean_net_pp": {
+                "model": 4.739131123658187,
+                "control": 6.320269387960099,
+                "invested": 6.320269387960099
+              },
+              "beat_both": 6
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2026Q2",
+              "train": 280,
+              "test": 61,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 341,
+              "test": 29,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 391
+        }
+      }
+    },
+    "eu": {
+      "etf": "EZU",
+      "etf_sha256": "6482832a4c5d5f717a29d119ad6ae81194b8aed1a14c067e88eb44f13bafa093",
+      "price_sha256": "41e32132d6c674c9d06a8fd8b1d76c03e68577135879d76c6ca2b40732fc23d0",
+      "inputs": {
+        "position": {
+          "n": 46,
+          "sha256": "9bcbeb303e7844bf3869423218734f26efb640a273759b550e468e4d6ddc4b8d",
+          "start": "2015-03-31",
+          "end": "2026-06-30"
+        },
+        "options": {
+          "n": 2978,
+          "sha256": "2fe90199ee1ba769a366b053b6e995618e6bd75c905ddbb992bd4bb4cb6703a9",
+          "start": "2015-01-02",
+          "end": "2026-09-10"
+        },
+        "flow": {
+          "n": 46,
+          "sha256": "3ac4db689b0a968e0f56c4b086199ac6950a07c89e7ad04c699a3b3f2b22d2e7",
+          "start": "2015-03-31",
+          "end": "2026-06-30"
+        },
+        "survey": {
+          "n": 140,
+          "sha256": "ab2076f7fef0609ffa6e2bba255b771fb288c3123cf8d128f1873c0fe6e24339",
+          "start": "2015-01-31",
+          "end": "2026-08-31"
+        }
+      },
+      "tests": {
+        "position": {
+          "n": 1183,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "position": 19
+          },
+          "mean_gain_pp": -0.01983281335211785,
+          "ci95": [
+            -0.043352070310445516,
+            -0.003240888089735063
+          ],
+          "adjusted": [
+            -0.061948268415357534,
+            0.002113940838311109
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.039005565786876244,
+            -0.0006924473234992521
+          ],
+          "improvement_vs_grouping": 0.09212834999784297,
+          "positive_phases": 0,
+          "tested_phases": 21,
+          "lagged_n": 1183,
+          "lagged_gain_pp": -0.01693534233771963,
+          "year": {
+            "2022": -0.0454254783541008,
+            "2023": -0.043061459248774234,
+            "2024": 0.0002703687850338642,
+            "2025": -0.002773227861337042,
+            "2026": -0.0007877397204887167
+          },
+          "regimes": {
+            "rising": -0.017931006196107338,
+            "falling": -0.022368556226798533,
+            "highvol": -0.027383344937390874,
+            "lowvol": -0.011517840736009014
+          },
+          "errors": {
+            "control": 3.4545574060965567,
+            "estimate": 3.474390219448675,
+            "grouping": 3.566518569446517
+          },
+          "hit": {
+            "control": 0.5300084530853761,
+            "estimate": 0.5266272189349113
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 34.0,
+              "mean_net_pp": {
+                "model": 0.5293937083191382,
+                "control": 0.5932473701281956,
+                "invested": 0.9139888606996313
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 28.0,
+              "mean_net_pp": {
+                "model": 0.33823012640396355,
+                "control": 0.38728069164344764,
+                "invested": 0.7139888606996311
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1237,
+              "test": 64,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1301,
+              "test": 63,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1364,
+              "test": 66,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1430,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1494,
+              "test": 65,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1559,
+              "test": 63,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1622,
+              "test": 65,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1687,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1750,
+              "test": 63,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1813,
+              "test": 64,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1877,
+              "test": 66,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1943,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2007,
+              "test": 63,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2070,
+              "test": 63,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2133,
+              "test": 66,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2199,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2263,
+              "test": 63,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2326,
+              "test": 63,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2389,
+              "test": 31,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1183
+        },
+        "options": {
+          "n": 1183,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "options": 1175
+          },
+          "mean_gain_pp": -0.0035136150352551177,
+          "ci95": [
+            -0.04951908108923457,
+            0.03954298451385143
+          ],
+          "adjusted": [
+            -0.07653653570439017,
+            0.06315601284485198
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.0365294570763384,
+            0.02944645700238039
+          ],
+          "improvement_vs_grouping": 0.10844754831470572,
+          "positive_phases": 12,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2022": -0.07444400701009499,
+            "2023": -0.006719609947626797,
+            "2024": 0.014459329630850351,
+            "2025": 0.02196778561490547,
+            "2026": 0.046853009738444105
+          },
+          "regimes": {
+            "rising": 0.00019565379491647464,
+            "falling": -0.00845930680881725,
+            "highvol": -0.012170026079845565,
+            "lowvol": 0.006019199969444841
+          },
+          "errors": {
+            "control": 3.4545574060965567,
+            "estimate": 3.458071021131812,
+            "grouping": 3.566518569446517
+          },
+          "hit": {
+            "control": 0.5300084530853761,
+            "estimate": 0.5384615384615384
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 34.0,
+              "mean_net_pp": {
+                "model": 0.6219808214981366,
+                "control": 0.5932473701281956,
+                "invested": 0.9139888606996313
+              },
+              "beat_both": 3
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 26.0,
+              "mean_net_pp": {
+                "model": 0.4476822468359143,
+                "control": 0.38728069164344764,
+                "invested": 0.7139888606996311
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1237,
+              "test": 64,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1301,
+              "test": 63,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1364,
+              "test": 66,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1430,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1494,
+              "test": 65,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1559,
+              "test": 63,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1622,
+              "test": 65,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1687,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1750,
+              "test": 63,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1813,
+              "test": 64,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1877,
+              "test": 66,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1943,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2007,
+              "test": 63,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2070,
+              "test": 63,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2133,
+              "test": 66,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2199,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2263,
+              "test": 63,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2326,
+              "test": 63,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2389,
+              "test": 31,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1183
+        },
+        "flow": {
+          "n": 1183,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "flow": 19
+          },
+          "mean_gain_pp": -0.0019730284738853944,
+          "ci95": [
+            -0.0397298736650375,
+            0.03645188210063405
+          ],
+          "adjusted": [
+            -0.06271965860360261,
+            0.06534727045725108
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            0.008827405304733936,
+            -0.012755218276527333
+          ],
+          "improvement_vs_grouping": 0.10998813487607545,
+          "positive_phases": 9,
+          "tested_phases": 21,
+          "lagged_n": 1183,
+          "lagged_gain_pp": -0.001973104290892728,
+          "year": {
+            "2022": -8.765797004864599e-05,
+            "2023": 0.019069822314573215,
+            "2024": 0.06008736133642169,
+            "2025": -0.018415367528166082,
+            "2026": -0.11415004379034731
+          },
+          "regimes": {
+            "rising": 0.004953920364863625,
+            "falling": -0.011208960258884093,
+            "highvol": -0.019947961630028044,
+            "lowvol": 0.01782174693785251
+          },
+          "errors": {
+            "control": 3.4545574060965567,
+            "estimate": 3.4565304345704417,
+            "grouping": 3.566518569446517
+          },
+          "hit": {
+            "control": 0.5300084530853761,
+            "estimate": 0.5469146238377007
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 29.0,
+              "mean_net_pp": {
+                "model": 0.6071007821710281,
+                "control": 0.5932473701281956,
+                "invested": 0.9139888606996313
+              },
+              "beat_both": 1
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 22.0,
+              "mean_net_pp": {
+                "model": 0.35095306135791493,
+                "control": 0.38728069164344764,
+                "invested": 0.7139888606996311
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1237,
+              "test": 64,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1301,
+              "test": 63,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1364,
+              "test": 66,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1430,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1494,
+              "test": 65,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1559,
+              "test": 63,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1622,
+              "test": 65,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1687,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1750,
+              "test": 63,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1813,
+              "test": 64,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1877,
+              "test": 66,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1943,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2007,
+              "test": 63,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2070,
+              "test": 63,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2133,
+              "test": 66,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2199,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2263,
+              "test": 63,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2326,
+              "test": 63,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2389,
+              "test": 31,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1183
+        },
+        "survey": {
+          "n": 1183,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "survey": 57
+          },
+          "mean_gain_pp": 0.001707038800635938,
+          "ci95": [
+            -0.08510254138495037,
+            0.08254387431724118
+          ],
+          "adjusted": [
+            -0.14834236196376616,
+            0.1232673045341258
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.04918490400667451,
+            0.05251301548833941
+          ],
+          "improvement_vs_grouping": 0.11366820215059675,
+          "positive_phases": 10,
+          "tested_phases": 21,
+          "lagged_n": 1183,
+          "lagged_gain_pp": 0.007477534576704583,
+          "year": {
+            "2022": -0.21043345213719328,
+            "2023": 0.016691872197172636,
+            "2024": 0.04497616350169661,
+            "2025": 0.06470946164910633,
+            "2026": 0.1509758510562263
+          },
+          "regimes": {
+            "rising": 0.017761510004550472,
+            "falling": -0.01969892280458346,
+            "highvol": -0.04189516546054433,
+            "lowvol": 0.049723675820052896
+          },
+          "errors": {
+            "control": 3.4545574060965567,
+            "estimate": 3.4528503672959205,
+            "grouping": 3.566518569446517
+          },
+          "hit": {
+            "control": 0.5300084530853761,
+            "estimate": 0.5232459847844463
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 45.0,
+              "mean_net_pp": {
+                "model": 0.6176784105775374,
+                "control": 0.5932473701281956,
+                "invested": 0.9139888606996313
+              },
+              "beat_both": 1
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 39.0,
+              "mean_net_pp": {
+                "model": 0.41532500218870844,
+                "control": 0.38728069164344764,
+                "invested": 0.7139888606996311
+              },
+              "beat_both": 3
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1237,
+              "test": 64,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1301,
+              "test": 63,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1364,
+              "test": 66,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1430,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1494,
+              "test": 65,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1559,
+              "test": 63,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1622,
+              "test": 65,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1687,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1750,
+              "test": 63,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1813,
+              "test": 64,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1877,
+              "test": 66,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1943,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2007,
+              "test": 63,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2070,
+              "test": 63,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2133,
+              "test": 66,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2199,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2263,
+              "test": 63,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2326,
+              "test": 63,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2389,
+              "test": 31,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1183
+        },
+        "joint": {
+          "n": 1183,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "position": 19,
+            "options": 1175,
+            "flow": 19,
+            "survey": 57
+          },
+          "mean_gain_pp": -0.031373348957064104,
+          "ci95": [
+            -0.11324086142762539,
+            0.04018821750984676
+          ],
+          "adjusted": [
+            -0.16642100573835758,
+            0.07717722974884854
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.12520412395678884,
+            0.06229892811191788
+          ],
+          "improvement_vs_grouping": 0.08058781439289675,
+          "positive_phases": 8,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2022": -0.31209946267394073,
+            "2023": -0.034915799918818345,
+            "2024": 0.07328902127371285,
+            "2025": 0.06816886076345377,
+            "2026": 0.10029826781799409
+          },
+          "regimes": {
+            "rising": -0.006169269824083009,
+            "falling": -0.06497878780103888,
+            "highvol": -0.09281039473974174,
+            "lowvol": 0.0362837884945525
+          },
+          "errors": {
+            "control": 3.4545574060965567,
+            "estimate": 3.4859307550536203,
+            "grouping": 3.566518569446517
+          },
+          "hit": {
+            "control": 0.5300084530853761,
+            "estimate": 0.5240912933220625
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 39.0,
+              "mean_net_pp": {
+                "model": 0.5106333785896857,
+                "control": 0.5932473701281956,
+                "invested": 0.9139888606996313
+              },
+              "beat_both": 2
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 31.0,
+              "mean_net_pp": {
+                "model": 0.3251258331182538,
+                "control": 0.38728069164344764,
+                "invested": 0.7139888606996311
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1237,
+              "test": 64,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1301,
+              "test": 63,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1364,
+              "test": 66,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1430,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1494,
+              "test": 65,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1559,
+              "test": 63,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1622,
+              "test": 65,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1687,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1750,
+              "test": 63,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1813,
+              "test": 64,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1877,
+              "test": 66,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1943,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2007,
+              "test": 63,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2070,
+              "test": 63,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2133,
+              "test": 66,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2199,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2263,
+              "test": 63,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2326,
+              "test": 63,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2389,
+              "test": 31,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1183
+        },
+        "divergence": {
+          "n": 1183,
+          "start": "2022-01-03",
+          "end": "2026-08-12",
+          "periods": {
+            "position": 19,
+            "options": 1175,
+            "flow": 19,
+            "survey": 57
+          },
+          "mean_gain_pp": -0.014819710250131141,
+          "ci95": [
+            -0.04593189454383803,
+            0.003000058466889495
+          ],
+          "adjusted": [
+            -0.06932898654951912,
+            0.008340184731914222
+          ],
+          "valid_draws": 20000,
+          "halves": [
+            -0.026027030337203487,
+            -0.0036313214469896656
+          ],
+          "improvement_vs_grouping": 0.0971414530998297,
+          "positive_phases": 2,
+          "tested_phases": 21,
+          "lagged_n": 0,
+          "lagged_gain_pp": null,
+          "year": {
+            "2022": -0.060390130204917916,
+            "2023": -0.0009100559766352209,
+            "2024": -0.0030792793793166483,
+            "2025": -0.004736195837906947,
+            "2026": 0.0014354235781269882
+          },
+          "regimes": {
+            "rising": -0.02065099474759235,
+            "falling": -0.007044664253516196,
+            "highvol": -0.013755655400047914,
+            "lowvol": -0.01599149356638621
+          },
+          "errors": {
+            "control": 3.4545574060965567,
+            "estimate": 3.4693771163466876,
+            "grouping": 3.566518569446517
+          },
+          "hit": {
+            "control": 0.5300084530853761,
+            "estimate": 0.5198647506339814
+          },
+          "execution": {
+            "10": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 34.0,
+              "mean_net_pp": {
+                "model": 0.48178288988109064,
+                "control": 0.5932473701281956,
+                "invested": 0.9139888606996313
+              },
+              "beat_both": 0
+            },
+            "30": {
+              "phases": 21,
+              "median_windows": 56.0,
+              "median_trades": 28.0,
+              "mean_net_pp": {
+                "model": 0.35339917941291565,
+                "control": 0.38728069164344764,
+                "invested": 0.7139888606996311
+              },
+              "beat_both": 0
+            }
+          },
+          "research_pass": false,
+          "status": "exploratory",
+          "folds": [
+            {
+              "quarter": "2022Q1",
+              "train": 1237,
+              "test": 64,
+              "last_maturity": "2021-12-31"
+            },
+            {
+              "quarter": "2022Q2",
+              "train": 1301,
+              "test": 63,
+              "last_maturity": "2022-03-31"
+            },
+            {
+              "quarter": "2022Q3",
+              "train": 1364,
+              "test": 66,
+              "last_maturity": "2022-06-30"
+            },
+            {
+              "quarter": "2022Q4",
+              "train": 1430,
+              "test": 64,
+              "last_maturity": "2022-09-30"
+            },
+            {
+              "quarter": "2023Q1",
+              "train": 1494,
+              "test": 65,
+              "last_maturity": "2022-12-30"
+            },
+            {
+              "quarter": "2023Q2",
+              "train": 1559,
+              "test": 63,
+              "last_maturity": "2023-03-31"
+            },
+            {
+              "quarter": "2023Q3",
+              "train": 1622,
+              "test": 65,
+              "last_maturity": "2023-06-30"
+            },
+            {
+              "quarter": "2023Q4",
+              "train": 1687,
+              "test": 63,
+              "last_maturity": "2023-09-29"
+            },
+            {
+              "quarter": "2024Q1",
+              "train": 1750,
+              "test": 63,
+              "last_maturity": "2023-12-29"
+            },
+            {
+              "quarter": "2024Q2",
+              "train": 1813,
+              "test": 64,
+              "last_maturity": "2024-03-28"
+            },
+            {
+              "quarter": "2024Q3",
+              "train": 1877,
+              "test": 66,
+              "last_maturity": "2024-06-28"
+            },
+            {
+              "quarter": "2024Q4",
+              "train": 1943,
+              "test": 64,
+              "last_maturity": "2024-09-30"
+            },
+            {
+              "quarter": "2025Q1",
+              "train": 2007,
+              "test": 63,
+              "last_maturity": "2024-12-31"
+            },
+            {
+              "quarter": "2025Q2",
+              "train": 2070,
+              "test": 63,
+              "last_maturity": "2025-03-31"
+            },
+            {
+              "quarter": "2025Q3",
+              "train": 2133,
+              "test": 66,
+              "last_maturity": "2025-06-30"
+            },
+            {
+              "quarter": "2025Q4",
+              "train": 2199,
+              "test": 64,
+              "last_maturity": "2025-09-30"
+            },
+            {
+              "quarter": "2026Q1",
+              "train": 2263,
+              "test": 63,
+              "last_maturity": "2025-12-31"
+            },
+            {
+              "quarter": "2026Q2",
+              "train": 2326,
+              "test": 63,
+              "last_maturity": "2026-03-31"
+            },
+            {
+              "quarter": "2026Q3",
+              "train": 2389,
+              "test": 31,
+              "last_maturity": "2026-06-30"
+            }
+          ],
+          "observable_evaluation_dates": 1183
+        }
+      }
+    }
+  }
+}

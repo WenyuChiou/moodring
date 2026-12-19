@@ -1,0 +1,34 @@
+{
+  "attempt_id": "archive-21f69d93f230",
+  "base_version": null,
+  "finished_at": "2026-12-01T06:14:59Z",
+  "market_results": {
+    "eu": {
+      "status": "unverified"
+    },
+    "jp": {
+      "status": "unverified"
+    },
+    "kr": {
+      "status": "unverified"
+    },
+    "tw": {
+      "status": "unverified"
+    },
+    "us": {
+      "status": "unverified"
+    }
+  },
+  "previous_version": null,
+  "published_version": "20261201-a6c7bcdd76ef",
+  "requested_markets": [
+    "us",
+    "tw",
+    "jp",
+    "kr",
+    "eu"
+  ],
+  "schema_version": 1,
+  "started_at": "2026-12-01T06:14:59Z",
+  "status": "published"
+}

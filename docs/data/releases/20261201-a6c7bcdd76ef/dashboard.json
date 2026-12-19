@@ -1,0 +1,1252 @@
+{
+  "markets": {
+    "eu": {
+      "analytics": {
+        "analogue_selection": "absolute score difference <= 5; deterministic nearest-first; matured point-in-time episodes; mutually non-overlapping windows",
+        "analogues": [
+          {
+            "available_at": "2026-05-04T16:05:34Z",
+            "date": "2026-05-04",
+            "label_available_at": "2026-06-01T22:09:11-04:00",
+            "label_date": "2026-06-01",
+            "return_pct": 4.7078,
+            "score": 51.9
+          },
+          {
+            "available_at": "2026-10-30T21:04:02Z",
+            "date": "2026-10-30",
+            "label_available_at": "2026-11-27T21:05:03Z",
+            "label_date": "2026-11-27",
+            "return_pct": -0.6868,
+            "score": 52.2
+          }
+        ],
+        "as_of": "2026-12-01T01:42:07Z",
+        "cohort": {
+          "label_horizon_sessions": 20,
+          "matured_only": true,
+          "non_overlapping": true,
+          "point_in_time": true
+        },
+        "latest_recorded_session": "2026-11-30",
+        "limitations": [
+          "Git-published snapshots only; commit time is observed time when filing time is absent.",
+          "Too few independent analogues for inference."
+        ],
+        "mean_return_pct": 2.010505337544127,
+        "median_return_pct": 2.0105053375441275,
+        "n": 2,
+        "quantiles": {
+          "p10": null,
+          "p25": null,
+          "p50": null,
+          "p75": null,
+          "p90": null
+        },
+        "query_score": 48.8,
+        "uncertainty": {
+          "confidence_level": 0.95,
+          "mean_ci_high_pct": null,
+          "mean_ci_low_pct": null,
+          "method": "iid episode bootstrap over mutually non-overlapping 20-session analogues; suppressed below 10 episodes"
+        }
+      },
+      "archive_commit": "09ef94a745c7f9730e31d244906a32982408df9d",
+      "archive_cutoff": "2026-12-01T01:42:07Z",
+      "available_at": "2026-11-30T21:04:23Z",
+      "backtest": {
+        "baseline": "21f69d93f23017eda5a2b9e5463caa9555264be7",
+        "bootstrap_reps": 1000,
+        "calendar": "XPAR",
+        "folds": [
+          {
+            "effective_blocks_upper_bound": 31,
+            "end": "2020-09-23",
+            "high_cut": 61.3,
+            "high_mean_pct": -0.6854722199485183,
+            "high_n": 56,
+            "ic": -0.2163574612975412,
+            "ic_ci": [
+              -0.4424019366115548,
+              -0.036275492306327185
+            ],
+            "low_cut": 43.0,
+            "low_mean_pct": 1.398318384697659,
+            "low_n": 234,
+            "n": 630,
+            "spread_ci": [
+              -0.7301820084760867,
+              5.277812448779875
+            ],
+            "spread_pp": 2.083790604646177,
+            "start": "2018-01-29",
+            "train_n": 2146
+          },
+          {
+            "effective_blocks_upper_bound": 31,
+            "end": "2023-05-16",
+            "high_cut": 60.5,
+            "high_mean_pct": 1.0918580761614418,
+            "high_n": 230,
+            "ic": 0.060272427328506496,
+            "ic_ci": [
+              -0.20889559609581515,
+              0.2767080648503572
+            ],
+            "low_cut": 41.1,
+            "low_mean_pct": 0.2743995738024663,
+            "low_n": 149,
+            "n": 639,
+            "spread_ci": [
+              -4.10823108314395,
+              2.898045602453879
+            ],
+            "spread_pp": -0.8174585023589755,
+            "start": "2020-09-24",
+            "train_n": 2795
+          }
+        ],
+        "holdout_sessions": 906,
+        "holdout_start": "2023-05-17",
+        "outside_calendar_score_dates": 0,
+        "ticker": "stoxx50"
+      },
+      "drivers": [
+        {
+          "component": 38.6,
+          "name": "rsi",
+          "value": 38.6,
+          "weight": 0.2
+        },
+        {
+          "component": 53.333333333333336,
+          "name": "vs_high",
+          "value": 93.0,
+          "weight": 0.6
+        },
+        {
+          "component": 45.46666666666667,
+          "name": "momentum",
+          "value": -1.36,
+          "weight": 0.2
+        }
+      ],
+      "intraday": false,
+      "next_due_at": "2026-12-01T18:30:00Z",
+      "observed_date": "2026-11-30",
+      "old_headline": 48.8,
+      "score": 48.8,
+      "source": {
+        "calendar": "XPAR",
+        "provider": "Yahoo Finance",
+        "symbols": [
+          "^STOXX50E"
+        ],
+        "timezone": "Europe/Paris"
+      },
+      "status": "unverified",
+      "trend": [
+        {
+          "date": "2026-08-24",
+          "score": 74.0
+        },
+        {
+          "date": "2026-08-25",
+          "score": 75.0
+        },
+        {
+          "date": "2026-08-27",
+          "score": 73.2
+        },
+        {
+          "date": "2026-08-28",
+          "score": 74.6
+        },
+        {
+          "date": "2026-10-01",
+          "score": 58.2
+        },
+        {
+          "date": "2026-10-05",
+          "score": 60.8
+        },
+        {
+          "date": "2026-10-06",
+          "score": 62.6
+        },
+        {
+          "date": "2026-10-07",
+          "score": 57.9
+        },
+        {
+          "date": "2026-10-08",
+          "score": 48.9
+        },
+        {
+          "date": "2026-10-09",
+          "score": 52.4
+        },
+        {
+          "date": "2026-10-12",
+          "score": 57.3
+        },
+        {
+          "date": "2026-10-13",
+          "score": 55.6
+        },
+        {
+          "date": "2026-10-30",
+          "score": 52.2
+        },
+        {
+          "date": "2026-11-02",
+          "score": 56.6
+        },
+        {
+          "date": "2026-11-03",
+          "score": 53.1
+        },
+        {
+          "date": "2026-11-04",
+          "score": 64.6
+        },
+        {
+          "date": "2026-11-05",
+          "score": 61.9
+        },
+        {
+          "date": "2026-11-06",
+          "score": 57.1
+        },
+        {
+          "date": "2026-11-09",
+          "score": 66.9
+        },
+        {
+          "date": "2026-11-10",
+          "score": 69.6
+        },
+        {
+          "date": "2026-11-11",
+          "score": 76.7
+        },
+        {
+          "date": "2026-11-12",
+          "score": 77.8
+        },
+        {
+          "date": "2026-11-13",
+          "score": 75.8
+        },
+        {
+          "date": "2026-11-16",
+          "score": 72.5
+        },
+        {
+          "date": "2026-11-17",
+          "score": 60.7
+        },
+        {
+          "date": "2026-11-18",
+          "score": 54.4
+        },
+        {
+          "date": "2026-11-19",
+          "score": 53.3
+        },
+        {
+          "date": "2026-11-20",
+          "score": 38.9
+        },
+        {
+          "date": "2026-11-23",
+          "score": 49.7
+        },
+        {
+          "date": "2026-11-24",
+          "score": 42.0
+        },
+        {
+          "date": "2026-11-25",
+          "score": 33.9
+        },
+        {
+          "date": "2026-11-26",
+          "score": 43.7
+        },
+        {
+          "date": "2026-11-27",
+          "score": 49.3
+        },
+        {
+          "date": "2026-11-30",
+          "score": 48.8
+        }
+      ]
+    },
+    "jp": {
+      "analytics": {
+        "analogue_selection": "absolute score difference <= 5; deterministic nearest-first; matured point-in-time episodes; mutually non-overlapping windows",
+        "analogues": [],
+        "as_of": "2026-12-01T01:42:07Z",
+        "cohort": {
+          "label_horizon_sessions": 20,
+          "matured_only": true,
+          "non_overlapping": true,
+          "point_in_time": true
+        },
+        "latest_recorded_session": "2026-10-30",
+        "limitations": [
+          "Git-published snapshots only; commit time is observed time when filing time is absent.",
+          "Too few independent analogues for inference."
+        ],
+        "mean_return_pct": null,
+        "median_return_pct": null,
+        "n": 0,
+        "quantiles": {
+          "p10": null,
+          "p25": null,
+          "p50": null,
+          "p75": null,
+          "p90": null
+        },
+        "query_score": 19.3,
+        "uncertainty": {
+          "confidence_level": 0.95,
+          "mean_ci_high_pct": null,
+          "mean_ci_low_pct": null,
+          "method": "iid episode bootstrap over mutually non-overlapping 20-session analogues; suppressed below 10 episodes"
+        }
+      },
+      "archive_commit": "ac6d74e6b270dda59f4209aa972c73e9cf15cc52",
+      "archive_cutoff": "2026-12-01T01:42:07Z",
+      "available_at": "2026-12-01T01:42:07Z",
+      "backtest": {
+        "baseline": "21f69d93f23017eda5a2b9e5463caa9555264be7",
+        "bootstrap_reps": 1000,
+        "calendar": "JPX",
+        "folds": [
+          {
+            "effective_blocks_upper_bound": 31,
+            "end": "2020-09-18",
+            "high_cut": 62.1,
+            "high_mean_pct": -1.571541668468621,
+            "high_n": 45,
+            "ic": -0.30677770605318433,
+            "ic_ci": [
+              -0.5087374390020402,
+              -0.08459181287765907
+            ],
+            "low_cut": 42.14000000000001,
+            "low_mean_pct": 2.1780976038867745,
+            "low_n": 222,
+            "n": 628,
+            "spread_ci": [
+              -0.9202823811564157,
+              8.069641779098841
+            ],
+            "spread_pp": 3.7496392723553953,
+            "start": "2018-01-23",
+            "train_n": 2133
+          },
+          {
+            "effective_blocks_upper_bound": 31,
+            "end": "2023-05-18",
+            "high_cut": 61.1,
+            "high_mean_pct": 0.03284070258763901,
+            "high_n": 82,
+            "ic": -0.26593721285827504,
+            "ic_ci": [
+              -0.5160732708022038,
+              -0.048438315994953185
+            ],
+            "low_cut": 40.2,
+            "low_mean_pct": 2.8777308566405306,
+            "low_n": 108,
+            "n": 628,
+            "spread_ci": [
+              -0.12863240118606678,
+              6.657740387862465
+            ],
+            "spread_pp": 2.8448901540528917,
+            "start": "2020-09-23",
+            "train_n": 2781
+          }
+        ],
+        "holdout_sessions": 864,
+        "holdout_start": "2023-05-19",
+        "outside_calendar_score_dates": 1,
+        "ticker": "nikkei"
+      },
+      "drivers": [
+        {
+          "component": 48.3,
+          "name": "rsi",
+          "value": 48.3,
+          "weight": 0.4
+        },
+        {
+          "component": 0.0,
+          "name": "vs_high",
+          "value": 82.9,
+          "weight": 0.4
+        },
+        {
+          "component": 0.0,
+          "name": "momentum",
+          "value": -5.24,
+          "weight": 0.2
+        }
+      ],
+      "intraday": true,
+      "next_due_at": "2026-12-02T08:30:00Z",
+      "observed_date": "2026-12-01",
+      "old_headline": 19.3,
+      "score": 19.3,
+      "source": {
+        "calendar": "JPX",
+        "provider": "Yahoo Finance",
+        "symbols": [
+          "^N225"
+        ],
+        "timezone": "Asia/Tokyo"
+      },
+      "status": "unverified",
+      "trend": [
+        {
+          "date": "2026-08-26",
+          "score": 57.1
+        },
+        {
+          "date": "2026-08-27",
+          "score": 57.9
+        },
+        {
+          "date": "2026-08-28",
+          "score": 59.7
+        },
+        {
+          "date": "2026-08-31",
+          "score": 52.2
+        },
+        {
+          "date": "2026-09-28",
+          "score": 48.6
+        },
+        {
+          "date": "2026-09-29",
+          "score": 43.8
+        },
+        {
+          "date": "2026-09-30",
+          "score": 51.1
+        },
+        {
+          "date": "2026-10-01",
+          "score": 73.4
+        },
+        {
+          "date": "2026-10-02",
+          "score": 67.9
+        },
+        {
+          "date": "2026-10-05",
+          "score": 79.5
+        },
+        {
+          "date": "2026-10-06",
+          "score": 86.2
+        },
+        {
+          "date": "2026-10-07",
+          "score": 83.5
+        },
+        {
+          "date": "2026-10-08",
+          "score": 75.0
+        },
+        {
+          "date": "2026-10-09",
+          "score": 76.7
+        },
+        {
+          "date": "2026-10-13",
+          "score": 67.1
+        },
+        {
+          "date": "2026-10-19",
+          "score": 46.8
+        },
+        {
+          "date": "2026-10-26",
+          "score": 10.5
+        },
+        {
+          "date": "2026-10-27",
+          "score": 17.6
+        },
+        {
+          "date": "2026-10-28",
+          "score": 24.7
+        },
+        {
+          "date": "2026-10-29",
+          "score": 28.3
+        },
+        {
+          "date": "2026-12-01",
+          "score": 19.3
+        }
+      ]
+    },
+    "kr": {
+      "analytics": {
+        "analogue_selection": "absolute score difference <= 5; deterministic nearest-first; matured point-in-time episodes; mutually non-overlapping windows",
+        "analogues": [],
+        "as_of": "2026-12-01T01:42:07Z",
+        "cohort": {
+          "label_horizon_sessions": 20,
+          "matured_only": true,
+          "non_overlapping": true,
+          "point_in_time": true
+        },
+        "latest_recorded_session": "2026-10-30",
+        "limitations": [
+          "Git-published snapshots only; commit time is observed time when filing time is absent.",
+          "Too few independent analogues for inference."
+        ],
+        "mean_return_pct": null,
+        "median_return_pct": null,
+        "n": 0,
+        "quantiles": {
+          "p10": null,
+          "p25": null,
+          "p50": null,
+          "p75": null,
+          "p90": null
+        },
+        "query_score": 25.8,
+        "uncertainty": {
+          "confidence_level": 0.95,
+          "mean_ci_high_pct": null,
+          "mean_ci_low_pct": null,
+          "method": "iid episode bootstrap over mutually non-overlapping 20-session analogues; suppressed below 10 episodes"
+        }
+      },
+      "archive_commit": "ac6d74e6b270dda59f4209aa972c73e9cf15cc52",
+      "archive_cutoff": "2026-12-01T01:42:07Z",
+      "available_at": "2026-12-01T01:42:07Z",
+      "backtest": {
+        "baseline": "21f69d93f23017eda5a2b9e5463caa9555264be7",
+        "bootstrap_reps": 1000,
+        "calendar": "XKRX",
+        "folds": [
+          {
+            "effective_blocks_upper_bound": 31,
+            "end": "2020-09-09",
+            "high_cut": 61.2,
+            "high_mean_pct": -2.8784281241273044,
+            "high_n": 33,
+            "ic": -0.3247414406023428,
+            "ic_ci": [
+              -0.533376859034804,
+              -0.13254702953298234
+            ],
+            "low_cut": 44.3,
+            "low_mean_pct": 1.5334002788073373,
+            "low_n": 291,
+            "n": 634,
+            "spread_ci": [
+              -0.4159872314113289,
+              13.301137994352167
+            ],
+            "spread_pp": 4.411828402934642,
+            "start": "2018-01-15",
+            "train_n": 2154
+          },
+          {
+            "effective_blocks_upper_bound": 31,
+            "end": "2023-05-04",
+            "high_cut": 59.9,
+            "high_mean_pct": 1.0417722582301516,
+            "high_n": 103,
+            "ic": 0.036660312707115277,
+            "ic_ci": [
+              -0.22563884259457856,
+              0.2702024815825881
+            ],
+            "low_cut": 41.6,
+            "low_mean_pct": 0.20831320078705956,
+            "low_n": 178,
+            "n": 630,
+            "spread_ci": [
+              -4.86526005814108,
+              2.966636227660367
+            ],
+            "spread_pp": -0.833459057443092,
+            "start": "2020-09-10",
+            "train_n": 2807
+          }
+        ],
+        "holdout_sessions": 872,
+        "holdout_start": "2023-05-08",
+        "outside_calendar_score_dates": 0,
+        "ticker": "kospi"
+      },
+      "drivers": [
+        {
+          "component": 48.4,
+          "name": "rsi",
+          "value": 48.4,
+          "weight": 0.33
+        },
+        {
+          "component": 0.0,
+          "name": "vs_high",
+          "value": 58.2,
+          "weight": 0.34
+        },
+        {
+          "component": 29.766666666666666,
+          "name": "momentum",
+          "value": -6.07,
+          "weight": 0.33
+        }
+      ],
+      "intraday": true,
+      "next_due_at": "2026-12-02T08:30:00Z",
+      "observed_date": "2026-12-01",
+      "old_headline": 25.8,
+      "score": 25.8,
+      "source": {
+        "calendar": "XKRX",
+        "provider": "Yahoo Finance",
+        "symbols": [
+          "^KS11 / 069500.KS"
+        ],
+        "timezone": "Asia/Seoul"
+      },
+      "status": "unverified",
+      "trend": [
+        {
+          "date": "2026-08-26",
+          "score": 48.5
+        },
+        {
+          "date": "2026-08-27",
+          "score": 54.3
+        },
+        {
+          "date": "2026-08-28",
+          "score": 53.4
+        },
+        {
+          "date": "2026-08-31",
+          "score": 40.6
+        },
+        {
+          "date": "2026-09-28",
+          "score": 34.8
+        },
+        {
+          "date": "2026-09-29",
+          "score": 32.6
+        },
+        {
+          "date": "2026-09-30",
+          "score": 31.7
+        },
+        {
+          "date": "2026-10-01",
+          "score": 34.1
+        },
+        {
+          "date": "2026-10-02",
+          "score": 40.0
+        },
+        {
+          "date": "2026-10-06",
+          "score": 39.5
+        },
+        {
+          "date": "2026-10-07",
+          "score": 36.7
+        },
+        {
+          "date": "2026-10-08",
+          "score": 27.2
+        },
+        {
+          "date": "2026-10-12",
+          "score": 20.0
+        },
+        {
+          "date": "2026-10-13",
+          "score": 10.7
+        },
+        {
+          "date": "2026-10-19",
+          "score": 7.0
+        },
+        {
+          "date": "2026-10-26",
+          "score": 5.8
+        },
+        {
+          "date": "2026-10-27",
+          "score": 8.0
+        },
+        {
+          "date": "2026-10-28",
+          "score": 14.2
+        },
+        {
+          "date": "2026-10-29",
+          "score": 13.7
+        },
+        {
+          "date": "2026-12-01",
+          "score": 25.8
+        }
+      ]
+    },
+    "tw": {
+      "analytics": {
+        "analogue_selection": "absolute score difference <= 5; deterministic nearest-first; matured point-in-time episodes; mutually non-overlapping windows",
+        "analogues": [],
+        "as_of": "2026-12-01T01:42:07Z",
+        "cohort": {
+          "label_horizon_sessions": 20,
+          "matured_only": true,
+          "non_overlapping": true,
+          "point_in_time": true
+        },
+        "latest_recorded_session": "2026-10-30",
+        "limitations": [
+          "Git-published snapshots only; commit time is observed time when filing time is absent.",
+          "Too few independent analogues for inference."
+        ],
+        "mean_return_pct": null,
+        "median_return_pct": null,
+        "n": 0,
+        "quantiles": {
+          "p10": null,
+          "p25": null,
+          "p50": null,
+          "p75": null,
+          "p90": null
+        },
+        "query_score": 31.0,
+        "uncertainty": {
+          "confidence_level": 0.95,
+          "mean_ci_high_pct": null,
+          "mean_ci_low_pct": null,
+          "method": "iid episode bootstrap over mutually non-overlapping 20-session analogues; suppressed below 10 episodes"
+        }
+      },
+      "archive_commit": "ac6d74e6b270dda59f4209aa972c73e9cf15cc52",
+      "archive_cutoff": "2026-12-01T01:42:07Z",
+      "available_at": "2026-12-01T01:42:07Z",
+      "backtest": {
+        "baseline": "21f69d93f23017eda5a2b9e5463caa9555264be7",
+        "bootstrap_reps": 1000,
+        "calendar": "XTAI",
+        "folds": [
+          {
+            "effective_blocks_upper_bound": 28,
+            "end": "2021-01-15",
+            "high_cut": 62.300809809499164,
+            "high_mean_pct": -0.42247762763656743,
+            "high_n": 23,
+            "ic": -0.2532884665339269,
+            "ic_ci": [
+              -0.5572905829165345,
+              0.02628817905879845
+            ],
+            "low_cut": 43.01108780414155,
+            "low_mean_pct": 1.9148376452627762,
+            "low_n": 194,
+            "n": 571,
+            "spread_ci": [
+              -2.3204285198912817,
+              10.811556956683992
+            ],
+            "spread_pp": 2.337315272899344,
+            "start": "2018-07-19",
+            "train_n": 1952
+          },
+          {
+            "effective_blocks_upper_bound": 28,
+            "end": "2023-07-25",
+            "high_cut": 60.94705418818438,
+            "high_mean_pct": 0.4030536368552134,
+            "high_n": 141,
+            "ic": -0.05208242644685311,
+            "ic_ci": [
+              -0.31947547125118875,
+              0.18371384044288322
+            ],
+            "low_cut": 41.824823761073056,
+            "low_mean_pct": 0.7380115616283143,
+            "low_n": 75,
+            "n": 566,
+            "spread_ci": [
+              -4.650767642525545,
+              5.633884734955259
+            ],
+            "spread_pp": 0.3349579247731009,
+            "start": "2021-01-18",
+            "train_n": 2542
+          }
+        ],
+        "holdout_sessions": 817,
+        "holdout_start": "2023-07-26",
+        "outside_calendar_score_dates": 200,
+        "ticker": "twii"
+      },
+      "drivers": [
+        {
+          "component": 42.7,
+          "name": "rsi",
+          "value": 42.7,
+          "weight": 0.2
+        },
+        {
+          "component": 88.66666666666666,
+          "name": "vs_high",
+          "value": 83.3,
+          "weight": 0.2
+        },
+        {
+          "component": 7.9,
+          "name": "momentum",
+          "value": -4.21,
+          "weight": 0.6
+        }
+      ],
+      "intraday": true,
+      "next_due_at": "2026-12-02T07:30:00Z",
+      "observed_date": "2026-12-01",
+      "old_headline": 33.0,
+      "score": 31.0,
+      "source": {
+        "calendar": "XTAI",
+        "provider": "Yahoo Finance",
+        "symbols": [
+          "^TWII"
+        ],
+        "timezone": "Asia/Taipei"
+      },
+      "status": "unverified",
+      "trend": [
+        {
+          "date": "2026-08-26",
+          "score": 92.2
+        },
+        {
+          "date": "2026-08-27",
+          "score": 93.3
+        },
+        {
+          "date": "2026-08-28",
+          "score": 92.8
+        },
+        {
+          "date": "2026-08-31",
+          "score": 92.0
+        },
+        {
+          "date": "2026-09-29",
+          "score": 77.5
+        },
+        {
+          "date": "2026-09-30",
+          "score": 85.2
+        },
+        {
+          "date": "2026-10-01",
+          "score": 80.0
+        },
+        {
+          "date": "2026-10-02",
+          "score": 92.8
+        },
+        {
+          "date": "2026-10-05",
+          "score": 96.0
+        },
+        {
+          "date": "2026-10-06",
+          "score": 96.9
+        },
+        {
+          "date": "2026-10-07",
+          "score": 98.0
+        },
+        {
+          "date": "2026-10-08",
+          "score": 94.4
+        },
+        {
+          "date": "2026-10-12",
+          "score": 92.8
+        },
+        {
+          "date": "2026-10-13",
+          "score": 80.1
+        },
+        {
+          "date": "2026-10-19",
+          "score": 70.9
+        },
+        {
+          "date": "2026-10-27",
+          "score": 35.3
+        },
+        {
+          "date": "2026-10-28",
+          "score": 42.2
+        },
+        {
+          "date": "2026-12-01",
+          "score": 31.0
+        }
+      ]
+    },
+    "us": {
+      "analytics": {
+        "analogue_selection": "absolute score difference <= 5; deterministic nearest-first; matured point-in-time episodes; mutually non-overlapping windows",
+        "analogues": [
+          {
+            "available_at": "2026-04-01T22:10:39-04:00",
+            "date": "2026-04-01",
+            "label_available_at": "2026-04-30T22:11:03-04:00",
+            "label_date": "2026-04-30",
+            "return_pct": 9.6789,
+            "score": 54.3
+          }
+        ],
+        "as_of": "2026-12-01T01:42:07Z",
+        "cohort": {
+          "label_horizon_sessions": 20,
+          "matured_only": true,
+          "non_overlapping": true,
+          "point_in_time": true
+        },
+        "latest_recorded_session": "2026-11-30",
+        "limitations": [
+          "Git-published snapshots only; commit time is observed time when filing time is absent.",
+          "Too few independent analogues for inference."
+        ],
+        "mean_return_pct": 9.678896282278249,
+        "median_return_pct": 9.678896282278249,
+        "n": 1,
+        "quantiles": {
+          "p10": null,
+          "p25": null,
+          "p50": null,
+          "p75": null,
+          "p90": null
+        },
+        "query_score": 51.9,
+        "uncertainty": {
+          "confidence_level": 0.95,
+          "mean_ci_high_pct": null,
+          "mean_ci_low_pct": null,
+          "method": "iid episode bootstrap over mutually non-overlapping 20-session analogues; suppressed below 10 episodes"
+        }
+      },
+      "archive_commit": "09ef94a745c7f9730e31d244906a32982408df9d",
+      "archive_cutoff": "2026-12-01T01:42:07Z",
+      "available_at": "2026-11-30T21:04:23Z",
+      "backtest": {
+        "baseline": "21f69d93f23017eda5a2b9e5463caa9555264be7",
+        "bootstrap_reps": 1000,
+        "calendar": "NYSE",
+        "folds": [
+          {
+            "effective_blocks_upper_bound": 30,
+            "end": "2021-01-26",
+            "high_cut": 61.372985591322106,
+            "high_mean_pct": 0.3369964107343624,
+            "high_n": 33,
+            "ic": -0.3141457728549752,
+            "ic_ci": [
+              -0.533125757306747,
+              -0.11232616807901614
+            ],
+            "low_cut": 44.91610641905365,
+            "low_mean_pct": 3.090385227186394,
+            "low_n": 157,
+            "n": 609,
+            "spread_ci": [
+              0.16395850298595588,
+              14.70607490894495
+            ],
+            "spread_pp": 2.7533888164520315,
+            "start": "2018-07-27",
+            "train_n": 2077
+          },
+          {
+            "effective_blocks_upper_bound": 30,
+            "end": "2023-07-27",
+            "high_cut": 60.539267287655775,
+            "high_mean_pct": 1.7079971094280235,
+            "high_n": 195,
+            "ic": 0.006128361463296454,
+            "ic_ci": [
+              -0.28586283810471647,
+              0.2582709919771533
+            ],
+            "low_cut": 44.23343046358208,
+            "low_mean_pct": 1.3359084314697576,
+            "low_n": 206,
+            "n": 609,
+            "spread_ci": [
+              -3.033541419749273,
+              2.3857869191724648
+            ],
+            "spread_pp": -0.37208867795826595,
+            "start": "2021-01-27",
+            "train_n": 2706
+          }
+        ],
+        "holdout_sessions": 839,
+        "holdout_start": "2023-07-28",
+        "outside_calendar_score_dates": 0,
+        "ticker": "spy"
+      },
+      "drivers": [
+        {
+          "component": 42.3,
+          "name": "rsi",
+          "value": 42.3,
+          "weight": 0.2
+        },
+        {
+          "component": 59.33333333333337,
+          "name": "vs_high",
+          "value": 93.9,
+          "weight": 0.6
+        },
+        {
+          "component": 39.400000000000006,
+          "name": "momentum",
+          "value": -3.18,
+          "weight": 0.2
+        }
+      ],
+      "intraday": false,
+      "next_due_at": "2026-12-01T23:00:00Z",
+      "observed_date": "2026-11-30",
+      "old_headline": 50.9,
+      "score": 51.9,
+      "source": {
+        "calendar": "NYSE",
+        "provider": "Yahoo Finance",
+        "symbols": [
+          "SPY"
+        ],
+        "timezone": "America/New_York"
+      },
+      "status": "unverified",
+      "trend": [
+        {
+          "date": "2026-08-24",
+          "score": 72.7
+        },
+        {
+          "date": "2026-08-25",
+          "score": 75.3
+        },
+        {
+          "date": "2026-09-01",
+          "score": 68.5
+        },
+        {
+          "date": "2026-09-02",
+          "score": 70.3
+        },
+        {
+          "date": "2026-09-03",
+          "score": 77.4
+        },
+        {
+          "date": "2026-09-04",
+          "score": 75.2
+        },
+        {
+          "date": "2026-09-08",
+          "score": 73.1
+        },
+        {
+          "date": "2026-09-09",
+          "score": 70.0
+        },
+        {
+          "date": "2026-09-10",
+          "score": 67.4
+        },
+        {
+          "date": "2026-09-11",
+          "score": 71.8
+        },
+        {
+          "date": "2026-09-14",
+          "score": 69.4
+        },
+        {
+          "date": "2026-09-15",
+          "score": 66.7
+        },
+        {
+          "date": "2026-09-16",
+          "score": 64.4
+        },
+        {
+          "date": "2026-09-17",
+          "score": 70.1
+        },
+        {
+          "date": "2026-09-18",
+          "score": 70.3
+        },
+        {
+          "date": "2026-09-21",
+          "score": 80.8
+        },
+        {
+          "date": "2026-09-22",
+          "score": 81.9
+        },
+        {
+          "date": "2026-09-23",
+          "score": 77.0
+        },
+        {
+          "date": "2026-09-24",
+          "score": 75.2
+        },
+        {
+          "date": "2026-09-25",
+          "score": 78.3
+        },
+        {
+          "date": "2026-10-14",
+          "score": 77.2
+        },
+        {
+          "date": "2026-10-15",
+          "score": 77.5
+        },
+        {
+          "date": "2026-10-16",
+          "score": 71.7
+        },
+        {
+          "date": "2026-10-20",
+          "score": 75.7
+        },
+        {
+          "date": "2026-10-21",
+          "score": 78.9
+        },
+        {
+          "date": "2026-10-22",
+          "score": 71.1
+        },
+        {
+          "date": "2026-10-23",
+          "score": 66.4
+        },
+        {
+          "date": "2026-10-30",
+          "score": 63.7
+        },
+        {
+          "date": "2026-11-02",
+          "score": 60.6
+        },
+        {
+          "date": "2026-11-03",
+          "score": 62.9
+        },
+        {
+          "date": "2026-11-04",
+          "score": 72.1
+        },
+        {
+          "date": "2026-11-05",
+          "score": 50.0
+        },
+        {
+          "date": "2026-11-06",
+          "score": 50.9
+        },
+        {
+          "date": "2026-11-09",
+          "score": 62.9
+        },
+        {
+          "date": "2026-11-10",
+          "score": 60.8
+        },
+        {
+          "date": "2026-11-11",
+          "score": 68.8
+        },
+        {
+          "date": "2026-11-12",
+          "score": 67.3
+        },
+        {
+          "date": "2026-11-13",
+          "score": 65.4
+        },
+        {
+          "date": "2026-11-16",
+          "score": 55.3
+        },
+        {
+          "date": "2026-11-17",
+          "score": 49.7
+        },
+        {
+          "date": "2026-11-18",
+          "score": 48.0
+        },
+        {
+          "date": "2026-11-19",
+          "score": 40.3
+        },
+        {
+          "date": "2026-11-20",
+          "score": 22.7
+        },
+        {
+          "date": "2026-11-23",
+          "score": 45.3
+        },
+        {
+          "date": "2026-11-24",
+          "score": 41.6
+        },
+        {
+          "date": "2026-11-25",
+          "score": 42.0
+        },
+        {
+          "date": "2026-11-27",
+          "score": 50.0
+        },
+        {
+          "date": "2026-11-30",
+          "score": 51.9
+        }
+      ]
+    }
+  },
+  "published_at": "2026-12-01T06:14:59Z",
+  "schema_version": 1,
+  "version": "20261201-a6c7bcdd76ef"
+}

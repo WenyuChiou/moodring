@@ -66,7 +66,7 @@ def _run_rebuild(tmp_path, csv_body: str) -> dict:
     proc = subprocess.run(
         [sys.executable, "-c", driver],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
     )
     assert proc.returncode == 0, f"rebuild_dashboard_daily.main() failed:\n{proc.stdout}\n{proc.stderr}"

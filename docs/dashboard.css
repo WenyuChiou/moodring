@@ -1,0 +1,271 @@
+/* A single reading, a pair of time series, and the inputs behind the score. */
+:root {
+  color-scheme: dark;
+  --paper: #0d1117;
+  --surface: #161b22;
+  --raised: #212a36;
+  --ink: #f1f5fa;
+  --muted: #acb8c6;
+  --line: #2c3642;
+  --rule: #586473;
+  --accent: #86bff1;
+  --heat: #f2ba75;
+  --positive: #7ac7ad;
+  --warning: #ffd095;
+  --focus: #b2d9fc;
+  --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono: Consolas, "SFMono-Regular", "Microsoft JhengHei", monospace;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+* {box-sizing: border-box}
+body, figure, h1, h2, p, dl, dd {margin: 0}
+[hidden] {display: none !important}
+.wrap {max-width: 1200px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 32px)}
+a, summary {color: var(--accent); text-underline-offset: 4px}
+a:hover, summary:hover {text-decoration: underline}
+button, select, summary {cursor: pointer}
+:focus-visible {outline: 3px solid var(--focus); outline-offset: 2px}
+.skip, .sr-only {position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
+.skip:focus {width: auto; height: auto; padding: 12px; clip-path: none; background: var(--paper); z-index: 3}
+.icon {display: block; flex: none; width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; fill: none}
+.top, .brand, .tools, .tools > *, .meta, #freshness, #observation-date, #coverage-jump, #score-delta b, .plot-header {display: flex; align-items: center}
+.top {justify-content: space-between; padding-block: 10px; border-bottom: 1px solid var(--line)}
+.brand {min-height: 44px; color: var(--ink); text-decoration: none; font-size: 22px; font-weight: 650; letter-spacing: -.04em}
+.brand::before {content: ""; width: 21px; height: 21px; margin-right: 10px; border: 3px solid var(--accent); border-top-color: var(--heat); border-radius: 50%; transform: rotate(32deg)}
+.tools > * {gap: 6px; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 7px; border: 0; border-radius: 6px; font: 600 14px var(--sans); color: var(--muted); background: transparent; text-decoration: none}
+.tools > :hover, .date-control button:enabled:hover, #trend-periods button:hover {color: var(--ink); background: var(--raised)}
+#markets {display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); background: var(--paper); border-bottom: 1px solid var(--line)}
+#markets a {min-height: 60px; display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; column-gap: 10px; padding: 16px 4px; text-decoration: none; color: var(--muted); font-size: 14px; border-bottom: 2px solid transparent}
+#markets a:hover {color: var(--ink); background: var(--surface)}
+#markets a[aria-current] {border-bottom-color: var(--accent); color: var(--accent)}
+#markets b {font-size: 21px; font-weight: 600; line-height: 1.15; color: var(--ink)}
+.market-code {display: none}
+.market-state {display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; color: var(--muted)}
+.market-state .icon {width: 14px; height: 14px}
+[data-warning] .market-state, .attention, #coverage.attention {color: var(--warning)}
+.market-head {display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding-block: 22px 16px}
+h1, h2 {font-weight: 600; line-height: 1.2}
+h1 {font-size: 22px}
+h2 {font-size: 17px}
+#ticker, .meta {font-size: 14px; color: var(--muted)}
+#ticker {overflow-wrap: anywhere}
+.meta {margin-inline-start: auto; flex-wrap: wrap; gap: 4px 18px}
+#freshness, #observation-date, #coverage-jump {gap: 6px; font-weight: 400}
+#freshness .icon, #observation-date .icon, #coverage-jump .icon {width: 16px; height: 16px}
+#coverage-jump {font: inherit; min-height: 44px; border: 0; padding: 0; color: var(--warning); background: transparent; text-decoration: underline; text-underline-offset: 4px}
+.hero {display: grid; grid-template-columns: minmax(340px, .94fr) minmax(0, 1.7fr); background: var(--surface); border-radius: 14px}
+.instrument, .history {min-width: 0; padding: clamp(20px, 2.4vw, 36px)}
+.instrument {display: flex; flex-direction: column; justify-content: center}
+.instrument figcaption {color: var(--muted); font-size: 16px; font-weight: 500}
+.dial-reading {display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-block: 6px 16px; flex-wrap: wrap}
+.reading {display: flex; align-items: baseline; gap: 8px}
+.reading b {font: 600 clamp(84px, 7.7vw, 110px)/1.06 var(--sans); letter-spacing: -.036em}
+.reading #score[data-max] {font-size: clamp(58px,6.1vw,88px)}
+.reading span {font-size: 15px; white-space: nowrap; color: var(--muted)}
+.movement {text-align: end}
+#mood {font-weight: 600; font-size: 18px; color: var(--heat)}
+#score-delta {display: flex; align-items: baseline; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 0 4px; font-size: 12px; color: var(--muted)}
+#score-delta b {gap: 2px; font-weight: 600; font-size: 16px; color: var(--ink)}
+#score-delta .icon {width: 15px; height: 15px}
+#scale {display: block; width: 100%; height: 16px}
+.end-points {display: flex; justify-content: space-between; font-size: 12px; color: var(--muted)}
+#market-quote {display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 14px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted)}
+#market-quote > :first-child {grid-column: 1/-1}
+#market-quote b {font-size: 28px; font-weight: 600; line-height: 1.24; color: var(--ink); letter-spacing: -.02em}
+.daily-move {justify-self: end; white-space: nowrap; color: var(--ink); font-size: 15px}
+.history {padding-block: 16px 12px; border-inline-start: 1px solid var(--line)}
+.plot-header, #trend-periods, #trend-legend, #trend-legend li, .date-control, .date-control button {display: flex; align-items: center}
+.plot-header {justify-content: space-between; gap: 4px}
+#trend-periods {gap: 4px}
+#trend-periods button {min-width: 44px; min-height: 44px; padding: 4px 10px; border: none; border-radius: 6px; color: var(--muted); font: 500 14px var(--sans); background: transparent}
+#trend-periods [aria-pressed=true] {color: var(--ink); text-decoration: underline 2px var(--accent); text-underline-offset: 8px}
+#history-controls {display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px}
+.trend-plot {position: relative; grid-column: 1/-1}
+#trend {display: block; width: 100%; height: 232px}
+#history-controls[data-interactive] #trend {cursor: crosshair}
+.history-bar {grid-column: 2; grid-row: 2}
+#trend-legend {grid-area: 2/1; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted)}
+#trend-legend li {gap: 6px}
+#trend-legend li::before {content: ""; width: 15px; border-top: 2px solid var(--heat)}
+#trend-legend li[data-style=price]::before {border-top: 2px dashed var(--accent)}
+.date-control button, .date-control select {min-height: 44px; min-width: 44px; color: var(--ink); border: 0; font: 14px var(--sans); background: var(--surface); border-radius: 5px}
+.date-control button {justify-content: center}
+.date-control button:disabled {opacity: .4; cursor: default}
+.history-readout {display: flex; gap: 12px}
+.history-value span {margin-inline-end: 6px; color: var(--muted); font-size: 13px}
+#history-controls:not([data-interactive]) .history-bar {grid-column: 1/-1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap}
+.muted {font-size: 14px; color: var(--muted); margin: 8px 0 14px; max-width: 65ch}
+#trend-caption {margin: 2px 0 0; font-size: 12px}
+#indicators {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-column: 1/-1; border-top: 1px solid var(--line); padding: 18px 0}
+#indicators div {padding-inline: clamp(18px,2.4vw,36px); display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px}
+#indicators div+div {border-inline-start: 1px solid var(--line)}
+#indicators span {font-size: 14px; color: var(--muted)}
+#indicators b {font-weight: 600; font-size: 24px; letter-spacing: -.02em}
+.more, .research-grid {display: grid; align-items: start; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 42px; margin-block-start: 18px}
+#coverage, #verdict {font-size: 13px; font-weight: 400; color: var(--muted); margin-inline-start: auto}
+#comparison {display: grid; gap: 8px; padding-bottom: 6px; font-size: 14px}
+#comparison small {color: var(--muted); font-size: 13px}
+#comparison td:not(:first-child) {white-space: nowrap}
+#observation-details dl {display: grid; grid-template-columns: minmax(0,max-content) minmax(0,1fr); gap: 5px 12px; font-size: 14px}
+#observation-details dt {color: var(--muted)}
+#observation-details dd {overflow-wrap: anywhere}
+.retail-source, .source-note, #trend-source, footer a, #stats a, .retail-source a {display: inline-flex; min-height: 44px; align-items: center; gap: 6px; font-weight: 500; font-size: 14px}
+.retail-source {flex-wrap: wrap}
+#retail-brief, #lead-driver {font-size: 15px; line-height: 1.7}
+#lead-driver {margin-bottom: 10px}
+#retail-brief small, .retail-source span {color: var(--muted)}
+#history-crosshair {position: absolute; inset-block: 16px 23px; width: 0; border-inline-start: 1px dashed var(--ink); pointer-events: none}
+#history-tooltip {position: absolute; inset-block-start: 8px; padding: 8px 10px; width: max-content; max-width: calc(100% - 8px); border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); font-size: 13px; line-height: 1.35; box-shadow: 0 3px 10px #0008}
+#history-tooltip time {font-weight: 700}
+#history-tooltip dl {display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 12px; margin-top: 5px}
+#history-tooltip dt {color: var(--muted)}
+#history-tooltip dd {text-align: end; white-space: nowrap; font-weight: 600}
+#trend-coverage {margin: 0 0 8px}
+.snapshot-detail {border-left: 2px solid var(--line); padding: 4px 0 4px 12px; font-size: 14px}
+.snapshot-detail[data-evidence=verified] {border-left-color: var(--positive)}
+.snapshot-detail strong {display: block; margin-bottom: 3px; font-size: 15px}
+.snapshot-detail p + p {margin-top: 6px}
+.snapshot-detail a {font-weight: 650}
+.range-control {display: flex; gap: 10px; margin-bottom: 10px}
+.range-control label {display: flex; flex: 1; align-items: center; gap: 5px; font-size: 14px; color: var(--muted)}
+.range-control input {min-width: 0; width: 100%; min-height: 44px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 14px var(--mono); padding: 4px 8px}
+.download-actions {display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px}
+.download-actions button, .download-actions a {display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 7px 9px; border: 1px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent); font: 600 13px/1.35 var(--sans); text-align: center; cursor: pointer}
+.download-actions button:first-child {grid-column: 1/-1; background: var(--accent); color: var(--paper)}
+.download-actions button:disabled {border-color: var(--line); background: var(--raised); color: var(--muted); cursor: default}
+.downloads .muted {margin: 10px 0 0}
+#drivers {display: grid}
+.driver {display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--line)}
+.driver span, .driver b {font-size: 15px; font-weight: 600}
+.driver b {color: var(--accent)}
+.driver small, #backtest small, #stats small {color: var(--muted); font-size: 13px}
+.driver small {grid-column: 1/-1}
+.driver-meter {grid-column: 1/-1; display:block; height: 3px; margin-top: 5px; background: var(--line)}
+.driver-meter::after {content: ""; display: block; width: var(--share); height: 100%; background: var(--accent)}
+summary {font-weight: 500; padding-block: 12px; min-height: 44px}
+.quiet-details {border-bottom: 1px solid var(--line)}
+.quiet-details > summary {display: flex; align-items: center; gap: 10px; min-height: 54px; color: var(--ink); font-size: 15px; list-style: none}
+.quiet-details > summary::-webkit-details-marker {display: none}
+.quiet-details > summary::after {content: ""; flex: none; width: 7px; height: 7px; margin: -4px 5px 0 auto; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg)}
+.quiet-details > summary:has(span)::after {margin-inline-start: 4px}
+.quiet-details[open] > summary::after {transform: rotate(225deg); margin-top: 4px}
+.quiet-details > summary .icon {color: var(--muted)}
+.quiet-details > summary:hover {text-decoration: none; color: var(--accent)}
+.quiet-details[open] {padding-bottom: 14px}
+.scrolltable {overflow: auto; max-height: 235px}
+table {width: 100%; border-collapse: collapse}
+th, td {font-size: 14px; text-align: start; padding: 7px 4px; border-bottom: 1px solid var(--line)}
+#backtest p, #stats p {line-height: 1.55; margin: 12px 0}
+.study details {border-top: 1px solid var(--line)}
+.study details:last-of-type {border-bottom: 1px solid var(--line)}
+#backtest small, #stats small {display: block; line-height: 1.5}
+#stats strong {display: block; margin-top: 14px}
+.context-card {margin-top: 10px; padding: 12px 14px; border-left: 2px solid var(--line); background: var(--surface)}
+.context-card.empty {display: flex; align-items: center; color: var(--muted); font-size: 13px}
+.context-card strong, .context-card b {font-family: var(--sans); font-size: 18px}
+.context-card p {margin-top: 7px; color: var(--muted); font-size: 13px; line-height: 1.5}
+.context-card small {display: block; margin-top: 7px; color: var(--muted); font-size: 13px}
+.context-card a {display: inline-flex; min-height: 44px; align-items: center; font-weight: 650}
+.byline {margin-top: 22px; padding: 12px 0; font-size: 14px}
+.byline p {font-size: 14px; line-height: 1.6; max-width: 76ch; color: var(--muted); margin-top: 5px}
+footer {display: flex; align-items: center; flex-wrap: wrap; gap: 2px 20px; border-top: 1px solid var(--line); padding: 8px 0 24px; font-size: 13px}
+#version {margin-right: auto; color: var(--muted); overflow-wrap: anywhere}
+#alert {margin-block: 12px; color: #ffb8ac; background: #2d1116; border-left: 3px solid var(--warning); padding: 12px}
+#alert button {margin-left: 10px; min-height: 44px}
+#refresh-note {padding: 8px 12px; border-inline-start: 3px solid var(--accent); background: var(--surface); font-size: 14px}
+#refresh-note button {min-height: 44px; color: var(--accent); background: transparent; border: 0; font: inherit; text-decoration: underline; cursor: pointer}
+#loading {padding-block: 28px}
+@media (max-width: 1030px) {
+  .hero {grid-template-columns: minmax(310px, .95fr) minmax(0, 1.4fr)}
+  #markets a {column-gap: 6px}
+  #markets .market-state {flex-basis: 100%; justify-content: center}
+  .reading b {font-size: 78px}
+  .reading span {font-size: 13px}
+  #indicators div {flex-direction: column}
+  .more {column-gap: 24px}
+}
+@media (max-width: 850px) {
+  .wrap {padding-inline: 16px}
+  .hero {grid-template-columns: 300px minmax(0,1fr)}
+  .instrument, .history {padding-inline: 16px}
+  .meta {gap: 4px 10px}
+  #markets b {font-size: 19px}
+  #trend-legend {gap: 2px 8px}
+  #trend-legend li::before {width: 10px}
+  .reading b {font-size: 72px}
+  #comparison th, #comparison td {font-size: 12px; padding-inline: 2px}
+}
+@media (max-width: 720px) {
+  #main, details, #researcher {scroll-margin-block-start: 100px}
+  #markets {position: sticky; top: 0; z-index: 2}
+  #markets a {display: grid; align-items: center; justify-items: center; gap: 3px; padding: 8px 0; font-size: 13px}
+  .market-state {font-size: 11px; gap: 2px}
+  html[lang=en] .market-code {display: inline}
+  html[lang=en] .market-name {display: none}
+  .market-head {padding-block: 14px; gap: 3px 8px}
+  h1 {font-size: 19px}
+  h2 {font-size: 16px}
+  .hero, .more, .research-grid {grid-template-columns: 1fr}
+  .history {border-inline-start: none; border-top: 1px solid var(--line); padding-block: 5px 10px}
+  .instrument {padding: 18px 20px}
+  .instrument figcaption {font-size: 14px}
+  .dial-reading {margin-block: 0 6px}
+  .reading b {font-size: clamp(70px,21vw,94px)}
+  .reading #score[data-max] {font-size: clamp(64px,17vw,86px)}
+  #market-quote {display: flex; flex-wrap: wrap; align-items: baseline; margin-top: 12px; padding-top: 12px; gap: 3px 10px}
+  #market-quote b {font-size: 22px}
+  .daily-move {margin-inline-start: auto; font-size: 14px}
+  #indicators {padding: 12px 0}
+  #indicators div {align-items: center; text-align: center; padding-inline: 4px}
+  #indicators span {font-size: 12px}
+  #indicators b {font-size: 20px}
+  #trend {height: 190px}
+  #trend-periods {gap: 1px}
+  #trend-periods button {font-size: 13px; padding: 4px 7px}
+  #history-controls {gap: 2px}
+  .history-bar {justify-self: end}
+  .research-grid {gap: 18px}
+  .range-control {display: grid}
+  .range-control input {font-size: 16px}
+  .byline {margin-top: 18px}
+  footer {display: flex; gap: 0 18px}
+  #version {flex-basis: 100%}
+}
+@media (max-width: 500px) {
+  .brand {font-size: 19px}
+  .brand::before {width: 17px; height: 17px; margin-right: 7px}
+  .top {padding-block: 4px}
+  .tools > * {padding-inline: 5px}
+  .meta, #ticker {font-size: 12px}
+  #observation-date .icon {display: none}
+  .market-head:has(#coverage-jump) .meta {flex-basis: 100%}
+  #coverage-jump {margin-inline-start: auto}
+  #history-controls {grid-template-columns: 1fr}
+  .history-bar {grid-column: 1; grid-row: 3; justify-self: center}
+  #trend-legend {justify-content: center; column-gap: 18px}
+  #trend-legend li::before {width: 14px}
+  #trend-caption {text-align: center}
+  .date-control select {font-size: 16px}
+}
+@media (max-width: 370px) {
+  .wrap {padding-inline: 10px}
+  .brand {font-size: 18px}
+  .instrument, .history {padding-inline: 12px}
+  .reading {gap: 4px}
+  .reading b {font-size: 64px}
+  #markets b {font-size: 17px}
+  #indicators b {font-size: 18px}
+  #indicators span {font-size: 11px}
+  .dial-reading {gap: 2px}
+  .market-head {gap: 2px 6px}
+  #market-quote b {font-size: 20px}
+  #score-delta {flex-direction: column; align-items: flex-end}
+  html[lang=zh-Hant] #score-delta {flex-direction: column-reverse}
+}
+@media (forced-colors: active) {
+  #markets [aria-current=page] {outline: 2px solid Highlight; outline-offset: -3px}
+  .driver-meter::after {background: CanvasText; forced-color-adjust: none}
+}

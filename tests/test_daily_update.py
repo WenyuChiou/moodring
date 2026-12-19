@@ -27,6 +27,23 @@ from src import daily_update
 from src.utils import rsi, safe_clamp
 
 
+def test_new_snapshot_preserves_both_historical_copies(tmp_path, monkeypatch):
+    data = tmp_path / "data"
+    public = tmp_path / "docs" / "data"
+    data.mkdir()
+    public.mkdir(parents=True)
+    (tmp_path / "src").mkdir()
+    monkeypatch.setattr(daily_update, "DATA_DIR", str(data))
+    monkeypatch.setattr(daily_update, "__file__", str(tmp_path / "src" / "daily_update.py"))
+    old = "snapshot_20200102.json"
+    for directory in (data, public):
+        (directory / old).write_bytes(b'{"date":"2020-01-02"}')
+    daily_update.update_snapshot(us_data={"SPY_close": 100})
+    for directory in (data, public):
+        assert (directory / old).read_bytes() == b'{"date":"2020-01-02"}'
+    assert (data / "snapshot_latest.json").is_file()
+
+
 # ── safe_clamp() ─────────────────────────────────────────────────────────────
 
 def test_safe_clamp_normal_value_passthrough() -> None:

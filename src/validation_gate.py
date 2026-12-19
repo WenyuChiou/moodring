@@ -10,7 +10,14 @@ from __future__ import annotations
 import csv
 import json
 import os
-from datetime import datetime, timedelta
+from datetime import datetime
+
+if __package__:
+    from .market_sessions import get_calendar
+    from .publication import MARKET_CALENDARS
+else:
+    from market_sessions import get_calendar
+    from publication import MARKET_CALENDARS
 
 
 MARKETS = ["us", "tw", "jp", "kr", "eu"]
@@ -19,15 +26,6 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 
 class DataValidationError(Exception):
     """Raised when a daily score payload violates write-time invariants."""
-
-
-def _configure_yfinance_cache() -> None:
-    import yfinance as yf
-
-    cache_dir = os.path.join(os.path.dirname(__file__), "..", ".cache", "yfinance")
-    os.makedirs(cache_dir, exist_ok=True)
-    if hasattr(yf, "set_tz_cache_location"):
-        yf.set_tz_cache_location(cache_dir)
 
 
 def _safe_float(value: object) -> float | None:
@@ -40,42 +38,9 @@ def _safe_float(value: object) -> float | None:
 
 
 def _is_market_open(date_str: str, market: str) -> bool:
-    """Check if market was open on date_str via yfinance."""
-    import pandas as pd
-    import yfinance as yf
-
-    _configure_yfinance_cache()
-
-    tickers = {
-        "us": "SPY",
-        "tw": "^TWII",
-        "jp": "^N225",
-        "kr": "^KS11",
-        "eu": "^STOXX50E",
-    }
-    ticker = tickers.get(market.lower())
-    if not ticker:
-        return True
-    check_date = datetime.strptime(date_str, "%Y-%m-%d")
-    start = (check_date - timedelta(days=10)).strftime("%Y-%m-%d")
-    end = (check_date + timedelta(days=2)).strftime("%Y-%m-%d")
-    try:
-        raw = yf.download(ticker, start=start, end=end, progress=False, auto_adjust=True)
-        if raw is None or raw.empty:
-            return False
-        close = raw["Close"]
-        if isinstance(close, pd.DataFrame):
-            close = close.iloc[:, 0]
-        close = close.dropna()
-        close = close[close > 0]
-        if close.empty:
-            return False
-        if hasattr(close.index, "tz") and close.index.tz is not None:
-            close.index = close.index.tz_localize(None)
-        dates_in_data = {d.strftime("%Y-%m-%d") for d in close.index}
-        return date_str in dates_in_data
-    except Exception:
-        return True
+    """Check the native exchange schedule independently of vendor availability."""
+    calendar_name = MARKET_CALENDARS[market.lower()][0]
+    return not get_calendar(calendar_name).valid_days(date_str, date_str).empty
 
 
 def get_market_history(market: str, n: int = 5) -> list[float]:

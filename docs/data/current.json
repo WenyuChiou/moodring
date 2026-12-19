@@ -1,0 +1,7 @@
+{
+  "dashboard": "releases/20261201-a6c7bcdd76ef/dashboard.json",
+  "published_at": "2026-12-01T06:14:59Z",
+  "schema_version": 1,
+  "scores": "releases/20261201-a6c7bcdd76ef/scores.csv",
+  "version": "20261201-a6c7bcdd76ef"
+}

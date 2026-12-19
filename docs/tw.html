@@ -1,1271 +1,219 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
+<!doctype html>
+<html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="MoodRing - Contrarian retail investor sentiment indicator tracking 5 global markets">
-<meta property="og:title" content="MoodRing Dashboard">
-<meta property="og:description" content="Buy in fear, not in greed — retail sentiment tracker for US, TW, JP, KR, EU markets">
-<title>MoodRing 情緒儀表板</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', 'Segoe UI', sans-serif;
-  background: #0d1117;
-  color: #e6edf3;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding-bottom: 40px;
-}
-
-.header {
-  padding: 20px 16px 12px;
-  text-align: center;
-  border-bottom: 1px solid #30363d;
-  position: relative;
-}
-.header h1 { font-size: 1.5em; font-weight: 700; letter-spacing: 0.5px; }
-.header .sub { color: #8b949e; font-size: 0.90em; margin-top: 3px; }
-.header .date { color: #58a6ff; font-size: 0.92em; margin-top: 6px; }
-.lang-switch {
-  position: absolute;
-  top: 20px;
-  right: 16px;
-  background: #161b22;
-  border: 1px solid #30363d;
-  border-radius: 6px;
-  padding: 5px 10px;
-  font-size: 1.0em;
-  color: #58a6ff;
-  text-decoration: none;
-  font-weight: 600;
-  transition: background 0.2s;
-}
-.lang-switch:hover { background: #21262d; }
-
-/* ── MARKET SELECTOR ── */
-.market-selector {
-  display: flex;
-  gap: 8px;
-  padding: 10px 16px;
-  border-bottom: 1px solid #21262d;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: #0d1117;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.market-selector::-webkit-scrollbar { display: none; }
-.market-btn {
-  background: #21262d;
-  border: 1px solid #30363d;
-  border-radius: 8px;
-  padding: 8px 16px;
-  color: #8b949e;
-  font-weight: 700;
-  font-size: 1.05em;
-  cursor: pointer;
-  transition: all 0.18s;
-  flex-shrink: 0;
-  min-width: 52px;
-  min-height: 48px;
-  text-align: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.market-btn:hover { border-color: #58a6ff; color: #e6edf3; }
-.market-btn.active {
-  color: #fff;
-  border-color: var(--mkt-color, #58a6ff);
-  background: rgba(88, 166, 255, 0.15);
-  border-bottom: 2px solid var(--mkt-color, #58a6ff);
-}
-
-.section { padding: 14px 16px; border-bottom: 1px solid #21262d; }
-.section:last-child { border-bottom: none; }
-.section-title {
-  font-size: 1.05em;
-  color: #58a6ff;
-  text-transform: uppercase;
-  letter-spacing: 1.4px;
-  margin-bottom: 12px;
-  font-weight: 700;
-}
-
-/* ── THERMOMETER ── */
-.thermo-card {
-  background: #161b22;
-  border: 1px solid #30363d;
-  border-radius: 12px;
-  padding: 14px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-  transition: transform 0.15s;
-}
-.thermo-card:hover { transform: translateY(-1px); }
-.thermo-card .market-label { font-size: 0.92em; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
-.thermo-score-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
-.thermo-score { font-size: 3em; font-weight: 800; line-height: 1; }
-.thermo-zone-label { font-size: 0.92em; font-weight: 700; letter-spacing: 0.3px; }
-.thermo-expected { font-size: 1.05em; font-weight: 600; margin-bottom: 8px; letter-spacing: 0.2px; }
-.thermo-bar-wrap { position: relative; margin: 8px 0 6px; }
-.thermo-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; }
-.thermo-zone { height: 100%; position: relative; }
-.thermo-labels { display: flex; margin-top: 4px; }
-.thermo-zone-name { font-size: 9px; color: #6e7681; text-align: center; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.thermo-marker-row { position: relative; height: 12px; margin-bottom: 0; }
-.thermo-marker { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
-.thermo-marker-arrow { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid #fff; }
-.thermo-percentile { font-size: 0.92em; color: #8b949e; margin-top: 6px; }
-.thermo-color-legend { font-size: 0.82em; color: #6e7681; margin-top: 6px; }
-
-/* ── FORWARD RETURNS ── */
-.returns-card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
-.returns-card .ticker { font-size: 0.90em; color: #8b949e; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
-.returns-card .hist-note { font-size: 1.0em; color: #6e7681; margin-top: 8px; text-align: center; }
-
-/* Range bar rows */
-.rbar-row { margin-bottom: 10px; }
-.rbar-row:last-of-type { margin-bottom: 0; }
-.rbar-label { font-size: 1.0em; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; font-weight: 700; }
-.rbar-track-wrap { display: flex; align-items: center; gap: 5px; }
-.rbar-p25 { font-size: 11px; color: #8b949e; white-space: nowrap; min-width: 34px; text-align: right; }
-.rbar-p75 { font-size: 11px; color: #8b949e; white-space: nowrap; min-width: 34px; text-align: left; }
-.rbar-track { flex: 1; height: 8px; border-radius: 4px; position: relative; overflow: visible; background: #21262d; }
-.rbar-neg { position: absolute; top: 0; height: 100%; background: rgba(248,81,73,0.55); border-radius: 4px 0 0 4px; }
-.rbar-pos { position: absolute; top: 0; height: 100%; background: rgba(63,185,80,0.55); border-radius: 0 4px 4px 0; }
-.rbar-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 9px; height: 9px; background: #fff; border-radius: 50%; border: 1.5px solid #0d1117; z-index: 3; }
-.rbar-meta { font-size: 0.82em; color: #8b949e; margin-top: 3px; text-align: center; }
-.rbar-avg { font-weight: 700; color: #e6edf3; }
-.rbar-wr-green  { color: #3fb950; }
-.rbar-wr-yellow { color: #e3b341; }
-.rbar-wr-red    { color: #f85149; }
-
-/* ── SIGNAL & ANALYSIS ── */
-.signal-block { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
-.signal-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-.signal-badge { font-size: 1.1em; font-weight: 800; padding: 8px 16px; border-radius: 8px; letter-spacing: 2px; flex-shrink: 0; min-height: 44px; display: inline-flex; align-items: center; }
-.badge-hold { background: #2d2a00; color: #e3b341; border: 1px solid #9e6a03; }
-.badge-buy  { background: #0d2818; color: #3fb950; border: 1px solid #1f6335; }
-.badge-sell { background: #2d1116; color: #f85149; border: 1px solid #6e1c1c; }
-.cross-market-text { font-size: 0.92em; color: #8b949e; line-height: 1.5; }
-.agent-divider { border: none; border-top: 1px solid #30363d; margin: 14px 0 12px; }
-.agent-section-label { font-size: 11px; color: #58a6ff; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 8px; }
-.agent-narrative { font-size: 0.90em; color: #c9d1d9; line-height: 1.6; margin-bottom: 10px; }
-.agent-factors { list-style: none; padding: 0; margin: 0 0 10px; }
-.agent-factors li { font-size: 0.92em; color: #8b949e; padding: 4px 0 4px 14px; position: relative; line-height: 1.4; border-top: 1px solid #21262d; }
-.agent-factors li::before { content: '›'; position: absolute; left: 0; color: #58a6ff; }
-.watch-for-label { font-size: 11px; color: #e3b341; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 4px; }
-.watch-for-text { font-size: 1.05em; color: #e3b341; line-height: 1.5; background: #2d2a00; border: 1px solid #9e6a03; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; }
-.outlook-label { font-size: 11px; color: #3fb950; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-top: 14px; margin-bottom: 6px; }
-.outlook-text { font-size: 0.85em; color: #7ee787; line-height: 1.6; background: #0d2818; border: 1px solid #1f6335; border-radius: 6px; padding: 10px 12px; }
-.coming-soon { font-size: 0.90em; color: #6e7681; font-style: italic; padding: 10px 0; }
-
-/* ── CHARTS ── */
-.chart-wrap { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 14px; margin-bottom: 2px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
-.chart-wrap canvas { width: 100% !important; }
-
-/* ── EDGE BOX ── */
-.edge-box { background: #0d2818; border: 1px solid #1f6335; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 0.92em; }
-.edge-box .edge-title { color: #3fb950; font-weight: 700; margin-bottom: 4px; font-size: 0.90em; }
-.edge-box .edge-text  { color: #7ee787; line-height: 1.5; }
-
-/* ── MARKET DATA ── */
-.mkt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.mkt-item { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 8px; text-align: center; }
-.mkt-item .mkt-label { font-size: 1.0em; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-.mkt-item .mkt-value { font-size: 1.0em; font-weight: 700; color: #e6edf3; }
-.mkt-item .mkt-sub   { font-size: 11px; color: #6e7681; margin-top: 2px; }
-
-/* ── ERROR ── */
-.error-state { text-align: center; padding: 20px 16px; color: #f85149; font-size: 0.92em; background: #2d1116; border: 1px solid #6e1c1c; border-radius: 8px; margin: 10px 16px; }
-
-/* ── FOOTER ── */
-.footer { padding: 16px; text-align: center; color: #6e7681; font-size: 1.05em; border-top: 1px solid #21262d; margin-top: 10px; line-height: 1.6; }
-
-/* ── UTILITIES ── */
-.range-btn { background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 5px 12px; font-size: 1.05em; color: #8b949e; cursor: pointer; font-weight: 600; transition: all 0.2s; min-height: 40px; flex: 1; }
-.range-btn:hover  { border-color: #58a6ff; color: #58a6ff; }
-.range-btn.active { background: #0d419d; border-color: #58a6ff; color: #fff; }
-
-/* ── COLLAPSIBLE SECTIONS ── */
-.section-title.collapsible {
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  user-select: none;
-  padding: 4px 0;
-}
-.section-title.collapsible:hover { color: #79c0ff; }
-.collapse-icon {
-  font-size: 0.7em;
-  opacity: 0.7;
-  transition: transform 0.2s;
-  margin-left: 8px;
-}
-
-.hidden { display: none !important; }
-
-@keyframes extremePulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
-}
-.thermo-card.extreme-zone { animation: extremePulse 2s ease-in-out infinite; }
-.thermo-card.extreme-fear { border-color: #238636; box-shadow: 0 0 15px rgba(63,185,80,0.3); }
-.thermo-card.extreme-greed { border-color: #da3633; box-shadow: 0 0 15px rgba(248,81,73,0.3); }
-
-/* Desktop */
-@media (min-width: 769px) {
-  .section { padding: 18px 24px; }
-  .market-selector { gap: 10px; }
-  .market-btn { padding: 10px 20px; font-size: 0.9em; }
-  .thermo-card { padding: 24px; }
-  .thermo-card .thermo-score { font-size: 4em; }
-  .rbar-row { padding: 6px 0; }
-  .rbar-label { font-size: 0.92em; min-width: 70px; }
-  .rbar-p25, .rbar-p75 { font-size: 1.05em; min-width: 55px; }
-  .rbar-meta { font-size: 0.90em; }
-  .chart-wrap { padding: 20px; }
-  .chart-wrap canvas { max-height: 350px; }
-  .signal-block { padding: 20px; }
-  .mkt-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .mkt-item { padding: 14px 10px; }
-  .range-btn { padding: 7px 16px; font-size: 0.8em; }
-  .header h1 { font-size: 1.8em; }
-}
-
-@media (min-width: 769px) {
-  .section { padding: 18px 24px; }
-  .market-selector { gap: 10px; flex-wrap: wrap; overflow-x: visible; position: static; }
-  .market-btn { padding: 10px 20px; font-size: 0.9em; flex-shrink: 1; }
-  .thermo-card { padding: 24px; }
-  .thermo-card .thermo-score { font-size: 4em; }
-  .rbar-row { padding: 6px 0; }
-  .rbar-label { font-size: 0.92em; min-width: 70px; }
-  .rbar-p25, .rbar-p75 { font-size: 1.05em; min-width: 55px; }
-  .rbar-meta { font-size: 0.90em; }
-  .thermo-zone-name { font-size: 0.72em; }
-  .agent-section-label { font-size: 0.72em; }
-  .watch-for-label { font-size: 0.72em; }
-  .outlook-label { font-size: 0.72em; }
-  .chart-wrap { padding: 20px; }
-  .chart-wrap canvas { max-height: 350px; }
-  .signal-block { padding: 20px; }
-  .mkt-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .mkt-item { padding: 14px 10px; }
-  .range-btn { padding: 7px 16px; font-size: 0.8em; flex: none; }
-  .header h1 { font-size: 1.8em; }
-  .section-content { display: block !important; }
-}
-
-@media (min-width: 769px) and (max-width: 1024px) {
-  body { max-width: 900px; }
-}
-
-@media (max-width: 768px) {
-  .mkt-grid { grid-template-columns: repeat(2, 1fr); }
-  .section { padding: 12px; }
-}
-
-@media (max-width: 480px) {
-  body { padding-bottom: 60px; }
-  .mkt-grid { grid-template-columns: repeat(2, 1fr); }
-  .header h1 { font-size: 1.2em; }
-  .lang-switch { font-size: 0.92em; padding: 4px 8px; }
-  .signal-top { flex-wrap: wrap; }
-  .market-btn { padding: 7px 10px; font-size: 0.90em; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <title>MoodRing · 五市場價格熱度</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script defer src="dashboard.js"></script>
 </head>
 <body>
-
-<!-- HEADER -->
-<div class="header">
-  <a class="lang-switch" href="index.html">&#127482;&#127480; EN</a>
-  <h1>&#127481;&#127484; MoodRing 情緒儀表板</h1>
-  <div class="sub">每日反向情緒指標 — 5 大市場、16 年日頻回測</div>
-  <div class="date" id="header-date">載入中...</div>
-</div>
-
-<!-- 市場選擇器 -->
-<div class="market-selector">
-  <button class="market-btn" data-market="us">美國</button>
-  <button class="market-btn active" data-market="tw">台灣</button>
-  <button class="market-btn" data-market="jp">日本</button>
-  <button class="market-btn" data-market="kr">韓國</button>
-  <button class="market-btn" data-market="eu">歐洲</button>
-</div>
-
-<!-- 1. 當前情緒 -->
-<div class="section">
-  <div class="section-title">當前情緒</div>
-  <div class="thermo-card">
-    <div class="market-label" id="thermo-market-label">台灣市場</div>
-    <div class="thermo-score-row">
-      <span class="thermo-score" id="mkt-score">--</span>
-      <span class="thermo-zone-label" id="mkt-zone-label">載入中...</span>
+  <a href="#main" class="skip">跳至觀測</a>
+  <header>
+    <div class="top wrap">
+      <a class="brand" href="tw.html">MoodRing</a>
+      <div class="tools">
+        <button type="button" id="quick-download" data-icon="download" aria-label="下載資料" aria-controls="download-details" hidden></button>
+        <a class="author" href="#researcher" data-icon="info" aria-label="關於 MoodRing"></a>
+        <a id="lang" href="index.html" lang="en" aria-label="English" data-icon="globe">EN</a>
+      </div>
     </div>
-    <div class="thermo-expected" id="mkt-expected"></div>
-    <div class="thermo-bar-wrap">
-      <div class="thermo-marker-row">
-        <div class="thermo-marker" id="mkt-marker" style="left:50%">
-          <div class="thermo-marker-arrow"></div>
+  </header>
+  <div class="wrap">
+    <nav id="markets" aria-label="選擇市場"></nav>
+    <main id="main" tabindex="-1">
+      <p id="loading" role="status">讀取行情中…</p>
+      <p id="alert" role="alert" hidden></p>
+      <div id="observation" hidden>
+        <div class="market-head">
+          <h1 id="market-title"></h1>
+          <span id="ticker"></span>
+          <div class="meta">
+            <time id="observation-date" data-icon="calendar"></time>
+            <strong id="freshness"></strong>
+          </div>
         </div>
+        <section class="hero" aria-labelledby="market-title">
+          <figure class="instrument">
+            <figcaption>價格熱度</figcaption>
+            <div class="dial-reading">
+              <div class="reading"><b id="score"></b><span> / 100</span></div>
+              <div class="movement">
+                <p id="mood"></p>
+                <p id="score-delta" hidden></p>
+              </div>
+            </div>
+            <canvas id="scale" width="440" height="20" aria-hidden="true"></canvas>
+            <div class="end-points" aria-hidden="true"><span>0 低迷</span><span>過熱 100</span></div>
+            <div id="market-quote" hidden></div>
+          </figure>
+          <section class="history" aria-labelledby="history-title">
+            <div class="plot-header">
+              <h2 id="history-title">走勢</h2>
+              <div id="trend-periods" role="group" aria-label="圖表區間" hidden></div>
+            </div>
+            <div id="history-controls" hidden>
+              <div class="trend-plot">
+                <canvas id="trend" role="img"></canvas>
+                <div id="history-crosshair" hidden aria-hidden="true"></div>
+                <div id="history-tooltip" hidden aria-hidden="true">
+                  <time id="history-tooltip-date"></time>
+                  <dl>
+                    <dt>熱度</dt><dd id="history-tooltip-score"></dd>
+                    <dt id="history-tooltip-price-label">收盤</dt><dd id="history-tooltip-price"></dd>
+                    <dt>20 個交易日後實際報酬</dt><dd id="history-tooltip-return"></dd>
+                    <dt id="history-tooltip-peak-label" hidden>20 個交易日內最高收盤報酬</dt><dd id="history-tooltip-peak" hidden></dd>
+                  </dl>
+                </div>
+              </div>
+              <span id="trend-keyboard-help" class="sr-only">左右方向鍵切換交易日。按 Enter 顯示數值，Escape 關閉。</span>
+              <div class="history-bar">
+                <div class="date-control" role="group" aria-label="瀏覽觀測紀錄">
+                  <button id="history-prev" type="button" aria-label="上一筆觀測日期" data-icon="left"></button>
+                  <label class="sr-only" for="history-date">觀測日期</label>
+                  <select id="history-date"></select>
+                  <button id="history-next" type="button" aria-label="下一筆觀測日期" data-icon="right"></button>
+                </div>
+                <div class="history-readout" id="history-readout">
+                  <div class="history-value">
+                    <span>價格熱度</span>
+                    <b id="history-score"></b>
+                  </div>
+                  <div class="history-value" id="history-price-box" hidden>
+                    <span id="history-price-label">收盤</span>
+                    <b id="history-price"></b>
+                  </div>
+                  <span id="history-mood" class="sr-only"></span>
+                </div>
+                <span id="history-announced-date" class="sr-only" role="status"></span>
+              </div>
+            </div>
+            <p class="muted" id="trend-caption"></p>
+          </section>
+          <div id="indicators" role="group" aria-label="計分指標"></div>
+        </section>
+        <div class="more">
+          <div>
+            <details id="formula-details" class="quiet-details">
+              <summary><i data-icon="sliders"></i>分數怎麼算？</summary>
+              <div class="lead-section" id="lead-section" hidden><p id="lead-driver"></p></div>
+              <div id="drivers"></div>
+              <p class="muted" id="formula-note"></p>
+            </details>
+            <details id="prediction" class="quiet-details" hidden>
+              <summary><i data-icon="target"></i>20 日報酬檢驗 <span id="verdict"></span></summary>
+              <div id="comparison"></div>
+            </details>
+            <details id="retail-details" class="quiet-details">
+              <summary><i data-icon="people"></i>散戶動向</summary>
+              <div id="retail-brief" aria-live="polite">讀取中…</div>
+            </details>
+            <details id="context-details" class="quiet-details">
+              <summary><i data-icon="news"></i>市場事件</summary>
+              <div id="event-slot"></div>
+            </details>
+          </div>
+          <div>
+            <details id="observation-details" class="quiet-details">
+              <summary><i data-icon="check"></i>資料來源 <span id="coverage"></span></summary>
+              <dl id="metadata"></dl>
+              <a class="source-note" href="evidence-tw.html" data-icon="external">核對價格與日期</a>
+            </details>
+            <details id="snapshot-details" class="quiet-details">
+              <summary><i data-icon="calendar"></i>所選日期明細</summary>
+              <p id="trend-coverage" class="muted" hidden></p>
+              <div id="snapshot-detail" class="snapshot-detail"></div>
+              <a id="trend-source" hidden></a>
+            </details>
+            <details id="trend-details" class="quiet-details">
+              <summary><i data-icon="table"></i>逐日數據</summary>
+              <div class="scrolltable" id="trend-data"></div>
+            </details>
+            <details id="download-details" class="downloads quiet-details">
+              <summary id="downloads-title"><i data-icon="download"></i>下載資料</summary>
+              <span id="download-market" hidden></span>
+              <div class="range-control" role="group" aria-label="觀測日期範圍">
+                <label>起日 <input id="range-start" type="date"></label>
+                <label>迄日 <input id="range-end" type="date"></label>
+              </div>
+              <div class="download-actions">
+                <button id="download-observations" type="button" disabled>所選日期 · CSV</button>
+                <a id="download-bundle" hidden>研究資料 · ZIP</a>
+                <button id="download-analogue" type="button">相似時期 · JSON</button>
+              </div>
+              <p id="download-note" class="muted"></p>
+            </details>
+          </div>
+        </div>
+        <details id="research-details" class="quiet-details">
+          <summary><i data-icon="history"></i>歷史回測與相似時期</summary>
+          <div id="regime-evidence" class="context-card" hidden></div>
+          <div class="research-grid">
+            <section class="study"><h2>分期報酬比較</h2><div id="backtest"></div></section>
+            <section class="matches"><h2>類似時期的後續報酬</h2><div id="stats"></div></section>
+          </div>
+        </details>
+        <aside id="researcher" class="byline" tabindex="-1">
+          <strong>Wenyu Chiou</strong>
+          <p>MoodRing 用價格變化衡量市場熱度。想知道相似分數後來怎麼走，可以展開歷史回測。</p>
+        </aside>
+        <footer><span id="version"></span><a id="json">計算資料 · JSON</a><a id="csv">舊版分數 · CSV</a></footer>
       </div>
-      <div class="thermo-bar" id="mkt-bar"></div>
-      <div class="thermo-labels" id="mkt-zone-labels"></div>
-    </div>
-    <div class="thermo-percentile" id="mkt-pct">百分位: --%</div>
-    <div class="thermo-color-legend">🟢 綠色 = 恐懼（買入機會）· 🔴 紅色 = 貪婪（謹慎）</div>
+    </main>
+    <noscript>啟用 JavaScript 以讀取此版本的市場觀測。</noscript>
   </div>
-</div>
-
-<!-- 2. 預期未來報酬 -->
-<div class="section">
-  <div class="section-title">預期未來報酬</div>
-  <div class="returns-card">
-    <div class="ticker" id="fwd-ticker">加權指數（台股）</div>
-    <div id="mkt-returns"></div>
-    <div class="hist-note" id="mkt-returns-n"></div>
-  </div>
-</div>
-
-<!-- 3. 情緒指數 vs 走勢 -->
-<div class="section">
-  <div class="section-title">情緒指數 vs 走勢</div>
-  <div style="display:flex;gap:6px;margin-bottom:10px;width:100%;">
-    <button class="range-btn" data-days="63">3個月</button>
-    <button class="range-btn active" data-days="252">1年</button>
-    <button class="range-btn" data-days="756">3年</button>
-    <button class="range-btn" data-days="0">全部</button>
-  </div>
-  <div class="chart-wrap">
-    <canvas id="overlayChart" height="220"></canvas>
-  </div>
-  <div style="font-size:0.8em; color:#8b949e; margin-top:8px; text-align:center;">
-    分數由 MoodRing 引擎計算（252天滾動 Z-score + 行為調整）。
-  </div>
-</div>
-
-<!-- 4. 散戶心聲 -->
-<div class="section">
-  <div class="section-title">散戶心聲</div>
-  <div class="signal-block" id="signal-block">
-    <div id="agent-content">載入中...</div>
-  </div>
-</div>
-
-<!-- 5. 記憶場景 -->
-<div class="section" id="memory-section">
-  <div class="section-title collapsible" onclick="toggleSection(this)">記憶場景 <span class="collapse-icon">&#9654;</span></div>
-  <div class="section-content" style="display:none;">
-    <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;">
-      <div style="font-size:0.82em;color:#8b949e;margin-bottom:10px;" id="memory-subtitle">尋找歷史類似情境...</div>
-      <div id="memory-analogues"></div>
-      <div id="memory-summary" style="margin-top:12px;"></div>
-      <div id="memory-cross" style="margin-top:12px;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- 6. 系統健康 -->
-<div class="section" id="selfimprove-section">
-  <div class="section-title collapsible" onclick="toggleSection(this)">系統健康 <span class="collapse-icon">&#9654;</span></div>
-  <div class="section-content" style="display:none;">
-    <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;">
-      <div id="si-market-health"></div>
-      <div id="si-system-health" style="margin-top:12px;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- 7. 歷史驗證 -->
-<div class="section" id="quintile-section">
-  <div class="section-title collapsible" onclick="toggleSection(this)">歷史驗證 <span class="collapse-icon">&#9654;</span></div>
-  <div class="section-content" style="display:none;">
-    <div class="chart-wrap">
-      <canvas id="quintileChart" height="200"></canvas>
-    </div>
-    <div class="edge-box">
-      <div class="edge-title">恐懼時買入，貪婪時賣出</div>
-      <div class="edge-text" id="edge-text">載入中...</div>
-    </div>
-  </div>
-</div>
-
-<!-- IC 回測驗證 -->
-<div class="section" id="ic-section">
-  <div class="section-title collapsible" onclick="toggleSection(this)">回測驗證 (IC) <span class="collapse-icon">&#9654;</span></div>
-  <div class="section-content" style="display:none;">
-  <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;">
-    <div style="display:grid;grid-template-columns:auto repeat(4,1fr);gap:4px;font-size:0.85em;text-align:center;">
-      <div style="color:#8b949e;text-align:left;font-weight:700;">市場</div>
-      <div style="color:#8b949e;font-weight:600;">5天 IC</div>
-      <div style="color:#8b949e;font-weight:600;">10天 IC</div>
-      <div style="color:#8b949e;font-weight:600;">20天 IC</div>
-      <div style="color:#8b949e;font-weight:600;">60天 IC</div>
-    </div>
-    <div id="ic-table" style="display:grid;grid-template-columns:auto repeat(4,1fr);gap:4px;font-size:0.85em;text-align:center;margin-top:6px;"></div>
-    <div style="font-size:0.78em;color:#8b949e;margin-top:10px;line-height:1.5;">
-      <div style="color:#58a6ff;font-weight:700;margin-bottom:6px;">什麼是 IC？</div>
-      <div style="margin-bottom:8px;">IC（資訊係數）衡量這個指標預測未來報酬的能力。範圍 -1 到 +1。</div>
-      <div style="margin-bottom:8px;">我們的 IC 是<span style="color:#3fb950;font-weight:700;">負數</span>——這對反向指標是<strong>好事</strong>。代表：<em>散戶越貪婪，未來報酬越低。</em></div>
-      <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:0.88em;">
-        <span style="color:#3fb950;">|IC| &gt; 0.15</span><span>強信號 — 高信心</span>
-        <span style="color:#e3b341;">|IC| 0.05-0.15</span><span>中等信號 — 有用</span>
-        <span style="color:#8b949e;">|IC| &lt; 0.05</span><span>弱信號 — 可能不可靠</span>
-      </div>
-      <div id="ic-pval-note" style="color:#8b949e;margin-top:8px;font-size:0.82em;">5 個市場全部統計顯著（p &lt; 0.0001，代表這不是隨機結果的機率 &gt; 99.99%）。</div>
-    </div>
-  </div>
-  </div>
-</div>
-
-<!-- 6. 市場數據 -->
-<div class="section">
-  <div class="section-title">市場數據</div>
-  <div class="mkt-grid" id="mkt-data-grid">
-    <div class="mkt-item"><div class="mkt-label">SPY</div><div class="mkt-value" id="mkt-spy">--</div><div class="mkt-sub" id="mkt-spy-sub"></div></div>
-    <div class="mkt-item"><div class="mkt-label">VIX</div><div class="mkt-value" id="mkt-vix">--</div><div class="mkt-sub">恐慌指數</div></div>
-    <div class="mkt-item"><div class="mkt-label">加權指數</div><div class="mkt-value" id="mkt-taiex">--</div><div class="mkt-sub" id="mkt-taiex-sub"></div></div>
-    <div class="mkt-item"><div class="mkt-label">台積電</div><div class="mkt-value" id="mkt-tsmc">--</div><div class="mkt-sub" id="mkt-tsmc-sub"></div></div>
-    <div class="mkt-item"><div class="mkt-label">黃金</div><div class="mkt-value" id="mkt-gold">--</div><div class="mkt-sub">避險資產</div></div>
-    <div class="mkt-item"><div class="mkt-label">美債10年</div><div class="mkt-value" id="mkt-10y">--</div><div class="mkt-sub">殖利率</div></div>
-    <div class="mkt-item"><div class="mkt-label">融資5日</div><div class="mkt-value" id="mkt-margin">--</div><div class="mkt-sub">散戶槓桿</div></div>
-    <div class="mkt-item"><div class="mkt-label">外資</div><div class="mkt-value" id="mkt-foreign">--</div><div class="mkt-sub" id="mkt-foreign-sub"></div></div>
-  </div>
-</div>
-
-<div class="footer">
-  <div style="text-align:left;max-width:600px;margin:0 auto;">
-    <div style="color:#e6edf3;font-weight:700;font-size:1.05em;margin-bottom:6px;">關於</div>
-    <div style="margin-bottom:8px;">MoodRing 是一個反向情緒指標，涵蓋美國、台灣、日本、韓國及歐洲市場。每日透過 VIX、RSI、融資餘額及法人資金流向計算散戶情緒分數，再對照 16 年歷史數據（2010–2026），呈現類似情緒條件下的歷史前瞻報酬。</div>
-  </div>
-  <div style="margin-top:10px;">
-    資料日期：<span id="footer-date">--</span> ·
-    <a href="https://linkedin.com/in/wenyu-chiou" style="color:#58a6ff;text-decoration:none;">Wenyu Chiou</a> ·
-    <a href="https://github.com/WenyuChiou/moodring" style="color:#58a6ff;text-decoration:none;">GitHub</a>
-  </div>
-</div>
-
-<script>
-// ── Market config (TW labels) ─────────────────────────────────────────────────
-const MARKETS = {
-  us: { label: '美國', labelLong: '美國市場', index: 'SPY', scoreProp: 'us_score', scoreDates: 'dates', priceDates: 'spy_dates', prices: 'spy', scoreKey: 'us_current_score', fwdKey: 'us_forward', fwdPrefix: 'spy_fwd_', zonePrefix: 'us_', color: '#58a6ff', agentKey: 'us_agent', fwdTicker: 'SPY（美股）', quintileKey: 'us' },
-  tw: { label: '台灣', labelLong: '台灣市場', index: '加權指數', scoreProp: 'tw_score', scoreDates: 'dates', priceDates: 'twii_dates', prices: 'twii', scoreKey: 'tw_current_score', fwdKey: 'tw_forward', fwdPrefix: 'taiex_fwd_', zonePrefix: 'tw_', color: '#f0883e', agentKey: 'tw_agent', fwdTicker: '加權指數（台股）', quintileKey: 'tw' },
-  jp: { label: '日本', labelLong: '日本市場', index: '日經225', scoreProp: 'jp_score', scoreDates: 'jp_dates', priceDates: 'nikkei_dates', prices: 'nikkei', scoreKey: 'jp_current_score', fwdKey: 'jp_forward', fwdPrefix: 'jp_fwd_', zonePrefix: 'jp_', color: '#f85149', agentKey: 'jp_agent', fwdTicker: '日經225（日本）', quintileKey: 'jp' },
-  kr: { label: '韓國', labelLong: '韓國市場', index: 'KOSPI', scoreProp: 'kr_score', scoreDates: 'kr_dates', priceDates: 'kospi_dates', prices: 'kospi', scoreKey: 'kr_current_score', fwdKey: 'kr_forward', fwdPrefix: 'kr_fwd_', zonePrefix: 'kr_', color: '#a371f7', agentKey: 'kr_agent', fwdTicker: 'KOSPI（韓國）', quintileKey: 'kr' },
-  eu: { label: '歐洲', labelLong: '歐洲市場', index: 'STOXX50', scoreProp: 'eu_score', scoreDates: 'eu_dates', priceDates: 'stoxx50_dates', prices: 'stoxx50', scoreKey: 'eu_current_score', fwdKey: 'eu_forward', fwdPrefix: 'eu_fwd_', zonePrefix: 'eu_', color: '#3fb950', agentKey: 'eu_agent', fwdTicker: 'STOXX50（歐洲）', quintileKey: 'eu' },
-};
-
-// ── Zone definitions (TW labels) ──────────────────────────────────────────────
-const ZONES = [
-  { min:  0, max: 15, label: '極度恐懼', color: '#22c55e', extreme: true },
-  { min: 15, max: 30, label: '恐懼',     color: '#4a7a3a' },
-  { min: 30, max: 40, label: '謹慎',     color: '#2d8f4e' },
-  { min: 40, max: 60, label: '中性',     color: '#a08a20' },
-  { min: 60, max: 70, label: '樂觀',     color: '#c85a2a' },
-  { min: 70, max: 85, label: '貪婪',     color: '#dc2626' },
-  { min: 85, max:100, label: '極度貪婪', color: '#ef4444', extreme: true },
-];
-const ZONE_TEXT_COLORS = ['#3fb950','#56d364','#7ee787','#e3b341','#f0883e','#f85149','#ff7b72'];
-
-function getZoneIndex(score) {
-  for (let i = 0; i < ZONES.length; i++) {
-    if (score >= ZONES[i].min && score < ZONES[i].max) return i;
-  }
-  return ZONES.length - 1;
-}
-
-function findZoneReturn(zoneReturns, score) {
-  if (!zoneReturns || !zoneReturns.zones) return null;
-  for (const z of zoneReturns.zones) {
-    if (score >= z.lo && score < z.hi) return z;
-  }
-  return zoneReturns.zones[zoneReturns.zones.length - 1];
-}
-
-// ── Format helpers ────────────────────────────────────────────────────────────
-function fmtPct(v, decimals) {
-  decimals = (decimals === undefined) ? 2 : decimals;
-  return (v >= 0 ? '+' : '') + v.toFixed(decimals) + '%';
-}
-function fmtNum(v, decimals) {
-  decimals = (decimals === undefined) ? 1 : decimals;
-  return v.toLocaleString('zh-TW', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-}
-
-// ── Thermometer renderer (single card) ───────────────────────────────────────
-function renderThermometer(score, pctile, zoneReturns, mktKey) {
-  const cfg = MARKETS[mktKey];
-  const card = document.querySelector('.thermo-card');
-  card.classList.remove('extreme-zone', 'extreme-fear', 'extreme-greed');
-  document.getElementById('thermo-market-label').textContent = cfg.labelLong;
-
-  // Null guard — if score is missing, show placeholder
-  if (score == null) {
-    document.getElementById('mkt-score').textContent = '--';
-    document.getElementById('mkt-score').style.color = '#8b949e';
-    document.getElementById('mkt-zone-label').textContent = '無資料';
-    document.getElementById('mkt-zone-label').style.color = '#8b949e';
-    document.getElementById('mkt-expected').textContent = '';
-    document.getElementById('mkt-marker').style.left = '50%';
-    document.getElementById('mkt-pct').textContent = '百分位: --%';
-    return;
-  }
-
-  const zi  = getZoneIndex(score);
-  const clr = ZONE_TEXT_COLORS[zi];
-  const zone = ZONES[zi];
-
-  if (zone.extreme) {
-    card.classList.add('extreme-zone');
-    if (zi === 0) card.classList.add('extreme-fear');
-    if (zi === ZONES.length - 1) card.classList.add('extreme-greed');
-  }
-
-  const scoreEl = document.getElementById('mkt-score');
-  scoreEl.textContent = score.toFixed(1);
-  scoreEl.style.color = clr;
-
-  const labelEl = document.getElementById('mkt-zone-label');
-  labelEl.textContent = ZONES[zi].label;
-  labelEl.style.color = clr;
-
-  const expectedEl = document.getElementById('mkt-expected');
-  expectedEl.textContent = '';
-  if (zoneReturns) {
-    const zd = findZoneReturn(zoneReturns, score);
-    if (zd) {
-      const avgKey = cfg.zonePrefix + '20d_avg';
-      const winKey = cfg.zonePrefix + '20d_win';
-      const avg = zd[avgKey];
-      const win = zd[winKey];
-      if (avg !== undefined && win !== undefined) {
-        const sign = avg >= 0 ? '+' : '';
-        expectedEl.style.color = avg >= 0 ? '#3fb950' : '#f85149';
-        expectedEl.innerHTML = '預期報酬: ' + sign + avg.toFixed(2) + '% / 20天 (勝率 ' + win.toFixed(0) + '%) — 基於近 ' + (zoneReturns.period || '10yr') + ' 數據'
-          + ' <small style="color:#6e7681;font-size:0.85em;">⚠️ 歷史觀察，非預測保證 — 不構成投資建議</small>';
-      }
-    }
-  }
-
-  const barEl    = document.getElementById('mkt-bar');
-  const labelsEl = document.getElementById('mkt-zone-labels');
-  barEl.innerHTML    = '';
-  labelsEl.innerHTML = '';
-
-  ZONES.forEach((z, i) => {
-    const pct = (z.max - z.min) + '%';
-    const seg = document.createElement('div');
-    seg.className = 'thermo-zone';
-    seg.style.width      = pct;
-    seg.style.background = z.color;
-    if (z.extreme) { seg.style.boxShadow = i === 0 ? '0 0 8px #22c55e' : '0 0 8px #ef4444'; }
-    if (i === zi) { seg.style.outline = '2px solid ' + clr; seg.style.outlineOffset = '-1px'; seg.style.zIndex = '2'; }
-    barEl.appendChild(seg);
-
-    const nameEl = document.createElement('div');
-    nameEl.className   = 'thermo-zone-name';
-    nameEl.style.width = pct;
-    nameEl.textContent = z.label;
-    if (i === zi) { nameEl.style.color = clr; nameEl.style.fontWeight = '700'; }
-    labelsEl.appendChild(nameEl);
-  });
-
-  document.getElementById('mkt-marker').style.left = Math.max(2, Math.min(98, score)) + '%';
-  document.getElementById('mkt-pct').textContent   = '百分位: ' + (pctile !== undefined ? pctile : '--') + '%';
-}
-
-// ── Forward returns (range bar) ───────────────────────────────────────────────
-function renderRangeBars(containerId, data, periods, keys) {
-  const el = document.getElementById(containerId);
-  if (!data) { el.innerHTML = '<div class="coming-soon">此市場尚無預期報酬數據。</div>'; return; }
-
-  el.innerHTML = periods.map((p, i) => {
-    const d = data[keys[i]];
-    if (!d) return '';
-    const p25  = d.p25;
-    const p75  = d.p75;
-    const mean = d.mean;
-    const wr   = d.positive_pct;
-    const span = p75 - p25;
-    const zeroPos = Math.max(0, Math.min(1, (-p25) / span));
-    const avgPos  = span > 0 ? Math.max(0.02, Math.min(0.98, (mean - p25) / span)) : 0.5;
-    const negWidth = (zeroPos * 100).toFixed(1);
-    const posLeft  = (zeroPos * 100).toFixed(1);
-    const posWidth = ((1 - zeroPos) * 100).toFixed(1);
-    const avgLeft  = (avgPos * 100).toFixed(1);
-    const wrClass  = wr >= 60 ? 'rbar-wr-green' : wr >= 50 ? 'rbar-wr-yellow' : 'rbar-wr-red';
-    const avgSign  = mean >= 0 ? '+' : '';
-    const p25Fmt   = (p25 >= 0 ? '+' : '') + p25.toFixed(1) + '%';
-    const p75Fmt   = '+' + p75.toFixed(1) + '%';
-    return `<div class="rbar-row">
-  <div class="rbar-label">${p}</div>
-  <div class="rbar-track-wrap">
-    <span class="rbar-p25">${p25Fmt}</span>
-    <div class="rbar-track">
-      ${zeroPos > 0 ? `<div class="rbar-neg" style="left:0%;width:${negWidth}%"></div>` : ''}
-      ${zeroPos < 1 ? `<div class="rbar-pos" style="left:${posLeft}%;width:${posWidth}%"></div>` : ''}
-      <div class="rbar-dot" style="left:${avgLeft}%"></div>
-    </div>
-    <span class="rbar-p75">${p75Fmt}</span>
-  </div>
-  <div class="rbar-meta"><span class="rbar-avg">均值 ${avgSign}${mean.toFixed(1)}%</span>&nbsp;·&nbsp;<span class="${wrClass}">${wr.toFixed(0)}% 勝率</span></div>
-</div>`;
-  }).join('') + '<div style="color:#6e7681;font-size:0.72em;margin-top:6px;">⚠️ 歷史觀察，非預測保證 — 不構成投資建議</div>';
-}
-
-// ── Agent section renderer ────────────────────────────────────────────────────
-function renderAgentSection(agentData, mktKey) {
-  const cfg     = MARKETS[mktKey];
-  const agent   = agentData[cfg.agentKey];
-  const summary = agentData.summary || {};
-  const el      = document.getElementById('agent-content');
-
-  if (!agent) {
-    el.innerHTML = `
-      <div class="signal-top">
-        <div class="signal-badge badge-hold">觀望</div>
-        <div class="cross-market-text">${cfg.label}市場的散戶心聲即將更新。</div>
-      </div>
-      <div class="coming-soon">${cfg.labelLong}的散戶心聲尚未更新，請等待下次每日更新。</div>`;
-    return;
-  }
-
-  // Per-market action derived from individual sentiment score (not shared summary signal)
-  const actionTw = agent.action || '觀望持有';
-  const sigDisplay = actionTw;
-  let badgeCls;
-  if (actionTw === '積極加碼' || actionTw === '逢低布局') {
-    badgeCls = 'badge-buy';
-  } else if (actionTw === '逐步減碼' || actionTw === '積極減碼') {
-    badgeCls = 'badge-sell';
-  } else {
-    badgeCls = 'badge-hold';
-  }
-
-  const narrative  = agent.narrative_tw  || agent.narrative  || '';
-  const factors    = agent.key_factors_tw || agent.key_factors || [];
-  const watchFor   = agent.watch_for_tw  || agent.what_quant_misses || agent.forward_outlook || '';
-  const crossView  = agent.cross_market_summary || summary.cross_market_view_tw || summary.cross_market_view || '';
-  const outlook    = summary.forward_outlook_tw || agent.forward_outlook || '';
-  const thr = agent.action_thresholds;
-  const tooltipText = thr && !thr.fallback
-    ? `動態分位數門檻 (近 ${thr.lookback_days} 日, n=${thr.sample_size}):&#10;P20=${thr.p20}  P40=${thr.p40}  P60=${thr.p60}  P80=${thr.p80}`
-    : '使用靜態門檻 25/40/55/75 (樣本不足回退)';
-
-  const factorsHtml = factors.map(f => `<li>${f}</li>`).join('');
-
-  el.innerHTML = `
-    <div class="signal-top">
-      <div class="signal-badge ${badgeCls}" title="${tooltipText}">${sigDisplay}</div>
-      <div class="cross-market-text">${crossView}</div>
-    </div>
-    <hr class="agent-divider">
-    <div class="agent-section-label">${cfg.label}散戶在想什麼</div>
-    <div class="agent-narrative">${narrative}</div>
-    <ul class="agent-factors">${factorsHtml}</ul>
-    <div class="watch-for-label">觀察重點</div>
-    <div class="watch-for-text">${watchFor}</div>
-    ${outlook ? `<div class="outlook-label">前瞻展望</div><div class="outlook-text">${outlook}</div>` : ''}`;
-}
-
-// ── Quintile chart ────────────────────────────────────────────────────────────
-let _quintileChart = null;
-
-function buildQuintileChart(returns, mktKey) {
-  const cfg     = MARKETS[mktKey];
-  const section = document.getElementById('quintile-section');
-
-  if (!returns) { section.classList.add('hidden'); return; }
-  section.classList.remove('hidden');
-
-  const labels = ['Q1\n極度恐懼', 'Q2\n恐懼', 'Q3\n中性', 'Q4\n貪婪', 'Q5\n極度貪婪'];
-  const ctx    = document.getElementById('quintileChart').getContext('2d');
-
-  if (_quintileChart) { _quintileChart.destroy(); _quintileChart = null; }
-
-  const colors = returns.map(v => v >= 0 ? '#2ea043' : '#f85149');
-  _quintileChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        label: cfg.index + ' 20日平均報酬 (%)',
-        data: returns,
-        backgroundColor: colors,
-        borderRadius: 4,
-        borderSkipped: false
-      }]
+  <script id="later-price-checks" type="application/json">
+{
+  "version": "20261201-a6c7bcdd76ef",
+  "language": "zh-Hant",
+  "markets": {
+    "us": {
+      "market": "us",
+      "score": 51.9,
+      "observed_date": "2026-11-30",
+      "available_at": "2026-11-30T21:04:23Z",
+      "archive_commit": "09ef94a745c7f9730e31d244906a32982408df9d",
+      "audited_at": "2026-12-02T01:25:56.644087+00:00",
+      "copy": "起迄收盤已查核的配對有 0 組。其中與 51.9 分相差五分以內、且期間不重疊的類比有 0 組。 沒有符合條件的報酬可以取平均。"
     },
-    options: {
-      responsive: true, maintainAspectRatio: true,
-      plugins: {
-        legend: { labels: { color: '#8b949e', font: { size: 11 }, boxWidth: 12 } },
-        tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(2)}%` } }
-      },
-      scales: {
-        x: { ticks: { color: '#8b949e', font: { size: 10 } }, grid: { color: '#21262d' } },
-        y: { ticks: { color: '#8b949e', font: { size: 10 }, callback: v => v.toFixed(1) + '%' }, grid: { color: '#21262d' } }
-      }
-    }
-  });
-
-  const q1 = returns[0];
-  const q5 = returns[4];
-  const fmt = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
-  document.getElementById('edge-text').textContent =
-    '極度恐懼區間（歷史分布最底部20%）的20日平均報酬為 ' + fmt(q1) +
-    '，遠高於極度貪婪區間的 ' + fmt(q5) + '。恐懼是更好的進場時機。';
-}
-
-// ── Hex color to rgba helper ──────────────────────────────────────────────────
-function hexToRgba(hex, alpha) {
-  const h = hex.replace('#', '');
-  const r = parseInt(h.substring(0, 2), 16);
-  const g = parseInt(h.substring(2, 4), 16);
-  const b = parseInt(h.substring(4, 6), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
-}
-
-// ── Overlay chart ─────────────────────────────────────────────────────────────
-let _overlayChart  = null;
-let _overlayData   = null;
-let _overlayScores = null;
-let _currentMkt    = 'tw';
-let _currentRange  = 252;
-
-function timeConfig(n) {
-  if (n <= 90)   return { unit: 'week',    displayFormats: { week: 'MM/dd' } };
-  if (n <= 400)  return { unit: 'month',   displayFormats: { month: 'yyyy-MM' } };
-  if (n <= 1000) return { unit: 'quarter', displayFormats: { quarter: 'yyyy Q' } };
-  return                { unit: 'year',    displayFormats: { year: 'yyyy' } };
-}
-
-function buildOverlayChart(overlayData, rangeDays, mktKey) {
-  _overlayData  = overlayData;
-  _currentMkt   = mktKey;
-  _currentRange = rangeDays;
-
-  const cfg       = MARKETS[mktKey];
-  const allDates  = overlayData[cfg.scoreDates] || overlayData.dates || [];
-  const allScores = overlayData[cfg.scoreProp]  || [];
-
-  const priceMap = {};
-  const pdKey    = cfg.priceDates;
-  const pvKey    = cfg.prices;
-  (overlayData[pdKey] || []).forEach((d, i) => { priceMap[d] = (overlayData[pvKey] || [])[i]; });
-
-  const n      = rangeDays > 0 ? Math.min(rangeDays, allDates.length) : allDates.length;
-  const dates  = allDates.slice(-n);
-  const scores = allScores.slice(-n);
-  const prices = dates.map(d => priceMap[d] !== undefined ? priceMap[d] : null);
-  _overlayScores = scores;
-
-  if (_overlayChart) { _overlayChart.destroy(); _overlayChart = null; }
-  const ctx     = document.getElementById('overlayChart').getContext('2d');
-  const tCfg = timeConfig(n);
-
-  const nowDotPlugin = {
-    id: 'nowDot',
-    afterDatasetsDraw(chart) {
-      const ds0   = chart.data.datasets[0];
-      const meta0 = chart.getDatasetMeta(0);
-      let lastIdx = -1;
-      for (let i = ds0.data.length - 1; i >= 0; i--) { if (ds0.data[i] != null) { lastIdx = i; break; } }
-      if (lastIdx < 0) return;
-      const pt  = meta0.data[lastIdx];
-      const c   = chart.ctx;
-      const clr = ZONE_TEXT_COLORS[getZoneIndex(_overlayScores[lastIdx])];
-      c.save();
-      c.beginPath(); c.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
-      c.fillStyle = clr; c.fill();
-      c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke();
-      c.fillStyle = '#fff'; c.font = 'bold 9px sans-serif'; c.textAlign = 'right';
-      c.fillText('NOW', pt.x - 7, pt.y - 6);
-      c.restore();
-    }
-  };
-
-  const zonePlugin = {
-    id: 'scoreZones',
-    beforeDraw(chart) {
-      const { ctx: c, chartArea: { left, right, top, bottom }, scales } = chart;
-      const yScore = scales['y-score'];
-      if (!yScore) return;
-      c.save();
-      const y30 = yScore.getPixelForValue(30);
-      const y0 = yScore.getPixelForValue(0);
-      c.fillStyle = 'rgba(63,185,80,0.06)';
-      c.fillRect(left, y30, right - left, y0 - y30);
-      const y100 = yScore.getPixelForValue(100);
-      const y70 = yScore.getPixelForValue(70);
-      c.fillStyle = 'rgba(248,81,73,0.06)';
-      c.fillRect(left, y100, right - left, y70 - y100);
-      c.restore();
-    }
-  };
-
-  const mcol = cfg.color;
-  _overlayChart = new Chart(ctx, {
-    type: 'line',
-    plugins: [zonePlugin, nowDotPlugin],
-    data: {
-      labels: dates,
-      datasets: [
-        { label: cfg.label + '情緒分數', data: scores, yAxisID: 'y-score',
-          borderColor: mcol, backgroundColor: 'transparent',
-          borderWidth: 1.2, pointRadius: 2, tension: 0.2, order: 1, z: 10, spanGaps: true },
-        { label: cfg.index, data: prices, yAxisID: 'y-price',
-          borderColor: hexToRgba(mcol, 0.25), backgroundColor: hexToRgba(mcol, 0.07),
-          borderWidth: 1, pointRadius: 0, fill: true, tension: 0.2, order: 2, spanGaps: true }
-      ]
+    "tw": {
+      "market": "tw",
+      "score": 31.0,
+      "observed_date": "2026-12-01",
+      "available_at": "2026-12-01T01:42:07Z",
+      "archive_commit": "ac6d74e6b270dda59f4209aa972c73e9cf15cc52",
+      "audited_at": "2026-12-02T00:23:06.489883+00:00",
+      "copy": "起迄收盤已查核的配對有 30 組。其中與 31.0 分相差五分以內、且期間不重疊的類比有 0 組。 沒有符合條件的報酬可以取平均。"
     },
-    options: {
-      responsive: true, maintainAspectRatio: true,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { labels: { color: '#8b949e', font: { size: 10 }, boxWidth: 10 } },
-        tooltip: { callbacks: {
-          title: items => items[0].label,
-          label: c => {
-            const v = c.parsed.y;
-            if (c.datasetIndex === 0) {
-              return ' 情緒分數: ' + (v != null ? v.toFixed(1) : '--');
-            } else {
-              return ' ' + cfg.index + ': ' + (v != null ? Math.round(v).toLocaleString() : '--');
-            }
-          }
-        }}
-      },
-      scales: {
-        x: { type: 'time', time: { unit: tCfg.unit, displayFormats: tCfg.displayFormats, tooltipFormat: 'yyyy-MM-dd' }, ticks: { color: '#8b949e', font: { size: 9 }, maxTicksLimit: 10, maxRotation: 0, autoSkip: true }, grid: { color: '#21262d' } },
-        'y-score': { type: 'linear', position: 'left', min: 0, max: 100,
-          ticks: { color: mcol, font: { size: 10 }, stepSize: 20 }, grid: { color: '#21262d' },
-          title: { display: true, text: '分數', color: mcol, font: { size: 10 } } },
-        'y-price': { type: 'linear', position: 'right',
-          ticks: { color: '#8b949e', font: { size: 10 }, callback: v => v.toFixed(0) },
-          grid: { drawOnChartArea: false },
-          title: { display: true, text: cfg.index, color: '#8b949e', font: { size: 10 } } }
-      }
-    }
-  });
-}
-
-// ── Market data (static, US/TW focused) ──────────────────────────────────────
-function renderMarketData(snap) {
-  if (!snap) return;
-  const us  = snap.us_market || {};
-  const tw  = snap.tw_market || {};
-  const ret = snap.tw_retail_indicators || {};
-  const gl  = snap.global_context || {};
-
-  document.getElementById('mkt-spy').textContent     = '$' + fmtNum(us.SPY_close || 0);
-  document.getElementById('mkt-spy-sub').textContent = fmtPct(us.SPY_20d_return_pct || 0, 2) + ' 20日';
-
-  const vixEl = document.getElementById('mkt-vix');
-  vixEl.textContent = fmtNum(us.VIX || 0);
-  vixEl.style.color = (us.VIX || 0) > 30 ? '#f85149' : (us.VIX || 0) > 20 ? '#e3b341' : '#3fb950';
-
-  document.getElementById('mkt-taiex').textContent     = fmtNum(tw.TAIEX_close || 0, 0);
-  document.getElementById('mkt-taiex-sub').textContent = 'RSI ' + (tw.TAIEX_RSI14 || '--');
-
-  document.getElementById('mkt-tsmc').textContent     = fmtNum(tw.TSMC_close || 0, 0);
-  document.getElementById('mkt-tsmc-sub').textContent = (tw.TSMC_vs_52w_high_pct || '--') + '% 前高';
-
-  document.getElementById('mkt-gold').textContent = '$' + fmtNum(gl.Gold || 0, 0);
-  document.getElementById('mkt-10y').textContent  = (us.US_10Y_yield || '--') + '%';
-
-  const m5d = ret.margin_5d_change_pct;
-  const mEl = document.getElementById('mkt-margin');
-  mEl.textContent = m5d !== undefined ? fmtPct(m5d, 2) : '--';
-  mEl.style.color = m5d > 2 ? '#f85149' : m5d < -2 ? '#3fb950' : '#e3b341';
-
-  const fw  = ret.foreign_net_TWD;
-  const fEl = document.getElementById('mkt-foreign');
-  fEl.textContent = fw !== undefined ? (fw > 0 ? '+' : '') + fmtNum(fw, 1) + '億' : '--';
-  fEl.style.color = fw >= 0 ? '#3fb950' : '#f85149';
-  const days = ret.foreign_consecutive_days || 0;
-  const dir  = ret.foreign_consecutive_direction === 'sell' ? '日賣超' : '日買超';
-  document.getElementById('mkt-foreign-sub').textContent = days + dir;
-}
-
-// ── Switch market ─────────────────────────────────────────────────────────────
-let _allData = null;
-
-function switchMarket(mktKey) {
-  if (!_allData) return;
-  const { fwdData, agentData, quintileData, dashData, overlayData, zoneReturns } = _allData;
-  const cfg = MARKETS[mktKey];
-
-  // Update buttons
-  document.querySelectorAll('.market-btn').forEach(b => {
-    const active = b.dataset.market === mktKey;
-    b.classList.toggle('active', active);
-    b.style.background  = active ? cfg.color : '';
-    b.style.borderColor = active ? cfg.color : '';
-  });
-
-  // Score — try forward_outlook first, fall back to dashboard_data
-  let score = fwdData[cfg.scoreKey];
-  if (score == null) {
-    const dashScoreArr = dashData[cfg.scoreProp];
-    if (dashScoreArr && dashScoreArr.length > 0) {
-      score = dashScoreArr[dashScoreArr.length - 1];
+    "jp": {
+      "market": "jp",
+      "score": 19.3,
+      "observed_date": "2026-12-01",
+      "available_at": "2026-12-01T01:42:07Z",
+      "archive_commit": "ac6d74e6b270dda59f4209aa972c73e9cf15cc52",
+      "audited_at": "2026-12-02T00:23:06.489883+00:00",
+      "copy": "起迄收盤已查核的配對有 6 組。其中與 19.3 分相差五分以內、且期間不重疊的類比有 0 組。 沒有符合條件的報酬可以取平均。"
+    },
+    "kr": {
+      "market": "kr",
+      "score": 25.8,
+      "observed_date": "2026-12-01",
+      "available_at": "2026-12-01T01:42:07Z",
+      "archive_commit": "ac6d74e6b270dda59f4209aa972c73e9cf15cc52",
+      "audited_at": "2026-12-02T00:23:06.489883+00:00",
+      "copy": "起迄收盤已查核的配對有 6 組。其中與 25.8 分相差五分以內、且期間不重疊的類比有 0 組。 沒有符合條件的報酬可以取平均。"
+    },
+    "eu": {
+      "market": "eu",
+      "score": 48.8,
+      "observed_date": "2026-11-30",
+      "available_at": "2026-11-30T21:04:23Z",
+      "archive_commit": "09ef94a745c7f9730e31d244906a32982408df9d",
+      "audited_at": "2026-12-02T00:55:54.567632+00:00",
+      "copy": "起迄收盤已查核的配對有 32 組。其中與 48.8 分相差五分以內、且期間不重疊的類比有 1 組。 唯一一次實際報酬為 2026-10-30 → 2026-11-27 · -0.69%。一個行情段無法估計平均值的信賴區間。"
     }
   }
-  const pctile = quintileData[mktKey + '_percentile'];
-  renderThermometer(score, pctile, zoneReturns, mktKey);
-
-  // Forward returns
-  document.getElementById('fwd-ticker').textContent = cfg.fwdTicker;
-  const fwdBlock = fwdData[cfg.fwdKey];
-  const periods  = ['5天', '10天', '20天', '60天'];
-  const keys     = [cfg.fwdPrefix + '5d', cfg.fwdPrefix + '10d', cfg.fwdPrefix + '20d', cfg.fwdPrefix + '60d'];
-  renderRangeBars('mkt-returns', fwdBlock, periods, keys);
-  const nKey = cfg.fwdPrefix + '20d';
-  document.getElementById('mkt-returns-n').textContent =
-    fwdBlock && fwdBlock[nKey] ? (fwdBlock[nKey].n || '--') + ' 歷史相似天數' : '';
-
-  // Overlay chart — skip if no score data for this market
-  const overlayScores = overlayData && overlayData[cfg.scoreProp];
-  const hasOverlay = overlayScores && overlayScores.length > 0;
-  if (hasOverlay) {
-    buildOverlayChart(overlayData, _currentRange, mktKey);
-  } else {
-    if (_overlayChart) { _overlayChart.destroy(); _overlayChart = null; }
-    const ctx = document.getElementById('overlayChart').getContext('2d');
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.fillStyle = '#6e7681'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(cfg.labelLong + ' 的歷史走勢資料即將推出。', ctx.canvas.width / 2, ctx.canvas.height / 2);
-  }
-
-  // Agent — try phase2 data first, fall back to dashboard_data.agents
-  let effectiveAgentData = agentData;
-  if (!agentData[cfg.agentKey] && dashData.agents && dashData.agents[cfg.agentKey]) {
-    effectiveAgentData = Object.assign({}, agentData);
-    effectiveAgentData[cfg.agentKey] = dashData.agents[cfg.agentKey];
-  }
-  renderAgentSection(effectiveAgentData, mktKey);
-
-  // Memory Scene + Self-Improve
-  const { memoryData, selfImproveData, calibrationData } = _allData;
-  renderMemoryScene(memoryData, mktKey);
-  renderSelfImprove(selfImproveData, calibrationData, mktKey);
-
-  // Quintile
-  const qData = quintileData[mktKey] && quintileData[mktKey]['20d'] ? quintileData[mktKey]['20d'].returns : null;
-  buildQuintileChart(qData, mktKey);
-}
-
-// ── Memory Scene renderer ─────────────────────────────────────────────────────
-function renderMemoryScene(memData, mktKey) {
-  const section = document.getElementById('memory-section');
-  if (!memData) { section.classList.add('hidden'); return; }
-  section.classList.remove('hidden');
-  const cfg = MARKETS[mktKey];
-  const mkt = memData[mktKey];
-  if (!mkt || !mkt.analogues || mkt.analogues.length === 0) {
-    document.getElementById('memory-subtitle').textContent = cfg.labelLong + '尚無類似歷史場景。';
-    document.getElementById('memory-analogues').innerHTML = '';
-    document.getElementById('memory-summary').innerHTML = '';
-    document.getElementById('memory-cross').innerHTML = '';
-    return;
-  }
-  document.getElementById('memory-subtitle').textContent =
-    cfg.label + ' 目前分數：' + (mkt.current_score != null ? mkt.current_score.toFixed(1) : '--') + ' — 歷史上有 ' + (mkt.summary.n_similar || 0) + ' 天類似（±3分）';
-  const rows = mkt.analogues.slice(0, 5).map(a => {
-    const f5 = a.fwd_5d != null ? fmtPct(a.fwd_5d, 1) : '--';
-    const f10 = a.fwd_10d != null ? fmtPct(a.fwd_10d, 1) : '--';
-    const f20 = a.fwd_20d != null ? fmtPct(a.fwd_20d, 1) : '--';
-    const f20clr = a.fwd_20d != null ? (a.fwd_20d >= 0 ? '#3fb950' : '#f85149') : '#8b949e';
-    return `<div style="display:grid;grid-template-columns:90px 50px 55px 55px 55px 1fr;gap:4px;padding:5px 0;border-top:1px solid #21262d;font-size:0.82em;">
-      <span style="color:#58a6ff;">${a.date}</span>
-      <span style="color:#8b949e;">${a.score.toFixed(1)}</span>
-      <span style="color:${a.fwd_5d >= 0 ? '#3fb950' : '#f85149'}">${f5}</span>
-      <span style="color:${a.fwd_10d >= 0 ? '#3fb950' : '#f85149'}">${f10}</span>
-      <span style="color:${f20clr};font-weight:600;">${f20}</span>
-      <span style="color:#6e7681;font-size:0.9em;">${a.context}</span>
-    </div>`;
-  }).join('');
-  document.getElementById('memory-analogues').innerHTML =
-    `<div style="display:grid;grid-template-columns:90px 50px 55px 55px 55px 1fr;gap:4px;font-size:0.72em;color:#6e7681;padding-bottom:4px;font-weight:600;">
-      <span>日期</span><span>分數</span><span>5天</span><span>10天</span><span>20天</span><span>情境</span>
-    </div>` + rows;
-  const s = mkt.summary;
-  const avgClr = s.avg_fwd_20d >= 0 ? '#3fb950' : '#f85149';
-  const wrClr = s.win_rate_20d >= 60 ? '#3fb950' : s.win_rate_20d >= 50 ? '#e3b341' : '#f85149';
-  document.getElementById('memory-summary').innerHTML =
-    `<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:0.82em;">
-      <div><span style="color:#8b949e;">平均20天報酬：</span><span style="color:${avgClr};font-weight:700;">${fmtPct(s.avg_fwd_20d, 1)}</span></div>
-      <div><span style="color:#8b949e;">勝率：</span><span style="color:${wrClr};font-weight:700;">${s.win_rate_20d.toFixed(0)}%</span></div>
-      <div><span style="color:#8b949e;">最佳：</span><span style="color:#3fb950;">${s.best_analogue}</span></div>
-      <div><span style="color:#8b949e;">最差：</span><span style="color:#f85149;">${s.worst_analogue}</span></div>
-      <div style="width:100%;color:#6e7681;font-size:0.72em;margin-top:4px;">⚠️ 歷史觀察，非預測保證 — 不構成投資建議</div>
-    </div>`;
-  const cross = memData.cross_market;
-  if (cross && cross.n_occurrences > 0) {
-    document.getElementById('memory-cross').innerHTML =
-      `<div style="background:#0d1117;border-radius:6px;padding:10px;font-size:0.82em;margin-top:8px;">
-        <span style="color:#58a6ff;font-weight:700;">跨市場模式：</span>
-        <span style="color:#e6edf3;">${cross.pattern}</span>
-        <span style="color:#8b949e;"> — 歷史出現 ${cross.n_occurrences} 次</span>
-        <div style="margin-top:6px;display:flex;gap:16px;">
-          <span style="color:#8b949e;">US 平均20天：<span style="color:${cross.avg_fwd_20d_us >= 0 ? '#3fb950' : '#f85149'};font-weight:600;">${fmtPct(cross.avg_fwd_20d_us, 1)}</span></span>
-          <span style="color:#8b949e;">TW 平均20天：<span style="color:${cross.avg_fwd_20d_tw >= 0 ? '#3fb950' : '#f85149'};font-weight:600;">${fmtPct(cross.avg_fwd_20d_tw, 1)}</span></span>
-          <span style="color:#6e7681;">上次：${cross.last_occurred}</span>
-        </div>
-      </div>`;
-  } else {
-    document.getElementById('memory-cross').innerHTML = '';
-  }
-}
-
-// ── Self-Improve renderer ─────────────────────────────────────────────────────
-function renderSelfImprove(siData, calData, mktKey) {
-  const section = document.getElementById('selfimprove-section');
-  if (!siData) { section.classList.add('hidden'); return; }
-  section.classList.remove('hidden');
-  const cfg = MARKETS[mktKey];
-  const mkt = siData.markets && siData.markets[mktKey];
-  const sys = siData.system_health || {};
-  if (!mkt) {
-    document.getElementById('si-market-health').innerHTML = '<div class="coming-soon">' + cfg.labelLong + '健康數據尚未可用。</div>';
-    document.getElementById('si-system-health').innerHTML = '';
-    return;
-  }
-  const hClr = mkt.health === 'good' ? '#3fb950' : mkt.health === 'warning' ? '#e3b341' : '#f85149';
-  const tClr = mkt.ic_trend === 'improving' ? '#3fb950' : mkt.ic_trend === 'stable' ? '#e3b341' : '#f85149';
-  const tArrow = mkt.ic_trend === 'improving' ? '↑' : mkt.ic_trend === 'stable' ? '→' : '↓';
-  const healthLabel = { good: '良好', warning: '注意', poor: '不佳' };
-  const trendLabel = { improving: '改善中', stable: '穩定', decaying: '衰退中' };
-  const zd = mkt.zone_distribution_60d || {};
-  const total = Object.values(zd).reduce((a, b) => a + b, 0) || 1;
-  const zoneColors = { extreme_fear: '#22c55e', fear: '#2d8f4e', neutral: '#a08a20', greed: '#dc2626', extreme_greed: '#ef4444' };
-  const zoneBar = Object.entries(zd).map(([k, v]) => {
-    const pct = (v / total * 100).toFixed(1);
-    return pct > 0 ? `<div style="width:${pct}%;background:${zoneColors[k] || '#21262d'};height:8px;" title="${k}: ${v}天 (${pct}%)"></div>` : '';
-  }).join('');
-  const flagsHtml = (mkt.flags || []).map(f =>
-    `<div style="font-size:0.78em;color:#e3b341;padding:3px 0 3px 12px;position:relative;border-top:1px solid #21262d;">
-      <span style="position:absolute;left:0;color:#e3b341;">⚠</span>${f}
-    </div>`
-  ).join('');
-  document.getElementById('si-market-health').innerHTML =
-    `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-      <span style="font-size:1.1em;font-weight:800;color:${hClr};text-transform:uppercase;letter-spacing:1px;">${healthLabel[mkt.health] || mkt.health}</span>
-      <span style="font-size:0.82em;color:#8b949e;">${cfg.labelLong}信號健康度</span>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;">
-      <div style="text-align:center;">
-        <div style="font-size:0.68em;color:#8b949e;">全期IC</div>
-        <div style="font-size:1.1em;font-weight:700;color:#e6edf3;">${mkt.full_ic_20d != null ? mkt.full_ic_20d.toFixed(3) : '--'}</div>
-      </div>
-      <div style="text-align:center;">
-        <div style="font-size:0.68em;color:#8b949e;">近期IC</div>
-        <div style="font-size:1.1em;font-weight:700;color:${hClr};">${mkt.recent_ic_20d != null ? mkt.recent_ic_20d.toFixed(3) : '--'}</div>
-      </div>
-      <div style="text-align:center;">
-        <div style="font-size:0.68em;color:#8b949e;">趨勢</div>
-        <div style="font-size:1.1em;font-weight:700;color:${tClr};">${tArrow} ${trendLabel[mkt.ic_trend] || mkt.ic_trend || '--'}</div>
-      </div>
-      <div style="text-align:center;">
-        <div style="font-size:0.68em;color:#8b949e;">60天均值</div>
-        <div style="font-size:1.1em;font-weight:700;color:#e6edf3;">${mkt.score_mean_60d != null ? mkt.score_mean_60d.toFixed(1) : '--'}</div>
-      </div>
-    </div>
-    <div style="font-size:0.72em;color:#8b949e;margin-bottom:4px;">分數分佈（近60個交易日）</div>
-    <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:8px;">${zoneBar}</div>
-    ${flagsHtml}`;
-  // ── Calibration status indicator ─────────────────────────────────────────────
-  const calMkt = calData && calData[mktKey];
-  let calHtml = '';
-  if (calMkt && calMkt.calibration_date && calMkt.calibration_date !== 'never') {
-    const icBefore   = calMkt.ic_at_calibration;
-    // Prefer ic_oos (honest OOS estimate); fall back to ic_estimated_post for old records
-    const icAfterOOS = calMkt.ic_oos != null ? calMkt.ic_oos : calMkt.ic_estimated_post;
-    const icAfterIS  = calMkt.ic_insample != null ? calMkt.ic_insample : calMkt.ic_estimated_post;
-    const icBeforeAbs = Math.abs(icBefore || 0);
-    const icOOSAbs    = Math.abs(icAfterOOS || 0);
-    const icImproved  = icAfterOOS != null && icBefore != null && icOOSAbs > icBeforeAbs;
-    const icColor     = icImproved ? '#3fb950' : '#e3b341';
-    const wRsi  = calMkt.rsi_weight      != null ? (calMkt.rsi_weight * 100).toFixed(0)      : null;
-    const wHigh = calMkt.vs_high_weight  != null ? (calMkt.vs_high_weight * 100).toFixed(0)  : null;
-    const wMom  = calMkt.momentum_weight != null ? (calMkt.momentum_weight * 100).toFixed(0) : null;
-    const weightsStr = wRsi != null
-      ? `RSI ${wRsi}% · 52wH ${wHigh}% · 動能 ${wMom}%`
-      : '預設權重';
-    const stale    = mkt.calibration_stale === true;
-    const daysAgo  = mkt.calibration_days_ago;
-    const staleHtml = stale
-      ? `<div style="margin-top:4px;color:#e3b341;font-size:0.85em;">⚠ 校準已過期（${daysAgo}天前）— 請執行 recalibrate.py</div>`
-      : '';
-    calHtml = `
-      <div style="margin-top:8px;background:#0d1117;border:1px solid ${stale ? '#e3b341' : '#21262d'};border-radius:6px;padding:8px 10px;font-size:0.78em;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
-          <span style="color:#58a6ff;font-weight:700;font-size:0.9em;text-transform:uppercase;letter-spacing:0.8px;">⚙ 校準已啟用</span>
-          <span style="color:#6e7681;">${calMkt.calibration_date}</span>
-        </div>
-        <div style="display:flex;gap:16px;flex-wrap:wrap;">
-          <span style="color:#8b949e;">權重：<span style="color:#c9d1d9;font-weight:600;">${weightsStr}</span></span>
-          ${icBefore != null ? `<span style="color:#8b949e;">IC：<span style="color:#8b949e;">${icBefore.toFixed(3)}</span> → OOS <span style="color:${icColor};font-weight:700;">${icAfterOOS != null ? icAfterOOS.toFixed(3) : '--'}</span>${icAfterIS != null && icAfterOOS !== icAfterIS ? ` <span style="color:#6e7681;">（樣本內 ${icAfterIS.toFixed(3)}）</span>` : ''}</span>` : ''}
-        </div>
-        ${staleHtml}
-      </div>`;
-  } else if (mkt.health === 'poor' || mkt.health === 'warning') {
-    calHtml = `
-      <div style="margin-top:8px;background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:8px 10px;font-size:0.78em;">
-        <span style="color:#e3b341;">⚙ 使用預設權重 — 請執行 recalibrate.py 進行最佳化</span>
-      </div>`;
-  }
-
-  const sClr = sys.overall === 'good' ? '#3fb950' : sys.overall === 'warning' ? '#e3b341' : '#f85149';
-  const overallLabel = { good: '良好', warning: '注意', poor: '不佳' };
-  document.getElementById('si-system-health').innerHTML =
-    `<div style="background:#0d1117;border-radius:6px;padding:10px;font-size:0.82em;">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-        <span style="color:${sClr};font-weight:700;">整體：${overallLabel[sys.overall] || sys.overall}</span>
-        <span style="color:#6e7681;">上次校準：${sys.last_calibration}</span>
-      </div>
-      <div style="color:#c9d1d9;">${sys.recommendation}</div>
-    </div>
-    ${calHtml}`;
-}
-
-// ── Range buttons ─────────────────────────────────────────────────────────────
-document.querySelectorAll('.range-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    _currentRange = parseInt(btn.dataset.days);
-    if (_overlayData) buildOverlayChart(_overlayData, _currentRange, _currentMkt);
-  });
-});
-
-// ── Market selector buttons ───────────────────────────────────────────────────
-document.querySelectorAll('.market-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    switchMarket(btn.dataset.market);
-  });
-});
-
-// ── Main load ─────────────────────────────────────────────────────────────────
-async function loadDashboard() {
-  // Step 1: Fetch — red error only for network / HTTP / JSON failures
-  let fwdData, agentData, quintileData, dashData, overlayData, zoneReturns, icData, memoryData, selfImproveData, calibrationData;
-  try {
-    // Fetch the small version.json first (always cache-busted) to get a
-    // version string that only changes when data actually updates. All the
-    // larger JSON payloads below are then fetched with that version as a
-    // cache key, so the browser can cache them across page loads instead of
-    // re-downloading ~2.3MB every time.
-    const vRes = await fetch('data/version.json?_=' + Date.now());
-    const { v } = await vRes.json();
-    const cb = '?v=' + v;
-    const fetchJSON = url => fetch(url + cb).then(r => {
-      if (!r.ok) throw new Error(url + ' HTTP ' + r.status);
-      return r.json();
-    });
-    [fwdData, agentData, quintileData, dashData, overlayData, zoneReturns, icData, memoryData, selfImproveData, calibrationData] = await Promise.all([
-      fetchJSON('data/forward_outlook.json'),
-      fetchJSON('data/phase2_agent_results.json'),
-      fetchJSON('data/quintile_data.json'),
-      fetchJSON('data/dashboard_data.json'),
-      fetchJSON('data/overlay_data.json'),
-      fetchJSON('data/zone_returns.json'),
-      fetchJSON('data/ic_data.json'),
-      fetchJSON('data/memory_scene.json').catch(() => null),
-      fetchJSON('data/self_improve.json').catch(() => null),
-      fetchJSON('data/calibration_params.json').catch(() => null),
-    ]);
-  } catch (err) {
-    console.error('Fetch error:', err);
-    const d = document.createElement('div');
-    d.className   = 'error-state';
-    d.textContent = '資料載入失敗：' + err.message;
-    document.body.insertBefore(d, document.body.children[1]);
-    return;
-  }
-
-  // Step 2: Render — each block independently guarded; render errors never show red banner
-  _allData = { fwdData, agentData, quintileData, dashData, overlayData, zoneReturns, icData, memoryData, selfImproveData, calibrationData };
-
-  try {
-    if (icData && icData.markets) {
-      const tbl = document.getElementById('ic-table');
-      tbl.innerHTML = Object.entries(icData.markets).map(([k, m]) => {
-        const fmt = v => '<span style="color:' + (v < -0.10 ? '#3fb950' : v < -0.05 ? '#e3b341' : '#8b949e') + ';font-weight:600;">' + (v != null ? v.toFixed(3) : '--') + '</span>';
-        return '<div style="text-align:left;color:#e6edf3;font-weight:600;">' + (m.name_tw || m.name || k) + '</div>' +
-          '<div>' + fmt(m.ic_5d) + '</div><div>' + fmt(m.ic_10d) + '</div><div>' + fmt(m.ic_20d) + '</div><div>' + fmt(m.ic_60d) + '</div>';
-      }).join('');
-
-      // Dynamic p-value note
-      const pNote = document.getElementById('ic-pval-note');
-      if (pNote) {
-        const sigMarkets = Object.entries(icData.markets)
-          .filter(([, m]) => m.significant)
-          .map(([, m]) => {
-            const pv = m.pval_20d;
-            return pv != null ? (pv < 0.0001 ? 'p < 0.0001' : 'p = ' + pv.toFixed(4)) : null;
-          })
-          .filter(Boolean);
-        if (sigMarkets.length > 0) {
-          const total = Object.keys(icData.markets).length;
-          const allSig = sigMarkets.length === total;
-          const pStr = [...new Set(sigMarkets)].join('、');
-          pNote.textContent = allSig
-            ? sigMarkets.length + ' 個市場全部統計顯著（' + pStr + '）。'
-            : sigMarkets.length + ' 個市場統計顯著（共 ' + total + ' 個）。p 值：' + pStr + '。';
-        }
-      }
-    }
-  } catch(e) { console.error('IC render error:', e); }
-
-  try {
-    const date = (agentData && agentData.date) || dashData.snapshot?.date || '--';
-    document.getElementById('header-date').textContent = '資料日期：' + date;
-    document.getElementById('footer-date').textContent = date;
-  } catch(e) { console.error('Date render error:', e); }
-
-  try { renderMarketData(dashData.snapshot); } catch(e) { console.error('renderMarketData error:', e); }
-
-  try { switchMarket('tw'); } catch(e) { console.error('switchMarket error:', e); }
-}
-
-loadDashboard();
-
-// ── Collapsible section toggle ────────────────────────────────────────────────
-function toggleSection(titleEl) {
-  const content = titleEl.nextElementSibling;
-  const icon = titleEl.querySelector('.collapse-icon');
-  const isCollapsed = content.style.display === 'none';
-  content.style.display = isCollapsed ? 'block' : 'none';
-  icon.textContent = isCollapsed ? '\u25BC' : '\u25BA';
-}
-
-// "Historical Proof" and "Backtest Validation" are expanded by default on all
-// screen sizes (they're the strongest evidence for the indicator). "Memory
-// Scene" and "System Health" stay collapsed on mobile to keep the page short,
-// but auto-expand on desktop where there's more room.
-function expandSection(id) {
-  const section = document.getElementById(id);
-  if (!section) return;
-  const content = section.querySelector('.section-content');
-  const icon = section.querySelector('.collapse-icon');
-  if (content) content.style.display = 'block';
-  if (icon) icon.textContent = '\u25BC';
-}
-['quintile-section', 'ic-section'].forEach(expandSection);
-if (window.innerWidth >= 769) {
-  ['memory-section', 'selfimprove-section'].forEach(expandSection);
 }
 </script>
 </body>

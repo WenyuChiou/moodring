@@ -1,18 +1,160 @@
-name: Moodring Daily Update
+name: MoodRing v1 Refresh
 
 on:
   schedule:
-    # Run twice to handle GitHub Actions cron unreliability
-    - cron: '0 21 * * 1-5'   # 21:00 UTC = ~5:00 PM ET (after US close)
-    - cron: '30 1 * * 1-5'   # 09:30 Taipei time — after TW/Asia open
+    - cron: '17 */2 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
+concurrency:
+  group: moodring-v1-refresh
+  cancel-in-progress: false
 
 jobs:
-  update:
+  refresh:
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.MOODRING_PUBLIC_ENABLED == 'true') }}
+    timeout-minutes: 25
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Restore authenticated encrypted state
+        env:
+          MOODRING_STATE_KEY: ${{ secrets.MOODRING_STATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$MOODRING_STATE_KEY"
+          git fetch --depth=1 origin refs/heads/moodring-data
+          git rev-parse FETCH_HEAD > base-state.txt
+          git show FETCH_HEAD:state.tar.gpg > state.tar.gpg
+          git show FETCH_HEAD:archive.sha256 | sha256sum -c -
+          printf '%s' "$MOODRING_STATE_KEY" |
+            gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+              --output state.tar.gz --decrypt state.tar.gpg
+          tar -xzf state.tar.gz
+          test -f .moodring-state/data/current.json
+          test -f .moodring-state/public.enabled
+          test -f .moodring-state/public-forward.json
+          rm -f state.tar.gz state.tar.gpg
+
+      - name: Run publication and source regression tests
+        run: >-
+          python -m pytest -q tests/test_public_evidence.py tests/test_refresh_moodring_v1.py tests/test_moodring_release.py
+          tests/test_publication.py tests/test_calendar_notices.py tests/test_market_context.py
+
+      - name: Refresh markets and build validated local artifact
+        run: >-
+          python scripts/refresh_moodring_v1.py
+          --state-dir .moodring-state
+          --output-dir .moodring-site
+          --market us --market tw --market jp --market kr --market eu
+          --retry-transient --timeout 24
+
+      - name: Validate public artifact and state pointer
+        shell: bash
+        env:
+          PUBLIC_ENABLED: ${{ vars.MOODRING_PUBLIC_ENABLED }}
+        run: |
+          set -euo pipefail
+          python scripts/moodring_release.py verify --output-dir .moodring-site
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          state = Path('.moodring-state')
+          site = Path('.moodring-site')
+          pointer = json.loads((state / 'data/current.json').read_text(encoding='utf-8'))
+          for key in ('dashboard', 'scores'):
+              assert (state / 'data' / pointer[key]).is_file(), pointer[key]
+          assert (site / 'index.html').is_file()
+          for path in site.rglob('*.json'):
+              json.loads(path.read_text(encoding='utf-8'))
+          from scripts.public_gate import verify_public
+          verify_public(site)
+          if os.environ['PUBLIC_ENABLED'] == 'true':
+              if not (state / 'history.csv').is_file():
+                  raise SystemExit('Import the verified research export before enabling public releases')
+              health = json.loads((state / 'health.json').read_text(encoding='utf-8'))
+              for market in ('us','tw','jp','kr','eu'):
+                  coverage = health.get('markets', {}).get(market, {}).get('coverage', {})
+                  if coverage.get('elapsed_sessions', 0) < 10 or coverage.get('before_next_open_sessions', 0) < 9:
+                      raise SystemExit(f'{market}: rehearsal has not met the 9-of-10 session gate')
+          print(f"validated private state and public artifact {pointer['version']}")
+          PY
+
+      - name: Encrypt durable state without exposing provider data
+        env:
+          MOODRING_STATE_KEY: ${{ secrets.MOODRING_STATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          state = Path('.moodring-state')
+          def read(path):
+              return json.loads(path.read_bytes()) if path.is_file() else {}
+          health = read(state / 'health.json')['markets']
+          identity = {
+              'site_version': read(Path('.moodring-site/data/current.json'))['version'],
+              'context': read(state / 'market_context_ledger.json'),
+              'receipts': {market: record.get('receipts') for market, record in health.items()},
+              'rehearsal': {market: record.get('coverage') for market, record in health.items()},
+          }
+          digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+          Path('checkpoint-sha256.txt').write_text(digest + '\n')
+          PY
+          tar --exclude=.moodring-state/logs --exclude=.moodring-state/rejected-releases \
+            -czf state.tar.gz .moodring-state
+          if [ "$(stat -c %s state.tar.gz)" -gt 50331648 ]; then
+            echo 'Use a separate private checkpoint store before the state archive exceeds 48 MiB.' >&2
+            exit 1
+          fi
+          printf '%s' "${MOODRING_STATE_KEY}" |
+            gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+              --symmetric --cipher-algo AES256 --force-mdc \
+              --output state.tar.gpg state.tar.gz
+          rm -f state.tar.gz
+          test -s state.tar.gpg
+          sha256sum state.tar.gpg > archive.sha256
+
+      - name: Upload local candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: moodring-v1-candidate-${{ github.run_id }}
+          path: |
+            .moodring-site/
+            state.tar.gpg
+            checkpoint-sha256.txt
+            archive.sha256
+            base-state.txt
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: ${{ vars.MOODRING_PUBLIC_ENABLED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -20,59 +162,61 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: moodring-v1-candidate-${{ github.run_id }}
+          path: candidate
 
-      - name: Run test suite
-        run: pytest tests/ -v
-
-      - name: Pre-run history audit (tripwire — blocks on existing violations)
+      - name: Validate downloaded artifact
+        shell: bash
         run: |
-          YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
-          SINCE=$(date -d "7 days ago" +%Y-%m-%d)
-          python scripts/audit_history.py --strict --since "$SINCE" --until "$YESTERDAY"
+          set -euo pipefail
+          test -s candidate/state.tar.gpg
+          grep -Eq '^[a-f0-9]{64}$' candidate/checkpoint-sha256.txt
+          test -f candidate/.moodring-site/index.html
+          (cd candidate && sha256sum -c archive.sha256)
+          python -m pip install pandas_market_calendars
+          python -m scripts.public_gate candidate/.moodring-site
+          python scripts/moodring_release.py verify --output-dir candidate/.moodring-site
 
-      - name: Pull fresh market data
-        run: python src/daily_update.py
-
-      - name: Post-run history audit (verify recent data is clean)
+      - name: Persist encrypted state archive
+        shell: bash
         run: |
-          YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
-          SINCE=$(date -d "7 days ago" +%Y-%m-%d)
-          python scripts/audit_history.py --strict --since "$SINCE" --until "$YESTERDAY"
+          set -euo pipefail
+          git fetch --depth=1 origin refs/heads/moodring-data
+          test "$(git rev-parse FETCH_HEAD)" = "$(cat candidate/base-state.txt)"
+          git worktree add --detach state-branch FETCH_HEAD
+          if cmp -s candidate/checkpoint-sha256.txt state-branch/checkpoint-sha256.txt; then
+            echo 'Durable evidence unchanged; reusing the encrypted checkpoint.'
+            exit 0
+          fi
+          cp candidate/state.tar.gpg state-branch/state.tar.gpg
+          cp candidate/checkpoint-sha256.txt state-branch/checkpoint-sha256.txt
+          cp candidate/archive.sha256 state-branch/archive.sha256
+          git -C state-branch add -- state.tar.gpg checkpoint-sha256.txt archive.sha256
+          if ! git -C state-branch diff --cached --quiet; then
+            git -C state-branch -c user.name=github-actions \
+              -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+              commit -m "data: refresh encrypted MoodRing state"
+            git -C state-branch push origin HEAD:moodring-data
+          fi
 
-      - name: Rebuild dashboard JSON
-        run: python src/rebuild_dashboard_daily.py
+      - name: Package validated Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: candidate/.moodring-site
 
-      - name: Regenerate narratives via Claude API
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python src/regen_narratives.py
+      - name: Deploy validated Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
 
-      - name: Sync data to docs
+      - name: Report incomplete market checks after preserving the last valid close
         run: |
-          mkdir -p docs/data
-          cp data/*.json docs/data/
-
-      - name: Validate narratives (freshness assertion)
-        run: |
-          python -c "
+          python - <<'PY'
           import json
-          d = json.loads(open('docs/data/phase2_agent_results.json', encoding='utf-8').read())
-          for k in ['tw_agent', 'us_agent']:
-              score_key = f'{k[:2]}_base_score'
-              score = d.get(score_key)
-              fo = (d.get(k, {}) or {}).get('forward_outlook', '') or ''
-              if score is not None:
-                  s = f'{score:.1f}'
-                  assert s in fo, f'{k}.forward_outlook missing {s}: {fo[:80]}'
-          print('narrative freshness OK')
-          "
-
-      - name: Commit and push
-        run: |
-          git config user.name "Moodring Bot"
-          git config user.email "moodring-bot@users.noreply.github.com"
-          git add data/ docs/data/
-          git diff --staged --quiet || git commit -m "daily: Moodring update $(date +%Y-%m-%d)"
-          git push
+          from pathlib import Path
+          markets = json.loads(Path("candidate/.moodring-site/data/market-health.json").read_bytes())["markets"]
+          failed = [market for market, record in markets.items() if record["status"] == "failed"]
+          if failed:
+              raise SystemExit(f"Check source failures for {failed}. Valid markets have been published.")
+          PY

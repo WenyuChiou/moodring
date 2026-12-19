@@ -1,0 +1,17 @@
+# Preserve the byte identity of published bundles and signed-off local evidence.
+reports/candidate/** -text whitespace=cr-at-eol
+reports/evidence/** -text whitespace=cr-at-eol
+# Preserve the exact submitted review packet, including its final blank line.
+reports/evidence/history-recovery/carbon-input.md -text whitespace=cr-at-eol,-blank-at-eof
+docs/evidence*.html -text whitespace=cr-at-eol
+docs/data/attempts/** -text whitespace=cr-at-eol
+docs/data/releases/** -text whitespace=cr-at-eol
+docs/data/current.json -text whitespace=cr-at-eol
+docs/data/update_status.json -text whitespace=cr-at-eol
+docs/index.html -text whitespace=cr-at-eol
+docs/tw.html -text whitespace=cr-at-eol
+docs/dashboard.css -text whitespace=cr-at-eol
+docs/dashboard.js -text whitespace=cr-at-eol
+scripts/reader_study.html -text whitespace=cr-at-eol
+reports/candidate/logs/* -diff
+reports/candidate/*.log -diff

@@ -4,6 +4,8 @@ numpy
 scipy
 FinMind
 requests
+beautifulsoup4
+openpyxl==3.1.5
 tqdm
 anthropic
 pandas_market_calendars

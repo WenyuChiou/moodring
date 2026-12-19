@@ -33,6 +33,7 @@ os.environ['PYTHONUTF8'] = '1'
 # Called in main() before any write operations
 from validation_gate import validate_daily_scores, DataValidationError  # noqa: E402
 from action_classifier import compute_action_thresholds, classify_action, write_thresholds_json  # noqa: E402
+from score_components import components  # noqa: E402
 from utils import safe, rsi, safe_clamp  # noqa: E402
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), '..', 'data')
@@ -725,34 +726,11 @@ def compute_score(market_data, prefix, market_key=None):
             except Exception:
                 params = {}
 
-    w_rsi  = params.get('rsi_weight',      1 / 3)
-    w_high = params.get('vs_high_weight',  1 / 3)
-    w_mom  = params.get('momentum_weight', 1 / 3)
-    floor  = params.get('vs_high_floor',   80.0)
-    h_rng  = params.get('vs_high_range',   20.0)
-    m_rng  = params.get('momentum_range',  20.0)
-
-    # 1. RSI position (high RSI = greedy, already 0-100)
-    rsi = market_data.get(f'{prefix}_RSI14', 50)
-
-    # 2. Position vs 52w high (near high = greedy)
-    vs_high = market_data.get(f'{prefix}_vs_52w_high_pct', 90)
-
-    # 3. 20d momentum (positive momentum = greedy)
-    mom = market_data.get(f'{prefix}_20d_return_pct', 0)
-
     try:
-        rsi_score = safe_clamp(rsi, label=f'{prefix}_RSI14')
-        high_score = safe_clamp((vs_high - floor) * (100.0 / max(h_rng, 1)), label=f'{prefix}_vs_52w_high_pct')
-        mom_score = safe_clamp((mom + m_rng / 2) * (100.0 / max(m_rng, 1)), label=f'{prefix}_20d_return_pct')
-    except ValueError as exc:
+        return components(market_data, prefix, params)['total']
+    except (TypeError, ValueError) as exc:
         print(f"[SCORE] WARNING: {exc} — score for {prefix} is unreliable, returning None")
         return None
-
-    total_w = w_rsi + w_high + w_mom
-    if total_w == 0:
-        return 50.0
-    return round((w_rsi * rsi_score + w_high * high_score + w_mom * mom_score) / total_w, 1)
 
 
 def update_snapshot(us_data=None, tw_data=None, tw_retail=None, global_ctx=None, usdtwd=None,
@@ -798,41 +776,7 @@ def update_snapshot(us_data=None, tw_data=None, tw_retail=None, global_ctx=None,
             json.dump(clean_snapshot, f, indent=2, ensure_ascii=False)
 
     print(f"[SAVE] Snapshot saved: {dated_path}")
-    _prune_old_snapshots(DATA_DIR, keep_days=30)
-    docs_data_dir = os.path.join(os.path.dirname(__file__), '..', 'docs', 'data')
-    if os.path.isdir(docs_data_dir):
-        _prune_old_snapshots(docs_data_dir, keep_days=30)
     return snapshot
-
-
-def _prune_old_snapshots(dir_path, keep_days=30):
-    """Delete snapshot_YYYYMMDD.json files older than keep_days in dir_path.
-
-    Rolling retention so dated snapshots don't accumulate forever. Never
-    touches snapshot_latest.json. Silent on permission errors so the
-    pipeline never fails due to cleanup.
-    """
-    import re
-    import glob
-    cutoff = datetime.now() - timedelta(days=keep_days)
-    pattern = re.compile(r'snapshot_(\d{8})\.json$')
-    removed = 0
-    for path in glob.glob(os.path.join(dir_path, 'snapshot_*.json')):
-        m = pattern.search(os.path.basename(path))
-        if not m:
-            continue
-        try:
-            file_date = datetime.strptime(m.group(1), '%Y%m%d')
-        except ValueError:
-            continue
-        if file_date < cutoff:
-            try:
-                os.remove(path)
-                removed += 1
-            except OSError:
-                pass
-    if removed:
-        print(f"[PRUNE] removed {removed} snapshot file(s) older than {keep_days}d from {dir_path}")
 
 
 def append_scores_to_csv(us_score=None, tw_score=None, us_open=True, tw_open=True):
@@ -3001,7 +2945,7 @@ def generate_self_improve():
     print(f"[SELF-IMPROVE] Saved: {out_path}")
 
 
-def main():
+def _legacy_main():
     parser = argparse.ArgumentParser(description='Moodring Daily Update — US/TW/JP/KR/EU markets')
     parser.add_argument('--us', action='store_true', help='Update US only')
     parser.add_argument('--tw', action='store_true', help='Update TW only')
@@ -3228,6 +3172,220 @@ def main():
             shutil.copy2(today_snap, os.path.join(docs_data_dir, f"snapshot_{today.replace('-', '')}.json"))
             shutil.copy2(today_snap, os.path.join(docs_data_dir, 'snapshot_latest.json'))
         print("[SYNC] docs/data/ updated")
+
+
+def _candidate_input(path, requested):
+    """Load an offline provider replay without weakening publication checks."""
+    from pathlib import Path
+
+    payload = json.loads(Path(path).read_text(encoding='utf-8'))
+    markets = payload.get('markets')
+    if not isinstance(markets, dict):
+        raise ValueError("offline input requires a 'markets' object")
+    missing = set(requested) - set(markets)
+    if missing:
+        raise ValueError(f"offline input is missing markets: {', '.join(sorted(missing))}")
+    return {market: markets[market] for market in requested}
+
+
+def _load_candidate_calibration(path, requested):
+    """Load the exact active parameter snapshot; malformed state is fatal."""
+    import hashlib
+    from pathlib import Path
+
+    raw = Path(path).read_bytes()
+    try:
+        payload = json.loads(raw.decode('utf-8'))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f'calibration file is corrupt: {exc}') from exc
+    required = {'rsi_weight', 'vs_high_weight', 'momentum_weight',
+                'vs_high_floor', 'vs_high_range', 'momentum_range'}
+    result = {}
+    for market in requested:
+        params = payload.get(market)
+        if not isinstance(params, dict) or not required.issubset(params):
+            raise ValueError(f'calibration is missing required {market} parameters')
+        effective = {key: float(params[key]) for key in sorted(required)}
+        if any(not math.isfinite(value) for value in effective.values()):
+            raise ValueError(f'calibration contains non-finite {market} parameters')
+        if sum(effective[key] for key in ('rsi_weight', 'vs_high_weight', 'momentum_weight')) <= 0:
+            raise ValueError(f'calibration has non-positive {market} total weight')
+        if effective['vs_high_range'] <= 0 or effective['momentum_range'] <= 0:
+            raise ValueError(f'calibration has non-positive {market} mapping range')
+        result[market] = {
+            'sha256': hashlib.sha256(raw).hexdigest(),
+            'calibration_date': params.get('calibration_date'),
+            'params': effective,
+        }
+    return result
+
+
+def _same_candidate_observation(previous, candidate):
+    """Ignore only the later download receipt when market facts are identical."""
+    if previous.get('status') != 'verified':
+        return False
+    keys = ('score', 'observed_date', 'next_due_at', 'drivers', 'trend',
+            'calibration', 'backtest')
+    if any(previous.get(key) != candidate.get(key) for key in keys):
+        return False
+    ignored_receipt_keys = {'fetched_at', 'provisional_rows_excluded', 'provider_receipts'}
+    old_source = {k: v for k, v in previous.get('source', {}).items()
+                  if k not in ignored_receipt_keys}
+    new_source = {k: v for k, v in candidate.get('source', {}).items()
+                  if k not in ignored_receipt_keys}
+    for source in (old_source, new_source):
+        window = source.get('price_window')
+        if isinstance(window, dict):
+            source['price_window'] = {
+                key: value for key, value in window.items()
+                if key not in {'receipt_time', 'sha256'}
+            }
+    return old_source == new_source
+
+
+def _run_transactional_update(args):
+    """Build and publish one validated, all-or-nothing candidate release."""
+    from pathlib import Path
+    from publication import (
+        MARKETS, PublicationError, calendar_carry_record, fetch_live_market, fetch_stoxx_market, fetch_twse_market,
+        merge_scores_csv, new_attempt, publish_release, read_dashboard,
+        read_pointer, write_attempt_status,
+    )
+
+    data_dir = Path(args.data_dir)
+    requested = [m for m in MARKETS if getattr(args, m)]
+    if not requested:
+        requested = list(MARKETS)
+    attempt = new_attempt(data_dir, requested)
+    write_attempt_status(data_dir, attempt)
+    try:
+        pointer = read_pointer(data_dir)
+        if pointer is None:
+            raise PublicationError('No seed release exists; run src/seed_release.py first.')
+        current = read_dashboard(data_dir, pointer)
+        current_markets = dict(current.get('markets', {}))
+        if args.input:
+            updates = _candidate_input(args.input, requested)
+            for market, record in updates.items():
+                attempt['market_results'][market] = {
+                    'status': record.get('status', 'failed'),
+                    'observed_date': record.get('observed_date'),
+                }
+        else:
+            from asof_history import latest_analogue_summary
+            archive_dir = Path(__file__).resolve().parents[1] / 'reports/evidence'
+            studies = [json.loads((archive_dir / vintage / 'analogue_study.json').read_bytes())
+                       for vintage in ('calendar-research', 'hosted-extended', 'hosted')]
+            prefix = {'us': 'SPY', 'tw': 'TAIEX', 'jp': 'NIKKEI',
+                      'kr': 'KOSPI', 'eu': 'STOXX50'}
+            updates = {}
+            calibration = _load_candidate_calibration(args.calibration, requested)
+            for market in requested:
+                try:
+                    carry = calendar_carry_record(market, current_markets.get(market, {}))
+                    if carry is not None:
+                        updates[market] = carry
+                        attempt['market_results'][market] = {
+                            'status': carry['status'],
+                            'observed_date': carry['observed_date'],
+                            'next_due_at': carry['next_due_at'],
+                            'no_new_close': True,
+                        }
+                        if 'closed_date' in carry:
+                            attempt['market_results'][market]['closed_date'] = carry['closed_date']
+                        continue
+                    if market == 'tw' and getattr(args, 'twse', False):
+                        market_data, receipt = fetch_twse_market(timeout=args.timeout)
+                    elif market == 'eu':
+                        previous_source = current_markets.get('eu', {}).get('source', {})
+                        market_data, receipt = fetch_stoxx_market(
+                            timeout=args.timeout,
+                            base_source=previous_source if previous_source.get('provider') == 'STOXX' else None,
+                            seed=data_dir.parent / 'stoxx-chart-seed.json',
+                        )
+                    else:
+                        market_data, receipt = fetch_live_market(market, timeout=args.timeout)
+                    detail = components(market_data, prefix[market], calibration[market]['params'])
+                    drivers = [
+                        {'name': name, 'value': detail['raw'][name],
+                         'weight': detail['normalized_weights'][name],
+                         'component': detail['mapped'][name]}
+                        for name in ('rsi', 'vs_high', 'momentum')
+                    ]
+                    previous_trend = current_markets.get(market, {}).get('trend', [])
+                    trend = [p for p in previous_trend if p.get('date') != receipt['observed_date']]
+                    trend.append({'date': receipt['observed_date'], 'score': detail['total']})
+                    record = {
+                        **receipt, 'score': detail['total'], 'status': 'verified',
+                        'drivers': drivers, 'trend': trend,
+                        'calibration': calibration[market],
+                    }
+                    # Retain the dated study; match its eligible episodes anew
+                    # for this score, after the study archive became available.
+                    if 'backtest' in current_markets.get(market, {}):
+                        record['backtest'] = current_markets[market]['backtest']
+                    matched = latest_analogue_summary(studies, market, detail['total'], receipt['available_at'])
+                    if matched is not None:
+                        record['analytics'] = matched
+                    unchanged = _same_candidate_observation(current_markets.get(market, {}), record)
+                    if unchanged:
+                        # Preserve the first verified receipt and immutable bytes.
+                        record = current_markets[market]
+                    updates[market] = record
+                    attempt['market_results'][market] = {
+                        'status': 'verified', 'observed_date': receipt['observed_date'],
+                        'available_at': receipt['available_at'], 'next_due_at': receipt['next_due_at'],
+                        'unchanged': unchanged,
+                    }
+                except Exception as exc:
+                    attempt['market_results'][market] = {
+                        'status': 'failed', 'error': f'{type(exc).__name__}: {exc}'
+                    }
+            failures = [m for m in requested if attempt['market_results'][m]['status'] == 'failed']
+            if failures:
+                raise PublicationError(f"source validation failed for: {', '.join(failures)}")
+
+        combined = {**current_markets, **updates}
+        scores_path = data_dir / pointer['scores']
+        scores_csv = merge_scores_csv(scores_path.read_text(encoding='utf-8'), updates)
+        committed = publish_release(
+            data_dir, combined, scores_csv, base_version=attempt['base_version'],
+            attempt_id=attempt['attempt_id'], allow_unverified=False,
+        )
+        attempt.update(status='published', finished_at=datetime.now().astimezone().isoformat(),
+                       published_version=committed['version'])
+        write_attempt_status(data_dir, attempt)
+        print(f"Published candidate release {committed['version']}")
+    except Exception as exc:
+        attempt.update(status='failed', finished_at=datetime.now().astimezone().isoformat(),
+                       error=f'{type(exc).__name__}: {exc}')
+        write_attempt_status(data_dir, attempt)
+        raise
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description='MoodRing transactional candidate update (immutable release + atomic pointer)')
+    for market in ('us', 'tw', 'jp', 'kr', 'eu'):
+        parser.add_argument(f'--{market}', action='store_true', help=f'Update {market.upper()} only')
+    parser.add_argument('--input', metavar='JSON',
+                        help='Replay prepared provider records offline; validation and publication still apply')
+    parser.add_argument('--twse', action='store_true',
+                        help='Use the full official TAIEX price window for the Taiwan market')
+    parser.add_argument('--data-dir', default=os.path.join(os.path.dirname(__file__), '..', 'docs', 'data'),
+                        help='Publication root containing current.json and releases/')
+    parser.add_argument('--timeout', type=float, default=20.0,
+                        help='Per-provider request timeout in seconds (default: 20)')
+    parser.add_argument(
+        '--calibration',
+        default=os.path.join(os.path.dirname(__file__), '..', 'data', 'calibration_params.json'),
+        help='Active per-market calibration JSON (hashed into each verified record)')
+    args = parser.parse_args()
+    try:
+        _run_transactional_update(args)
+    except Exception as exc:
+        print(f'[UPDATE FAILED] {exc}', file=sys.stderr)
+        raise SystemExit(1) from exc
 
 
 if __name__ == '__main__':

@@ -1,0 +1,367 @@
+"""Exercise local MoodRing without publishing. Requires Playwright and its browsers."""
+import argparse
+import csv
+import io
+import json
+import re
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from zipfile import ZipFile
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def download(page, selector):
+    with page.expect_download() as event:
+        page.locator(selector).click()
+    return event.value.path().read_bytes()
+
+
+def exercise_taiex_cursor(page, site, evidence, *, mobile, engine):
+    pointer = json.loads((site / "data/current.json").read_bytes())
+    release = (site / "data" / pointer["dashboard"]).parent
+    timeline = json.loads((release / "v1.json").read_bytes())["trends"]["tw"]["rows"]
+    chart, select = page.locator("#trend"), page.locator("#history-date")
+    tooltip = page.locator("#history-tooltip")
+    expect(page.locator("#trend-periods")).to_be_visible()
+    expect(tooltip).to_be_hidden()
+    dates = select.locator("option").evaluate_all("(options) => options.map(option => option.value)")
+    mature = next(row for row in reversed(timeline)
+                  if row["forward_20d_status"] == "realized" and row["date"] in dates
+                  and abs(row["forward_20d_pct"]) >= 0.1)
+    chart.evaluate("(element) => window.scrollBy(0, element.getBoundingClientRect().top - 100)")
+    bounds = chart.bounding_box()
+
+    def point_at(day):
+        current = chart.bounding_box()
+        x = 29 + (current["width"] - 84) * dates.index(day) / (len(dates) - 1)
+        if mobile:
+            # WebKit truncates fractional tap coordinates. At one pixel per
+            # session, target the nearest pixel so the intended date is hit.
+            chart.tap(position=dict(x=round(x), y=150))
+        else:
+            page.mouse.move(current["x"] + x, current["y"] + 150)
+        expect(tooltip).to_have_attribute("data-date", day)
+        expect(tooltip).to_be_visible()
+
+    point_at(mature["date"])
+    expect(tooltip).to_have_attribute("data-return-status", "realized")
+    expect(page.locator("#history-tooltip-price")).to_have_text(f'{mature["taiex_close"]:,.2f}')
+    expect(page.locator("#history-tooltip-return")).to_have_text(f'{mature["forward_20d_pct"]:+.2f}%')
+    expect(page.locator("#history-crosshair")).to_be_visible()
+    marker = page.locator("#history-crosshair").bounding_box()
+    assert marker["y"] + marker["height"] < bounds["y"] + bounds["height"]
+    card = tooltip.bounding_box()
+    assert bounds["x"] <= card["x"] and card["x"] + card["width"] <= bounds["x"] + bounds["width"] + 1
+    if not mobile:
+        page.mouse.move(card["x"] + card["width"] / 2, card["y"] + card["height"] / 2)
+        expect(tooltip).to_have_attribute("data-date", mature["date"])
+    page.locator("#history-controls").screenshot(path=evidence / f"cursor-{engine}-{'mobile' if mobile else 'desktop'}.png")
+    if not mobile:
+        page.mouse.move(0, 0)
+        expect(tooltip).to_be_hidden()
+    point_at(dates[-1])
+    expect(tooltip).to_have_attribute("data-return-status", "pending")
+    expect(page.locator("#history-tooltip-return")).to_have_text(re.compile(r"未到期|Not yet due", re.I))
+    if mobile:
+        chart.tap(position=dict(x=chart.bounding_box()["width"] - 55, y=150))
+        expect(tooltip).to_be_hidden()
+    chart.focus()
+    page.keyboard.press("Escape")
+    expect(tooltip).to_be_hidden()
+    if not mobile:
+        page.mouse.move(bounds["x"] + 2, bounds["y"] - 5)
+    select.select_option(dates[-2])
+    expect(tooltip).to_have_attribute("data-date", dates[-2])
+    expect(tooltip).to_be_visible()
+    if not mobile:
+        point_at(mature["date"])
+        page.mouse.move(0, 0)
+        expect(tooltip).to_have_attribute("data-date", dates[-2])
+    if "2026-10-29" in dates:
+        select.select_option("2026-10-29")
+        expect(tooltip).to_have_attribute("data-score-status", "missing")
+        expect(page.locator("#history-tooltip-score")).to_have_text("—")
+        gap = next(row for row in timeline if row["date"] == "2026-10-29")
+        expect(page.locator("#history-tooltip-return")).to_have_text(f'{gap["forward_20d_pct"]:+.2f}%')
+        page.locator("#history-controls").screenshot(path=evidence / f"gap-{engine}-{'mobile' if mobile else 'desktop'}.png")
+        if mobile:
+            page.locator("#history-title").tap()
+            expect(tooltip).to_be_hidden()
+    select.select_option(dates[-1])
+    page.keyboard.press("Escape")
+    return mature["date"]
+
+
+def check_hierarchy(page):
+    expect(page.locator("#market-quote b")).to_be_visible()
+    expect(page.locator("#trend-periods")).to_be_visible()
+    assert page.evaluate("""() => {
+        const size = selector => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+        return size("#score") >= 3 * Math.max(size("#market-quote b"), size("#markets b"))
+            && document.documentElement.scrollWidth <= innerWidth
+            && document.querySelector("#trend").getBoundingClientRect().bottom <= innerHeight;
+    }""")
+
+
+def exercise_overview(page, *, mobile):
+    """Protect the at-a-glance reading and verify the icon controls by action."""
+    check_hierarchy(page)
+    expect(page.locator("#indicators > div")).to_have_count(3)
+    expect(page.locator("#indicators b")).to_have_text([
+        re.compile(r"^\d+\.\d$"), re.compile(r"^\d+\.\d%$"), re.compile(r"^[+-]?\d+\.\d\d%$")
+    ])
+    for section in ("formula", "retail"):
+        panel = page.locator(f"#{section}-details")
+        expect(panel).not_to_have_attribute("open", "")
+        control = panel.locator("summary")
+        expect(control.locator("svg")).to_have_attribute("aria-hidden", "true")
+        control.click()
+        expect(panel.locator("#drivers" if section == "formula" else "#retail-brief")).to_be_visible()
+        control.click()
+    for selector in ("#quick-download", ".author", "#lang", "#history-prev", "#history-next"):
+        action = page.locator(selector)
+        expect(action).to_have_accessible_name(re.compile(r".+"))
+        expect(action.locator("svg")).to_have_attribute("aria-hidden", "true")
+        rect = action.bounding_box()
+        assert min(rect["width"], rect["height"]) >= 44, (selector, rect)
+    button = page.locator("#quick-download")
+    button.tap() if mobile else button.press("Enter")
+    expect(page.locator("#downloads-title")).to_be_focused()
+    expect(page.locator("#range-start")).to_be_visible()
+    page.locator("#downloads-title").click()
+    page.locator(".author").click()
+    expect(page.locator("#researcher")).to_be_in_viewport()
+    for _ in range(2):
+        lang = page.locator("#lang")
+        lang.tap() if mobile else lang.click()
+        expect(page.locator("#market-quote b")).to_be_visible()
+        expect(page.locator("#ticker")).to_be_visible()
+        expect(page.locator("#markets [aria-current]")).to_have_attribute("data-market", "tw")
+    expect(page.locator("html")).to_have_attribute("lang", "zh-Hant" if mobile else "en")
+
+
+def exercise(browser, base, site, evidence, *, mobile):
+    context = browser.new_context(viewport=dict(width=390, height=844) if mobile else dict(width=1440, height=900),
+                                  is_mobile=mobile, has_touch=mobile, accept_downloads=True, reduced_motion="reduce")
+    page = context.new_page()
+    language = "tw.html" if mobile else "index.html"
+    page.goto(f"{base}/{language}?market=tw")
+    expect(page.locator("#observation")).to_be_visible()
+    expect(page.locator("#score")).to_have_text(re.compile(r"^\d+\.\d$"))
+    expect(page.locator("#observation-date")).to_have_text(re.compile(r"^\d{4}-\d{2}-\d{2}$"))
+    expect(page.locator("#observation-source")).not_to_be_empty()
+    labels = ("14 交易日 RSI", "收盤占近期高點", "20 交易日漲跌幅") if mobile else (
+        "14-session RSI", "Close as % of recent high", "20-session price change",
+    )
+    expect(page.locator("#drivers .driver > span")).to_have_text(list(labels))
+    expect(page.locator("#formula-note")).to_contain_text("未取位的分項貢獻" if mobile else "unrounded contributions")
+    for details in ("observation", "snapshot", "download", "research", "context"):
+        expect(page.locator(f"#{details}-details")).not_to_have_attribute("open", "")
+    expect(page.locator("#metadata")).to_be_hidden()
+
+    expect(page.locator("html")).to_have_css("background-color", "rgb(13, 17, 23)")
+    expect(page.locator(".hero")).to_have_css("background-color", "rgb(22, 27, 34)")
+    thermometer = page.locator("#scale")
+    expect(thermometer).to_be_visible()
+    dimensions = thermometer.bounding_box()
+    assert dimensions["width"] > 8 * dimensions["height"], dimensions
+    assert thermometer.evaluate(
+        "(canvas) => canvas.getContext('2d').getImageData(canvas.width/2,canvas.height/2,1,1).data[3] > 0"
+    )
+    latest = page.locator("#score").inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    if mobile:
+        skip = page.locator(".skip")
+        if browser.browser_type.name == "webkit":
+            # WebKit's default keyboard preference excludes links from Tab order.
+            skip.focus()
+        else:
+            page.keyboard.press("Tab")
+        expect(skip).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main")).to_be_focused()
+        page.wait_for_function("""() =>
+            document.querySelector('#market-title').getBoundingClientRect().top >=
+            document.querySelector('#markets').getBoundingClientRect().bottom
+        """, timeout=3000)
+    page.evaluate("window.scrollTo(0,0)")
+    exercise_overview(page, mobile=mobile)
+    cursor_date = exercise_taiex_cursor(page, site, evidence, mobile=mobile, engine=browser.browser_type.name)
+    previous = page.locator("#history-prev")
+    previous.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#snapshot-detail")).to_be_hidden()
+    page.locator("#snapshot-details > summary").click()
+    expect(page.locator("#snapshot-detail")).to_be_visible()
+    expect(page.locator("#snapshot-detail")).not_to_be_empty()
+    page.locator("#observation-details > summary").click()
+    expect(page.locator("#metadata")).to_be_visible()
+    expect(page.locator("#metadata")).to_contain_text(page.locator("#observation-date").inner_text())
+    page.locator(".source-note").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("main.note")).to_be_visible()
+    page.go_back()
+    expect(page.locator("#trend-periods")).to_be_visible()
+    page.locator("#download-details > summary").click()
+    expect(page.locator("#range-start")).to_be_visible()
+
+    assert page.locator("#score").inner_text() == latest
+
+    dates = page.locator("#history-date option").evaluate_all("(options)=>options.map(x=>x.value)")
+    start, end = dates[-4], dates[-2]
+    page.locator("#range-start").fill(start)
+    page.locator("#range-end").fill(end)
+    raw = download(page, "#download-observations")
+    rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+    assert rows and all(row["market"] == "tw" and start <= row["session_date"] <= end for row in rows)
+    assert "original_published_close_score" in rows[0] and "recomputed_close_score" in rows[0]
+    assert {"source_close", "source_symbol", "source_auto_adjust", "rsi_weight"} <= rows[0].keys()
+    pointer = json.loads((site/"data/current.json").read_bytes())
+    version = pointer["version"]
+    market_records = json.loads((site / "data" / pointer["dashboard"]).read_bytes())["markets"]
+    health = json.loads((site / "data/market-health.json").read_bytes())["markets"]
+    overlay = site / "data/local-research.json"
+    publication = json.loads((site / "data" / pointer["dashboard"]).with_name("v1.json").read_bytes())
+    research = publication.get("public_validation", {})
+    studies = json.loads(overlay.read_bytes())["research"].get("price_study", {}) if overlay.exists() else research.get("price_study", {})
+    with ZipFile(io.BytesIO(download(page, "#download-bundle"))) as archive:
+        assert json.loads(archive.read("manifest.json"))["version"] == version
+        assert json.loads(archive.read("dashboard.json"))["version"] == version
+        public_rows = csv.DictReader(io.StringIO(archive.read("observations.csv").decode("utf-8-sig")))
+        assert list(rows[0]) == public_rows.fieldnames
+        assert rows == [r for r in public_rows if r["market"] == "tw" and start <= r["session_date"] <= end]
+    for market in ("us", "jp", "kr", "eu", "tw"):
+        switch = page.locator(f'#markets [data-market="{market}"]')
+        switch.tap() if mobile else switch.click()
+        expect(page.locator("#observation")).to_be_visible()
+        latest_market = market_records[market]
+        expect(page.locator("#ticker")).to_be_visible()
+        expect(page.locator("#observation-date")).to_have_text(latest_market["observed_date"])
+        expect(page.locator("#score")).to_have_text(f"{latest_market['score']:.1f}")
+        expect(switch.locator("b")).to_have_text(f"{latest_market['score']:.1f}")
+        expect(switch.locator("time")).to_have_attribute("datetime", latest_market["observed_date"])
+        expected_state = health[market]["status"]
+        if expected_state in {"verified", "closed"} and page.evaluate("due => Date.now() > Date.parse(due)", latest_market["next_due_at"]):
+            expected_state = "overdue"
+        expect(switch).to_have_attribute("data-state", expected_state)
+        if expected_state == "closed":
+            expect(page.locator("#freshness")).to_have_text("沿用前次收盤" if mobile else "Using last close")
+        if recent := health[market].get("recent"):
+            expect(page.locator("#coverage")).to_contain_text(f"{recent['received']}/{recent['sessions']}")
+            if recent.get("missing_dates"):
+                expect(switch.locator(".market-state svg")).to_be_visible()
+                page.locator("#coverage-jump").click()
+                expect(page.locator("#metadata")).to_be_visible()
+                for day in recent["missing_dates"]:
+                    expect(page.locator("#metadata")).to_contain_text(day)
+                    row = next((r for r in publication["trends"][market]["rows"] if r["date"] == day), {})
+                    if row.get("score_status") == "recomputed":
+                        label = "不列入前瞻" if mobile else "Excluded from forward check"
+                        expect(page.locator("#metadata")).to_contain_text(f"{day} · {row['score']:.1f} · {label}")
+                page.locator("#observation-details > summary").click()
+        if market in studies and studies[market]["calibration"] == latest_market["calibration"]["sha256"]:
+            page.locator("#prediction > summary").click()
+            expect(page.locator("#comparison")).to_contain_text(f"{studies[market]['ic']:+.3f}")
+            expect(page.locator("#comparison")).to_contain_text(f"{studies[market]['n']:,}")
+            if research:
+                expect(page.locator("#comparison")).to_contain_text("前瞻追蹤" if mobile else "Forward check")
+                expected = research["comparison"]["markets"][market]["mae"]["scaled"]
+                expect(page.locator("#comparison")).to_contain_text(f"{expected:.2f}")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+            page.locator("#prediction > summary").click()
+    page.locator("#research-details > summary").click()
+    expect(page.locator("#backtest")).to_be_visible()
+    expect(page.locator("#stats")).to_be_visible()
+    page.locator("#research-details > summary").click()
+    page.locator("#context-details > summary").click()
+    expect(page.locator("#event-slot .context-card")).to_be_visible()
+    page.locator("#context-details > summary").click()
+    for section in ("#event-slot", "#retail-brief"):
+        expect(page.locator(section)).not_to_be_empty()
+    page.evaluate("window.scrollTo(0,0)")
+    page.screenshot(path=evidence/f"{browser.browser_type.name}-{'mobile' if mobile else 'desktop'}.png", full_page=True)
+
+    # A newly completed check must preserve any in-progress historical inspection.
+    revised = json.loads((site/"data/market-health.json").read_bytes())
+    revised["markets"]["tw"]["last_attempt_at"] = "2027-01-05T10:00:00Z"
+    page.route("**/market-health.json", lambda route: route.fulfill(json=revised))
+    page.locator("#history-prev").click()
+    selected = page.locator("#history-date").input_value()
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    expect(page.locator("#refresh-note button")).to_be_visible()
+    expect(page.locator("#refresh-note")).to_contain_text("更新狀態有變動" if mobile else "Update status changed")
+    expect(page.locator("#history-date")).to_have_value(selected)
+    with page.expect_navigation():
+        page.locator("#refresh-note button").click()
+    expect(page.locator("#observation-date")).to_have_text(market_records["tw"]["observed_date"])
+    page.unroute("**/market-health.json")
+
+    page.route("**/v1.json", lambda route: route.fulfill(status=503, body="intentional optional failure"))
+    page.reload()
+    expect(page.locator("#score")).to_have_text(re.compile(r"^\d+\.\d$"))
+    expect(page.locator("#download-observations")).to_be_disabled()
+    page.unroute("**/v1.json")
+    mixed = dict(status="failed", base_version=version, published_version=version,
+                 market_results={"us": {"status": "verified"}, "tw": {"status": "failed"}})
+    page.route("**/update_status.json", lambda route: route.fulfill(json=mixed))
+    page.goto(f"{base}/{language}?market=us")
+    expect(page.locator("#score")).to_have_text(re.compile(r"^\d+\.\d$"))
+    expect(page.locator('#markets [data-market="tw"]')).to_have_attribute("data-state", "failed")
+    expect(page.locator("#alert")).to_be_hidden()
+    page.goto(f"{base}/{language}?market=tw")
+    expect(page.locator("#alert")).to_be_visible()
+    expect(page.locator("#freshness")).to_contain_text("失敗" if mobile else "failed")
+    page.unroute("**/update_status.json")
+
+    # Test the widest score with matching in-memory fixtures only.
+    dashboard_path = site / "data" / pointer["dashboard"]
+    maximum = json.loads(dashboard_path.read_bytes())
+    extension = json.loads(dashboard_path.with_name("v1.json").read_bytes())
+    record = maximum["markets"]["tw"]
+    record["score"] = 100.0
+    extension["snapshots"]["tw"][record["observed_date"]]["score"] = 100.0
+    page.route("**/dashboard.json", lambda route: route.fulfill(json=maximum))
+    page.route("**/v1.json", lambda route: route.fulfill(json=extension))
+    page.goto(f"{base}/{language}?market=tw")
+    expect(page.locator("#score")).to_have_text("100.0")
+    check_hierarchy(page)
+    context.close()
+    return dict(browser=browser.browser_type.name, device="mobile" if mobile else "desktop", version=version,
+                languages=language, cursor_date=cursor_date, window=[start,end], downloaded_rows=len(rows),
+                markets=5, optional_failure="PASS")
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site", type=Path, required=True)
+    parser.add_argument("--evidence", type=Path, required=True)
+    args=parser.parse_args()
+    args.evidence.mkdir(parents=True, exist_ok=True)
+    server=ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=args.site))
+    runner=Thread(target=server.serve_forever, daemon=True)
+    runner.start()
+    base=f"http://127.0.0.1:{server.server_port}"
+    try:
+        with sync_playwright() as playwright:
+            results=[]
+            for browser_type in (playwright.chromium, playwright.webkit):
+                with browser_type.launch() as browser:
+                    results.extend(exercise(browser,base,args.site,args.evidence,mobile=m) for m in (True,False))
+    finally:
+        server.shutdown()
+        server.server_close()
+        runner.join()
+    (args.evidence/"browser.json").write_text(json.dumps(results, indent=2)+"\n", encoding="utf-8")
+    print(json.dumps(results))
+
+
+if __name__ == "__main__":
+    main()

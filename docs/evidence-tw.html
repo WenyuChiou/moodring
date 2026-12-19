@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>這筆分數用的是哪一天的價格？ · MoodRing</title><style>:root {
+  color-scheme: light;
+  --paper: #f7f4eb;
+  --ink: #182f2b;
+  --muted: #50635b;
+  --line: #c7cec0;
+  --rule: #8c9b8d;
+  --deep: #173e37;
+  --green: #195d4c;
+  --rust: #994023;
+  --serif: Georgia, "Noto Serif TC", "PMingLiU", serif;
+  --sans: "Segoe UI", "Microsoft JhengHei", Arial, sans-serif;
+  --mono: Consolas, "SFMono-Regular", "Microsoft JhengHei", monospace;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+* {box-sizing: border-box}
+body, figure, h1, h2, p, dl, dd {margin: 0}
+[hidden] {display: none !important}
+.wrap {max-width: 1192px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 54px)}
+a, summary {color: var(--green); text-underline-offset: 4px}
+a:hover, summary:hover {text-decoration: underline}
+a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--rust); outline-offset: 3px;
+}
+.skip, .sr-only {position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
+.skip:focus {width: auto; height: auto; padding: 12px; clip-path: none; background: var(--paper); z-index: 2}
+header {border-bottom: 1px solid var(--ink)}
+.top {height: 76px; display: flex; align-items: center; gap: 22px}
+.brand {display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: bold 33px/1 var(--serif); letter-spacing: -.075em}
+.brand i {position: relative; width: 29px; height: 29px; border: 2px solid var(--ink); border-radius: 50%}
+.brand i::before, .brand i::after {content: ""; position: absolute; border-radius: 50%}
+.brand i::before {inset: 3px; border: 3px solid var(--ink); border-right-color: var(--rust); transform: rotate(-35deg)}
+.brand i::after {height: 5px; width: 5px; background: var(--rust); top: -3px; left: 8px; box-shadow: 0 0 0 1px var(--paper)}
+.author {display: flex; flex-direction: column; justify-content: center; margin-left: auto; min-height: 44px; line-height: 1.3; font-size: 14px; font-weight: 620; color: var(--ink); text-decoration: none}
+.author small {font-weight: 400; color: var(--muted); font-size: 11px}
+#lang {display: inline-flex; align-items: center; min-height: 44px; padding-left: 19px; background: linear-gradient(var(--line),var(--line)) 0 50% / 1px 24px no-repeat; font-size: 14px; white-space: nowrap}
+#markets {display: flex; gap: clamp(16px,3vw,45px); border-bottom: 1px solid var(--line)}
+#markets a {display: inline-flex; align-items: center; gap: 8px; position: relative; min-height: 49px; color: var(--muted); text-decoration: none; font-size: 14px}
+#markets a[aria-current=page] {color: var(--ink); font-weight: 650}
+#markets a[aria-current=page]::after, #markets a:hover::after {position: absolute; content: ""; height: 3px; background: var(--rust); inset: auto 0 -1px}
+.market-code, .instrument figcaption, .end-points, .lead-section h2, #history-state, #version {font-family: var(--mono)}
+.market-code {font-size: 12px; letter-spacing: .04em; color: var(--green)}
+.market-head {display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: clamp(18px,2.5vw,34px) 0 clamp(15px,2vw,24px)}
+h1, h2 {font-family: var(--serif); font-weight: 500; letter-spacing: -.043em; line-height: 1.12}
+h1 {font-size: clamp(40px,5vw,68px)}
+h2 {font-size: clamp(26px,2.5vw,35px)}
+html[lang=zh-Hant] h1, html[lang=zh-Hant] h2 {letter-spacing: -.025em}
+.market-head p {color: var(--muted); font-size: 15px}
+.hero {display: grid; grid-template-columns: 1.12fr 1fr; background: #efeede; border-block: 1px solid var(--ink)}
+.instrument {min-width: 0; background: var(--deep); color: #fcf8e8; display: flex; flex-direction: column; justify-content: center; padding: 16px clamp(18px,2vw,32px) 12px}
+.instrument figcaption {display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid #547269; font-size: 12px; letter-spacing: .085em; text-transform: uppercase; color: #e8edd8; font-weight: 500}
+#ticker {color: #c6d9ac; text-align: right; overflow-wrap: anywhere}
+.dial {position: relative; width: 100%; max-width: 450px; aspect-ratio: 440/236; margin: 4px auto 0}
+#scale {width: 100%; height: 100%; display: block}
+.dial-reading {position: absolute; left: 12%; right: 12%; top: 38%; text-align: center}
+.reading b {font: 500 clamp(55px,5.3vw,79px)/1 var(--serif); letter-spacing: -.065em; font-variant-numeric: lining-nums tabular-nums}
+.reading span {font: 11px/1 var(--mono); color: #d5dfce; margin-left: 3px; white-space: nowrap}
+#mood {font: 600 16px/1.3 var(--sans); color: #dae9bd}
+.end-points {display: flex; justify-content: space-between; position: absolute; bottom: 3%; left: 5%; right: 5%; font-size: 11px; color: #e8edd8}
+.observation-notes {display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 16px clamp(18px,2.6vw,38px)}
+.lead-section {padding-bottom: 13px; margin-bottom: 13px; border-bottom: 1px solid var(--line)}
+.lead-section h2, #history-state {font-size: 11px; font-weight: 620; color: var(--rust); letter-spacing: .055em; text-transform: uppercase}
+#lead-driver {margin-top: 4px; line-height: 1.24; font: 500 clamp(21px,2vw,27px)/1.24 var(--serif); letter-spacing: -.025em}
+#lead-driver b {font-weight: 650; white-space: nowrap}
+.meta {font-size: 13px; line-height: 1.45}
+#freshness {display: inline-flex; align-items: baseline; column-gap: 7px; font-size: 14px; margin-bottom: 5px}
+#freshness::before {content: ""; display: inline-block; height: .65em; width: .65em; border: 2px solid var(--rust); border-radius: 50%}
+.meta dl {display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 3px 12px}
+.meta dt {color: var(--muted)}
+.meta dd {overflow-wrap: anywhere}
+.source-note, footer a, #stats a {display: inline-flex; min-height: 44px; align-items: center; gap: 6px; font-weight: 600}
+.analysis-grid, .research-grid {display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(24px,4vw,55px); margin-top: clamp(22px,3vw,40px)}
+.analysis-grid section, .research-grid section {min-width: 0; padding-top: 13px; border-top: 2px solid var(--ink)}
+.muted {font-size: 14px; color: var(--muted); margin: 7px 0 13px}
+.history-bar {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px}
+.history-readout {display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 7px}
+#history-state {grid-column: 1/-1; text-transform: none}
+#history-score {font: 500 32px/1.2 var(--serif); letter-spacing: -.035em}
+#history-mood {color: var(--muted); font-size: 13px}
+.date-control {display: inline-flex; align-items: stretch; border: 1px solid var(--rule); background: #fcfaf4}
+.date-control button, .date-control select {font: 13px var(--mono); color: var(--ink); border: 0; border-radius: 0; background: transparent; min-height: 44px; cursor: pointer}
+.date-control button {min-width: 44px; padding: 0 8px; font-size: 20px}
+.date-control button:disabled {opacity: .35; cursor: default}
+.date-control button:enabled:hover, .date-control select:hover {background: #e6eadc}
+.date-control select {border-inline: 1px solid var(--line); padding-inline: 6px}
+#trend {display: block; width: 100%; height: 150px; margin-top: 8px}
+#drivers {display: grid}
+.driver {display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--line)}
+.driver span, .driver b {font-size: 15px; font-weight: 600}
+.driver b {color: var(--green)}
+.driver small, #backtest small, #stats small {color: var(--muted); font-size: 13px}
+.driver small {grid-column: 1/-1}
+.driver-meter {grid-column: 1/-1; display:block; height: 3px; margin-top: 5px; background: #d4daca}
+.driver-meter::after {content: ""; display: block; width: var(--share); height: 100%; background: var(--green)}
+summary {font-weight: 600; cursor: pointer; padding-block: 11px; min-height: 44px}
+.history details {border-top: 1px solid var(--line)}
+.scrolltable {overflow: auto; max-height: 235px}
+table {width: 100%; border-collapse: collapse}
+th, td {font-size: 14px; text-align: start; padding: 7px 4px; border-bottom: 1px solid var(--line)}
+#backtest p, #stats p {line-height: 1.55; margin: 12px 0}
+.study details {border-top: 1px solid var(--line)}
+.study details:last-of-type {border-bottom: 1px solid var(--line)}
+#backtest small, #stats small {display: block; line-height: 1.5}
+#stats strong {display: block; margin-top: 14px}
+.byline {margin-top: 36px; padding: 16px 0; border-top: 1px solid var(--rule)}
+.byline p {font-size: 14px; line-height: 1.6; max-width: 76ch; color: var(--muted); margin-top: 5px}
+footer {display: flex; align-items: center; flex-wrap: wrap; gap: 2px 20px; border-top: 1px solid var(--line); padding: 8px 0 24px; font-size: 13px}
+#version {margin-right: auto; color: var(--muted); overflow-wrap: anywhere}
+#alert {margin-block: 12px; color: #642a13; background: #f3e3d6; border-left: 3px solid var(--rust); padding: 12px}
+#alert button {margin-left: 10px; min-height: 44px}
+#loading {padding-block: 28px}
+@media (max-width: 760px) {
+  .top {height: 60px; gap: 12px}
+  .brand {font-size: 28px; gap: 7px}
+  .brand i {width: 25px; height: 25px}
+  #lang {padding-left: 12px}
+  #markets {gap: 0}
+  #markets a {min-height: 44px; flex: 1; justify-content: center}
+  #markets a[aria-current=page]::after, #markets a:hover::after {left: 14%; right: 14%}
+  .market-name {display: none}
+  .market-code {font-size: 14px}
+  .hero {grid-template-columns: 1fr 1fr}
+  .observation-notes {padding: 14px 17px}
+  .meta dl {gap: 3px 7px}
+  .reading b {font-size: 48px}
+  .market-head {align-items: flex-start}
+  .analysis-grid, .research-grid {grid-template-columns: 1fr 1fr; gap: 22px}
+  .end-points {font-size: 10px}
+}
+@media (max-width: 620px) {
+  .top {gap: 10px}
+  .author {font-size: 12px}
+  .author small {font-size: 10px}
+  #lang {font-size: 13px}
+  .market-head {display: block; padding: 13px 0}
+  h1 {font-size: 38px}
+  .market-head p {font-size: 13px; margin-top: 2px}
+  .hero, .analysis-grid, .research-grid {grid-template-columns: 1fr}
+  .instrument {padding: 10px 17px 8px}
+  .instrument figcaption {padding-bottom: 6px; font-size: 11px}
+  .dial {max-width: 330px; margin-top: 2px}
+  .end-points {bottom: 0}
+  .reading b {font-size: clamp(42px,15vw,58px)}
+  #mood {font-size: 14px}
+  .observation-notes {padding: 12px 15px 3px}
+  .lead-section {padding-bottom: 8px; margin-bottom: 7px}
+  #lead-driver {font-size: 20px}
+  .meta dt, .meta dd {font-size: 12px}
+  .analysis-grid, .research-grid {gap: 22px; margin-top: 22px}
+  .history-bar {row-gap: 8px}
+}
+@media (max-width: 370px) {
+  .wrap {padding-inline: 12px}
+  .brand {font-size: 24px}
+  .author {white-space: nowrap}
+  .author small {display: none}
+  #lang {padding-left: 9px}
+  .date-control button {min-width: 44px}
+}
+@media (forced-colors: active) {
+  .brand i, #freshness::before {border-color: CanvasText}
+  #markets [aria-current=page] {outline: 2px solid Highlight; outline-offset: -3px}
+  .driver-meter::after {background: CanvasText; forced-color-adjust: none}
+}
+
+main.note{max-width:760px;padding-top:22px;padding-bottom:44px}.note h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.18;margin:14px 0}.note h2{margin:30px 0 8px;font-size:1.4rem}.note p{line-height:1.65}.note table{width:100%}.note th,.note td{padding:8px 5px}.note .scrolltable{overflow:auto}.note .lead{font-size:1.15rem}.note small{color:var(--sub)}.note thead{background:#e6ede8}.note .scrolltable:focus-visible{outline-offset:0}
+.audit-result{padding:12px 0;border-top:1px solid var(--line);scroll-margin-top:12px}.audit-result h3,.audit-result p{margin:0 0 6px}.audit-result:target{border-top:3px solid var(--rust)}.audit-result a{display:inline-block;padding-block:8px}.audit-stamp{display:block;color:var(--muted)}.audit-result summary{min-height:44px;padding:10px 0;cursor:pointer}.audit-result details p{padding:0 0 8px 18px}
+</style></head><body><header><div class="top wrap"><a class="brand" href="tw.html"><i aria-hidden="true"></i>MoodRing</a><a href="evidence.html">English</a></div></header>
+<main class="note wrap"><small>Wenyu Chiou · 研究筆記 · 2026 年 12 月 2 日 UTC</small>
+<h1>這筆分數用的是哪一天的價格？</h1><p class="lead">11 月 30 日的封存檔裡，台、日、韓指數都對上 11 月 27 日。要研究群體情緒，第一步是先搞清楚，當天的人究竟看得到哪筆價格。</p>
+<h2>對照交易所與指數發布機構</h2>
+<p>表中逐一核對 11 月 30 日封存檔的指數值。日期比對容許各指數原有的四捨五入誤差。要重算當天情緒分數，還需要整段價格與當期權重。</p>
+<div class="scrolltable" tabindex="0" role="region" aria-label="官方收盤核對"><table><thead><tr><th scope='col'>市場</th><th scope='col'>封存值</th><th scope='col'>官方收盤</th><th scope='col'>吻合交易日</th><th scope='col'>來源</th></tr></thead><tbody><tr><th scope="row">美國</th><td>731.66</td><td>732.92</td><td>尚未確定</td><td><a href="https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy">State Street</a></td></tr><tr><th scope="row">台灣</th><td>39,308.00</td><td>41,119.55</td><td>2026-11-27</td><td><a href="https://www.twse.com.tw/en/indices/taiex/mi-5min-hist.html">TWSE</a></td></tr><tr><th scope="row">日本</th><td>58,711.11</td><td>60,070.75</td><td>2026-11-27</td><td><a href="https://indexes.nikkei.co.jp/nkave/data/index.en.html">Nikkei</a></td></tr><tr><th scope="row">韓國</th><td>4,915.68</td><td>5,221.17</td><td>2026-11-27</td><td><a href="https://ecos.bok.or.kr/">Bank of Korea ECOS</a></td></tr><tr><th scope="row">歐元區</th><td>6,092.09</td><td>6,092.09</td><td>2026-11-30</td><td><a href="https://stoxx.com/index/sx5e/">STOXX SX5E</a></td></tr></tbody></table></div>
+<p>SPY 發行人 State Street 轉載主要上市交易所的官方收盤。11 月 30 日收盤為 732.92 美元，買賣報價中點為 732.07。12 月 1 日較早封存檔沿用的 732.92 吻合前次收盤。這份發行人頁面只涵蓋一個交易日。</p>
+<h2>舊分數能驗到哪裡？</h2><p>日韓有 39 筆能用首次發布的輸入重算出當時分數；同日稍後的程式覆寫了輸入。另有兩個日本休市日沿用 10 月 29 日的 28.3。</p>
+<p>GitHub 有各版本完成 Pages 建置的時間。這些紀錄能核對封存檔何時完成建置；供應商何時首發、每個價格是否屬於標示的交易日，仍要逐筆查證。</p>
+<table><thead><tr><th>市場</th><th>可配對交易日¹</th><th>相隔 20 日的配對</th><th>兩端符合官方收盤</th></tr></thead><tbody><tr><th scope="row">美國</th><td>76</td><td>31</td><td>0</td></tr><tr><th scope="row">台灣</th><td>73</td><td>36</td><td>30</td></tr><tr><th scope="row">日本</th><td>23</td><td>6</td><td>6</td></tr><tr><th scope="row">韓國</th><td>23</td><td>6</td><td>6</td></tr><tr><th scope="row">歐元區</th><td>86</td><td>39</td><td>32</td></tr></tbody></table>
+<small>¹ 每市場每交易日只取一筆；相鄰觀測的報酬期間會重疊。</small>
+<p>歐元區有 7 組、台灣有 6 組、美國有 4 組的起價或迄價與官方收盤不同。官方序列沒有涵蓋的日期仍列待查。這項事後查證只能核對價格，供應商首發時間仍未知。</p>
+<p>12 月 1 日的檔案在 01:42 UTC 進入 Git。當時台、日、韓還在盤中，與當天最終收盤出現差異是合理的。歐股尚未開盤，封存值吻合前次收盤。</p>
+<h2>事後核價後，這筆分數還有多少類比？</h2>
+<p>各市場標示實際核價時間。首頁保留發布當時可見的統計。</p>
+<section class="audit-result" tabindex="-1" id="analogues-us"><small class="audit-stamp">事後查核 · 2026-12-02 01:25:56 UTC</small><h3>美國 · 51.9</h3><p>起迄收盤已查核的配對有 0 組。其中與 51.9 分相差五分以內、且期間不重疊的類比有 0 組。 沒有符合條件的報酬可以取平均。</p><p>11 月 12 日，發行人列出的主要交易所收盤價是 757.12 美元，當時 MoodRing 封存 757.25 美元。使用這一天作為起點或終點的配對已排除。 <a href="https://web.archive.org/web/20261113211139id_/https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy">發行人當時的價格表</a></p><a href="tw.html?market=us#stats">回到這個市場</a></section><section class="audit-result" tabindex="-1" id="analogues-tw"><small class="audit-stamp">事後查核 · 2026-12-02 00:23:06 UTC</small><h3>台灣 · 31.0</h3><p>起迄收盤已查核的配對有 30 組。其中與 31.0 分相差五分以內、且期間不重疊的類比有 0 組。 沒有符合條件的報酬可以取平均。</p><a href="tw.html?market=tw#stats">回到這個市場</a></section><section class="audit-result" tabindex="-1" id="analogues-jp"><small class="audit-stamp">事後查核 · 2026-12-02 00:23:06 UTC</small><h3>日本 · 19.3</h3><p>起迄收盤已查核的配對有 6 組。其中與 19.3 分相差五分以內、且期間不重疊的類比有 0 組。 沒有符合條件的報酬可以取平均。</p><a href="tw.html?market=jp#stats">回到這個市場</a></section><section class="audit-result" tabindex="-1" id="analogues-kr"><small class="audit-stamp">事後查核 · 2026-12-02 00:23:06 UTC</small><h3>韓國 · 25.8</h3><p>起迄收盤已查核的配對有 6 組。其中與 25.8 分相差五分以內、且期間不重疊的類比有 0 組。 沒有符合條件的報酬可以取平均。</p><a href="tw.html?market=kr#stats">回到這個市場</a></section><section class="audit-result" tabindex="-1" id="analogues-eu"><small class="audit-stamp">事後查核 · 2026-12-02 00:55:54 UTC</small><h3>歐元區 · 48.8</h3><p>起迄收盤已查核的配對有 32 組。其中與 48.8 分相差五分以內、且期間不重疊的類比有 1 組。 唯一一次實際報酬為 2026-10-30 → 2026-11-27 · -0.69%。一個行情段無法估計平均值的信賴區間。</p><p>本次逐日比對歐元計價的 SX5E 價格指數。 <a href="https://stoxx.com/index/sx5e/">STOXX 官方指數走勢</a></p><details><summary>上一次查核 · 2026-12-02 00:23:06 UTC</summary><p>起迄收盤已查核的配對有 2 組。其中與 48.8 分相差五分以內、且期間不重疊的類比有 1 組。 唯一一次實際報酬為 2026-10-30 → 2026-11-27 · -0.69%。一個行情段無法估計平均值的信賴區間。</p></details><a href="tw.html?market=eu#stats">回到這個市場</a></section>
+<h2>第一筆前瞻觀測</h2><p>美股收盤後留存於 2026-12-01 22:52:49 UTC · SPY</p>
+<table><thead><tr><th>原權重</th><th>等權</th><th>往等權收縮一半</th></tr></thead><tbody><tr><td>57.7</td><td>52.1</td><td>54.9</td></tr></tbody></table>
+<p>三組使用同一份輸入。第 20 個交易日是 2026-12-30。五個市場已到期的前瞻觀測共 0 筆。台日韓回應缺收盤值，歐洲回應缺幣別。這筆研究觀測單獨留存，首頁仍顯示原有發布版本。</p>
+<h2>台、日、韓收盤後，三組模型各打幾分？</h2>
+<p>這項前瞻研究分別取用證交所、日經及韓國交易所經 ECOS 發布的收盤指數。以日本為例，首頁封存東京 10:42 的 19.3 分，收盤後用原權重得到 39.2 分。這項研究登記收盤後的讀數，三筆 20 日結果都還沒到期。</p>
+<div class="scrolltable" tabindex="0" role="region" aria-label="前瞻登記"><table><thead><tr><th>市場</th><th>交易日</th><th>原權重</th><th>等權</th><th>各半</th><th>預計到期日</th></tr></thead><tbody><tr><th scope="row">台灣</th><td>2026-12-01</td><td>31.9</td><td>47.1</td><td>39.5</td><td>2026-12-30</td></tr><tr><th scope="row">日本</th><td>2026-12-01</td><td>39.2</td><td>52.7</td><td>45.9</td><td>2026-12-29</td></tr><tr><th scope="row">韓國</th><td>2026-12-01</td><td>25.2</td><td>25.5</td><td>25.3</td><td>2026-12-30</td></tr></tbody></table></div>
+<h2>歷史上，低分後的報酬穩定高於高分嗎？</h2>
+<p>每列用較早資料定出高低分界，再看下一段期間的 20 日報酬。逆向假說預期等級相關為負、低分組減高分組的平均報酬差為正。報酬差以百分點計，括號內為移動區塊自助法的 95% 信賴區間。相鄰報酬區間會重疊，表內樣本數是配對數。原多年度回測另留最後 20% 的觀測。上方的逐日核價則是事後查核。</p>
+<div class="scrolltable" tabindex="0" role="region" aria-label="五市場歷史回測"><table><thead><tr><th>市場</th><th>驗證期</th><th>組數</th><th>有號 IC [95%]</th><th>報酬差 [95%]</th></tr></thead><tbody><tr><th scope="row">美國</th><td>2018-07-27 – 2021-01-26</td><td>609</td><td>-0.314 [-0.533, -0.112]</td><td>+2.75 [+0.16, +14.71]</td></tr><tr><th scope="row">美國</th><td>2021-01-27 – 2023-07-27</td><td>609</td><td>+0.006 [-0.286, +0.258]</td><td>-0.37 [-3.03, +2.39]</td></tr><tr><th scope="row">台灣</th><td>2018-07-18 – 2021-01-14</td><td>571</td><td>-0.258 [-0.558, +0.022]</td><td>+2.31 [-2.45, +10.62]</td></tr><tr><th scope="row">台灣</th><td>2021-01-15 – 2023-07-24</td><td>566</td><td>-0.051 [-0.321, +0.187]</td><td>+0.31 [-4.39, +5.58]</td></tr><tr><th scope="row">日本</th><td>2018-01-23 – 2020-09-18</td><td>628</td><td>-0.307 [-0.509, -0.085]</td><td>+3.75 [-0.92, +8.07]</td></tr><tr><th scope="row">日本</th><td>2020-09-23 – 2023-05-18</td><td>628</td><td>-0.266 [-0.516, -0.048]</td><td>+2.84 [-0.13, +6.66]</td></tr><tr><th scope="row">韓國</th><td>2018-01-12 – 2020-09-08</td><td>634</td><td>-0.325 [-0.535, -0.134]</td><td>+4.41 [-0.48, +13.32]</td></tr><tr><th scope="row">韓國</th><td>2020-09-09 – 2023-05-02</td><td>629</td><td>+0.036 [-0.227, +0.272]</td><td>-0.83 [-5.10, +3.04]</td></tr><tr><th scope="row">歐元區</th><td>2018-01-29 – 2020-09-23</td><td>630</td><td>-0.216 [-0.442, -0.036]</td><td>+2.08 [-0.73, +5.28]</td></tr><tr><th scope="row">歐元區</th><td>2020-09-24 – 2023-05-16</td><td>639</td><td>+0.060 [-0.209, +0.277]</td><td>-0.82 [-4.11, +2.90]</td></tr></tbody></table></div>
+<p>歷史回測比較低、高情緒分數之後 20 個交易日的報酬。美股的組間差異在兩期方向相反，台股兩期的區間都包含零。目前沿用原權重。</p><p><a href="tw.html">回到市場觀測</a></p></main></body></html>

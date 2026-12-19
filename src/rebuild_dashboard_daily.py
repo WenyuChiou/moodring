@@ -209,4 +209,16 @@ def main():
 
 
 if __name__ == '__main__':
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description='Legacy mutable dashboard rebuild (candidate publication does not use this)')
+    parser.add_argument(
+        '--allow-legacy-output', action='store_true',
+        help='Explicitly authorize writes to mutable data/ and docs/data legacy files')
+    cli_args = parser.parse_args()
+    if not cli_args.allow_legacy_output:
+        parser.error(
+            'legacy rebuild is disabled by default; use src/daily_update.py for '
+            'transactional candidate publication')
     main()

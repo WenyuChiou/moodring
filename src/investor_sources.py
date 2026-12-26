@@ -215,6 +215,25 @@ def twse(raw, family, expected):
     return {expected: net}
 
 
+def taifex_api(raw):
+    """TAIFEX TXO contracts. The quoted put/call ratio checks both volumes."""
+    rows = json.loads(raw)
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("missing TAIFEX data")
+    out = {}
+    for row in rows:
+        if not re.fullmatch(r"[0-9]{8}", row["Date"]):
+            raise ValueError("invalid TAIFEX date")
+        day = datetime.strptime(row["Date"], "%Y%m%d").date()
+        puts, calls = number(row["PutVolume"]), number(row["CallVolume"])
+        ratio = number(row["PutCallVolumeRatio%"])
+        if (not puts.is_integer() or not calls.is_integer() or calls <= 0 or puts < 0
+                or abs(100 * puts / calls - ratio) > .011):
+            raise ValueError("TAIFEX put/call mismatch")
+        put(out, day, 100 * puts / (puts + calls))
+    return out
+
+
 def taifex(raw):
     page = BeautifulSoup(raw, "html.parser", from_encoding="utf-8")
     out = {}

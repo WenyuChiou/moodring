@@ -402,6 +402,39 @@ function labNumber(parent,label,value){
   cell.append(make("span",label),make("b",value));
   parent.append(cell);
 }
+function renderNewsStudy(study){
+  const box=byId("news-study");
+  if(!box || !Number.isInteger(study?.n) || study.n<1 || !Number.isInteger(study.events) ||
+     study.events<0 || study.events>study.n || ![study.terminal,study.risk].every(pair=>
+       num(pair?.control) && num(pair.model) && typeof pair.research_pass==="boolean"))return;
+  const returns=byId("news-return"), risk=byId("news-risk"), result=byId("news-result");
+  const n=study.n.toLocaleString(zh?"zh-TW":"en");
+  function show(isRisk){
+    returns.setAttribute("aria-pressed",String(!isRisk));
+    risk.setAttribute("aria-pressed",String(isRisk));
+    const pair=isRisk?study.risk:study.terminal, digits=isRisk?4:2;
+    const numbers=make("div","");
+    numbers.className="lab-numbers";
+    labNumber(numbers,t("Price only","只看價格"),pair.control.toFixed(digits));
+    labNumber(numbers,t("Price + news","加入新聞"),pair.model.toFixed(digits));
+    const unit=isRisk?t("Brier score","風險預測誤差（Brier）"):
+      t("Mean absolute error in percentage points","平均絕對誤差（百分點）");
+    const verdict=pair.research_pass?t("Passed the historical test","通過歷史檢驗"):
+      t("No reliable improvement from news","加入新聞後，未見穩定改善");
+    const caption=isRisk?
+      t("In "+study.events+" of "+n+" overlapping windows, a close fell at least 5% below entry within 20 sessions.",
+        n+" 個重疊區間中，有 "+study.events+" 個在進場後 20 日內，收盤價曾比進場價低至少 5%。"):
+      t(n+" overlapping windows from entry at the next close to 20 sessions later.",
+        n+" 個重疊區間，從次日收盤算到 20 個交易日後。");
+    result.replaceChildren(make("small",unit+t(" · lower is better"," · 越低越準")),numbers,
+      make("strong",verdict),make("small",caption),make("small",t("Historical tests · ","歷史檢驗 · ")+
+        study.start.slice(0,7)+" – "+study.end.slice(0,7)));
+  }
+  returns.onclick=()=>show(false);
+  risk.onclick=()=>show(true);
+  show(false);
+  box.hidden=false;
+}
 function renderLab(m,report){
   const current=report?.current, sample=current?.sample, cards=report?.cards;
   if(!sample || current.as_of!==m.observed_date || !Array.isArray(cards) || cards.length<3 ||
@@ -1224,6 +1257,7 @@ async function load(){
         renderPrediction(market,validation.price_study?.[key],validation);
         renderRetail(market,null,extension?.behavior?.[key]);
         renderLab(market,validation.heat?.markets?.[key]);
+        renderNewsStudy(validation.news?.[key]);
       }else if(extension?.local_research_sha256){
         optionalJSON("data/local-research.json").then(overlay=>{
           const research=overlay?.version===p.version && overlay.research?.schema_version===1?overlay.research:null;

@@ -113,6 +113,15 @@
               <summary><i data-icon="target"></i>20 日報酬檢驗 <span id="verdict"></span></summary>
               <div id="comparison"></div>
             </details>
+            <details id="news-study" class="quiet-details" hidden>
+              <summary><i data-icon="globe"></i>新聞能改善預測嗎？</summary>
+              <div class="lab-choices" role="group" aria-label="選擇歷史檢驗項目">
+                <button type="button" id="news-return" aria-controls="news-result">20 日報酬</button>
+                <button type="button" id="news-risk" aria-controls="news-result">下跌風險</button>
+              </div>
+              <div id="news-result" role="status" aria-atomic="true"></div>
+              <a class="source-note" href="https://github.com/WenyuChiou/moodring/blob/main/reports/semantic-data.md" data-icon="external">檢驗方法與五市場結果</a>
+            </details>
             <details id="retail-details" class="quiet-details">
               <summary><i data-icon="people"></i>散戶動向</summary>
               <div id="retail-brief" aria-live="polite">讀取中…</div>

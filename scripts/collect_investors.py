@@ -1,4 +1,4 @@
-"""Fetch 20 dated observations independently. No edits to market scores or trading ledger."""
+"""Collect investor and news observations separately from live prices and scores."""
 from __future__ import annotations
 
 import argparse
@@ -11,18 +11,21 @@ import os
 from pathlib import Path
 import re
 from time import sleep
+from threading import Lock
 
 import requests
 
 from src import investor_sources as src
+from src import news_sources as news
 
 MARKETS = ("us", "tw", "jp", "kr", "eu")
 FIELDS = ("position", "options", "flow", "survey")
-KEYS = tuple(m+"-"+f for m in MARKETS for f in FIELDS)
+KEYS = (*[m+"-"+f for m in MARKETS for f in FIELDS], *news.LABELS)
 # Days from observation period end. A failed request never refreshes the timestamp.
 AGE = {"us": (58, 6, 8, 13), "tw": (8, 8, 8, 48), "jp": (16, 8, 17, 48),
        "kr": (10, 8, 8, 48), "eu": (215, 6, 215, 48)}
 SOURCE = {
+    **news.LABELS,
     "us-position": "FINRA customer margin debt USD million",
     "us-options": "Cboe VIX close",
     "us-flow": "iShares IVV shares outstanding change pct",
@@ -72,6 +75,8 @@ def download(url):
 
 
 def series(key, asof, get):
+    if key in news.LABELS:
+        return news.latest(key, asof, get)
     market, kind = key.split("-")
     if market == "us":
         if kind == "survey":
@@ -103,8 +108,12 @@ def series(key, asof, get):
                 raise ValueError("NCU survey and publication month disagree")
             return data
         if kind == "options":
-            return src.taifex(get("https://www.taifex.com.tw/cht/3/pcRatio?"
-                                  f"queryStartDate={asof-timedelta(days=15):%Y/%m/%d}&queryEndDate={asof:%Y/%m/%d}"))
+            try:
+                raw = get("https://openapi.taifex.com.tw/v1/PutCallRatio")
+            except (requests.RequestException, ValueError):
+                return src.taifex(get("https://www.taifex.com.tw/cht/3/pcRatio?"
+                                      f"queryStartDate={asof-timedelta(days=15):%Y/%m/%d}&queryEndDate={asof:%Y/%m/%d}"))
+            return src.taifex_api(raw)
         from src.market_sessions import get_calendar
         days = get_calendar("XTAI").valid_days(asof-timedelta(days=15), asof)
         path = "marginTrading/MI_MARGN" if kind == "position" else "fund/BFI82U"
@@ -193,10 +202,22 @@ def retain(ledger, key, row, now):
 
 
 def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
+    # All five countries must refer to the same monthly file in this run.
+    shared = {}
+    lock = Lock()
+
+    def retrieve(url):
+        if url != news.MONTHLY:
+            return fetch(url)
+        with lock:
+            if url not in shared:
+                shared[url] = fetch(url)
+            return shared[url]
+
     def attempt(key):
         for i in range(2):
             try:
-                return read_one(key, clock().date(), fetch), None
+                return read_one(key, clock().date(), retrieve), None
             except Exception as error:
                 # Isolate failures across markets. Only whitelisted reasons go to CI logs.
                 problem = type(error).__name__
@@ -216,7 +237,7 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
             event = retain(ledger, key, row, now) if row is not None else "failed"
             last = max(ledger.get(key, {}), default=None)
             m, family = key.split("-")
-            limit = AGE[m][FIELDS.index(family)]
+            limit = news.LIMITS[key] if key in news.LABELS else AGE[m][FIELDS.index(family)]
             age = max(0, (now.date() - date.fromisoformat(last)).days) if last else None
             status = "failed" if error or event == "regressed" else ("stale" if age > limit else "current")
             fallback = None
@@ -226,6 +247,8 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
                     fallback = "FinMind"
                 if "quantral.com" in url:
                     fallback = "Quantral"
+                if "www.taifex.com.tw" in url:
+                    fallback = "TAIFEX HTML"
             checks[key] = dict(status=status, period=last, age_days=age, limit=limit, fallback=fallback,
                                checked_at=now.isoformat(), event=event, error=error, series=SOURCE[key])
     return checks

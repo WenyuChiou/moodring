@@ -104,6 +104,23 @@ def load(path, default=None):
     return json.loads(path.read_bytes())
 
 
+def news_evidence():
+    """Ship just the prespecified joint comparison, with no daily recommendations."""
+    raw = (ROOT / "reports/semantic-study.json").read_bytes().replace(b"\r\n", b"\n")
+    if sha(raw) != "5f9aa60a627cd6ef415aa74912eacda9f64398022fe4b075ae6648ecd4fb7a3e":
+        raise ValueError("Unverified news study")
+    report = json.loads(raw)
+    public = {}
+    for code in MARKETS:
+        sample = report["markets"][code]["joint"]
+        row = {k: sample[k] for k in ("n", "start", "end")}
+        for outcome in ("terminal", "risk"):
+            row[outcome] = {k: sample[outcome][k] for k in ("control", "model", "research_pass")}
+        row["events"] = sample["risk"]["events"]
+        public[code] = row
+    return public
+
+
 def parse_time(value):
     try:
         converted = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
@@ -644,6 +661,7 @@ def build_site(state_dir: Path, output_dir: Path, history_csv: Path | None = Non
                                        start=FIRST_SESSION, comparison=load(ROOT / "reports/terminal.json"))
         heat = load_report()
         v1["public_validation"]["heat"] = heat
+        v1["public_validation"]["news"] = news_evidence()
         for code, report in heat["markets"].items():
             report["current"] = live_scenario(report, original["markets"][code])
     elif (state_dir / LOCAL_RESEARCH_SWITCH).is_file():

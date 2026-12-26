@@ -1,0 +1,1106 @@
+{
+  "gpr_vintages_2021.tar.xz": {
+    "url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2021.tar.xz",
+    "final_url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2021.tar.xz",
+    "status": 200,
+    "received": "2026-12-26T04:08:25.423223+00:00",
+    "sha256": "5abb21febc8b38e46b9e299b2efdd082e44411b7b691b989dc034607029d9167",
+    "size": 689544
+  },
+  "gpr_vintages_2022.tar.xz": {
+    "url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2022.tar.xz",
+    "final_url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2022.tar.xz",
+    "status": 200,
+    "received": "2026-12-26T04:08:26.927070+00:00",
+    "sha256": "13287bad56843ffe450e668127d4246d390c983043a1aecc1bb087b3f8795051",
+    "size": 5347736
+  },
+  "gpr_vintages_2023.tar.xz": {
+    "url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2023.tar.xz",
+    "final_url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2023.tar.xz",
+    "status": 200,
+    "received": "2026-12-26T04:08:33.055899+00:00",
+    "sha256": "b41f977ce67c9a9ee675f1a61e3e12b85bfa14dbf4e1924474f5a2c12a971282",
+    "size": 4220152
+  },
+  "gpr_vintages_2024.tar.xz": {
+    "url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2024.tar.xz",
+    "final_url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2024.tar.xz",
+    "status": 200,
+    "received": "2026-12-26T04:08:38.624588+00:00",
+    "sha256": "a195d86e171c700bd8eb16efbbad06829527cd7a1823cc85d99d1f5bf6fb8458",
+    "size": 3009080
+  },
+  "gpr_vintages_2025.tar.xz": {
+    "url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2025.tar.xz",
+    "final_url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2025.tar.xz",
+    "status": 200,
+    "received": "2026-12-26T04:08:47.369731+00:00",
+    "sha256": "c2bd095af32100b3a1e60260ea8039178b419b2118bf64edceec36c83fda2590",
+    "size": 2775180
+  },
+  "gpr_vintages_2026.tar.xz": {
+    "url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2026.tar.xz",
+    "final_url": "https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/master/gpr_archive_files/gpr_vintages_2026.tar.xz",
+    "status": 200,
+    "received": "2026-12-26T04:08:56.443677+00:00",
+    "sha256": "bfccb29f99948a9ede3fc2e27059a1e440a3cf196f98aee2aa2c8d4c3c1c7f45",
+    "size": 2745792
+  },
+  "fr_fixed": {
+    "url": "https://www.frbsf.org/wp-content/uploads/news_sentiment_data.xlsx",
+    "final_url": "https://www.frbsf.org/wp-content/uploads/news_sentiment_data.xlsx",
+    "status": 200,
+    "received": "2026-12-26T04:06:36.928241+00:00",
+    "sha256": "1306bfa5af5af3b28220fe15a6b0d027bad86f135e6253f35cbbf9146245861f",
+    "size": 420091
+  },
+  "wiki-2016-01": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:34.748863+00:00",
+    "sha256": "1b2188de88767ce6964f1f6efe34cf937ad431ad1682b24773f1ba967ecf467c",
+    "size": 603156
+  },
+  "wiki-2016-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:36.879822+00:00",
+    "sha256": "2842b54af37f5920d6c08a37e3905e04a417033e3cac75a312eea860f884e562",
+    "size": 690685
+  },
+  "wiki-2016-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:38.542689+00:00",
+    "sha256": "499ba0a415e3c1407060fd441119b10953b34f2824e7faa668e979476d8b15cf",
+    "size": 866066
+  },
+  "wiki-2016-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:40.375996+00:00",
+    "sha256": "577ede946877ac8747ea7efe2bc6383622a7cac1ea4df1640c368116abbebfa2",
+    "size": 932263
+  },
+  "wiki-2016-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:41.977443+00:00",
+    "sha256": "00b17c3f6f41c80f984299180ddb3f1a78e9eeb00f366b592fb2e66f662424fe",
+    "size": 680226
+  },
+  "wiki-2016-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:43.476569+00:00",
+    "sha256": "edc47bb5de84d0787d77315b3f367fb6edf80ae3e08c83926f02054cc0d2891b",
+    "size": 675102
+  },
+  "wiki-2016-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:45.023142+00:00",
+    "sha256": "6239b5ccadc39989ce2a4a97bc0544e530a3635a10dd974fa00591f4f2aaae4d",
+    "size": 646040
+  },
+  "wiki-2016-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:46.608145+00:00",
+    "sha256": "54dabfd5c3e9a36279181143f163ec99cf6f11c4267af966cbf3ac0b222f6d6d",
+    "size": 513736
+  },
+  "wiki-2016-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:48.161403+00:00",
+    "sha256": "b1a82412e310204dc64cfab1a546d50d156163bbf3968fc3cca5be3a1fef0e5f",
+    "size": 537915
+  },
+  "wiki-2016-10": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:49.691458+00:00",
+    "sha256": "62257756cbe45c1df590ba5dce0f8f980f91efb1000edd28c142c21b2bdd8eef",
+    "size": 556481
+  },
+  "wiki-2016-11": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:51.211812+00:00",
+    "sha256": "d4381660796fe5a8b7986cc2f5484250d4305843316ee3bd6d5cb5945ffb185a",
+    "size": 581960
+  },
+  "wiki-2016-12": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2016",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2016",
+    "status": 200,
+    "received": "2026-12-26T04:06:52.751767+00:00",
+    "sha256": "54467f99ef2e280fa3caa3f3f9b52fa1ed8da11daecbd52a2e1ddcaf8b72f857",
+    "size": 566246
+  },
+  "wiki-2017-01": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2017",
+    "status": 200,
+    "received": "2026-12-26T04:06:54.274613+00:00",
+    "sha256": "d429b865d5d518c0ea182393ce260df34b52ffc7285d14d3f81dce899f504753",
+    "size": 522941
+  },
+  "wiki-2017-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2017",
+    "status": 200,
+    "received": "2026-12-26T04:06:55.789682+00:00",
+    "sha256": "748c105450bd546cf0b17e14a749c779e02ee0bef67ff2a08732aae9ed8ee923",
+    "size": 520108
+  },
+  "wiki-2017-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2017",
+    "status": 200,
+    "received": "2026-12-26T04:06:57.304634+00:00",
+    "sha256": "f43fa1bb0e33abd4753adeafbbe8ee0dedb1f1e01adf51fed5365e2c6b2b4967",
+    "size": 468618
+  },
+  "wiki-2017-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2017",
+    "status": 200,
+    "received": "2026-12-26T04:06:58.837179+00:00",
+    "sha256": "2abd647f77a42a1dba4dc25f255b70757409e94635a695e1904fcf73b0fb171f",
+    "size": 546405
+  },
+  "wiki-2017-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2017",
+    "status": 200,
+    "received": "2026-12-26T04:07:00.342279+00:00",
+    "sha256": "12b8578f93a22612f38bd9e13a74d391658ce218bd4e607354fa199ff034a105",
+    "size": 528929
+  },
+  "wiki-2017-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2017",
+    "status": 200,
+    "received": "2026-12-26T04:07:01.862114+00:00",
+    "sha256": "c950bd9427947f424fc60a0e3a9c748a05d1259ef1b573e177b7d6da6f6c3297",
+    "size": 555992
+  },
+  "wiki-2017-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2017",
+    "status": 200,
+    "received": "2026-12-26T04:07:03.376719+00:00",
+    "sha256": "b653e7a9b6bd850fe32a06b5cee668a33cb5a3c6d1be165dd59fb4e151ad91fc",
+    "size": 537487
+  },
+  "wiki-2017-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2017",
+    "status": 200,
+    "received": "2026-12-26T04:07:04.859501+00:00",
+    "sha256": "db873712e078647a0576cd1cbf22b65d2154a031ab5a756fab63445295374ef1",
+    "size": 531941
+  },
+  "wiki-2017-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2017",
+    "status": 200,
+    "received": "2026-12-26T04:07:06.409965+00:00",
+    "sha256": "e9cd90907df10b589d191c9925be8eb12f4a96ecb63e84ee54da39fa48264544",
+    "size": 553287
+  },
+  "wiki-2017-10": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2017",
+    "status": 200,
+    "received": "2026-12-26T04:07:07.966582+00:00",
+    "sha256": "4592459be15cb5f7780216db29cc7ab52c799d8d49c5c99230d3bb606a4038f6",
+    "size": 524245
+  },
+  "wiki-2017-11": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2017",
+    "status": 200,
+    "received": "2026-12-26T04:07:09.792893+00:00",
+    "sha256": "6b4a1b4959cf20a4af79029005b8f89cd7d06b4b0223532cb970002201ee9419",
+    "size": 442321
+  },
+  "wiki-2017-12": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2017",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2017",
+    "status": 200,
+    "received": "2026-12-26T04:07:11.296844+00:00",
+    "sha256": "44ea8ddeb287979c451c7afa66e5ebe8202495e58a9e57d5330bbd8ec1cd54af",
+    "size": 548932
+  },
+  "wiki-2018-01": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:12.842068+00:00",
+    "sha256": "fee99252a79bd6ac810935a1d63c9a3fe45ee0d0ed23c9a7534129b069dcba98",
+    "size": 582628
+  },
+  "wiki-2018-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:14.355482+00:00",
+    "sha256": "6f5f03c27fdc216809c4c0de6c3e45ce7edde85c60fcfb734b3e7b6d3c63ac09",
+    "size": 486825
+  },
+  "wiki-2018-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:15.916878+00:00",
+    "sha256": "81b9062aca5c0428beb64b510a4efcb233154bfbb3faafb7874c8855264e0889",
+    "size": 717238
+  },
+  "wiki-2018-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:17.498376+00:00",
+    "sha256": "149ae662b95d7a5029aa98f4a57a40e1e8a50f1ac0586df71333e5e95eb09720",
+    "size": 960602
+  },
+  "wiki-2018-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:19.059372+00:00",
+    "sha256": "524b2701fe99b3a11eff8655ab9a2b48bec950534fe5109727674af261e999c3",
+    "size": 607889
+  },
+  "wiki-2018-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:20.610615+00:00",
+    "sha256": "0be2744d31c2d188be3cf90fc0c8c224486ae5786e3780e36c8f44cd42297347",
+    "size": 521634
+  },
+  "wiki-2018-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:22.152073+00:00",
+    "sha256": "b2574543a4078123864cd947415925c6a7288dc0707adfac8c7cc7306d6f8b8e",
+    "size": 466976
+  },
+  "wiki-2018-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:23.686449+00:00",
+    "sha256": "cb48fcd3a2f62e6fddb9a6ebd75e4fd8cc9ad25ee74814d50ee05e8365544100",
+    "size": 522211
+  },
+  "wiki-2018-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:25.243812+00:00",
+    "sha256": "0c0fc33200db481118a5e500ac555ad8599c0aeb17490639dfe99c22b85b4675",
+    "size": 527643
+  },
+  "wiki-2018-10": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:26.764826+00:00",
+    "sha256": "23dd6202e5a387dcacff52dc7e8505b9358874ce5c220bc8b9531707cf709aef",
+    "size": 480734
+  },
+  "wiki-2018-11": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:28.337790+00:00",
+    "sha256": "ab5c7431abac2eacbf3e26e298621c3b8595de475b61532c298d43946fa604ec",
+    "size": 509103
+  },
+  "wiki-2018-12": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2018",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2018",
+    "status": 200,
+    "received": "2026-12-26T04:07:29.946465+00:00",
+    "sha256": "87195a784fa3ca0b189359e65dd8fdb8bf8b3df57af1bcb72522fb148b747847",
+    "size": 431957
+  },
+  "wiki-2019-01": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:31.501240+00:00",
+    "sha256": "7052d2688266db7b2f7d5e1940ea53c357def35dcb10946d252d7b4252f7485d",
+    "size": 484651
+  },
+  "wiki-2019-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:33.006729+00:00",
+    "sha256": "18ff2a52eac2334c3b6e91ddd5bae9a666c77e307399b6ef2118bd0c7b0fd51d",
+    "size": 497144
+  },
+  "wiki-2019-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:34.483362+00:00",
+    "sha256": "5a0c7e88896c3f0118f1aea38144cd2e5e86481368249e110bb561d7f05b045d",
+    "size": 499073
+  },
+  "wiki-2019-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:36.001195+00:00",
+    "sha256": "d4d0e39756cafc256ca293973ae5736a4759e5d457dcf80ccf0149bb1bd1d3ca",
+    "size": 452474
+  },
+  "wiki-2019-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:37.571904+00:00",
+    "sha256": "88ad7abc4fa6d0f462a15a90439920051698c1c8e580efb96c99060950a2a37f",
+    "size": 550034
+  },
+  "wiki-2019-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:39.140458+00:00",
+    "sha256": "b4ddba29e29a56e2a9ed24f67840ae44fa8b77ced5376d431af1c9315f3fad9b",
+    "size": 541716
+  },
+  "wiki-2019-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:40.663282+00:00",
+    "sha256": "52fb551dff5c4927a2e3964d4a13bd26096f2cbb5b966fae20c720446fa5f5e5",
+    "size": 455749
+  },
+  "wiki-2019-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:42.235413+00:00",
+    "sha256": "7bc1e7311e653b86a3973d1ef280a8598b6141b97c216b8dc9ee5e63f4747bc2",
+    "size": 508029
+  },
+  "wiki-2019-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:43.785615+00:00",
+    "sha256": "d1a6e60d6de61cb9cd6d20a95d3bab4bc223e0007f04d1cd547eeee1997876cd",
+    "size": 588618
+  },
+  "wiki-2019-10": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:45.354801+00:00",
+    "sha256": "107bc5fd0dd46f346e977f13fa9068380f7eb755bdba8bd603cf0a9fae0565db",
+    "size": 654809
+  },
+  "wiki-2019-11": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:46.919125+00:00",
+    "sha256": "1b8634fcd55100b94c6b0f8e3846335d62bda60fdebae8cd281f0a220ce283ca",
+    "size": 587869
+  },
+  "wiki-2019-12": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2019",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2019",
+    "status": 200,
+    "received": "2026-12-26T04:07:48.527032+00:00",
+    "sha256": "412f118c3a7eb0fdfeced513c73f96a810336d08c5efdc806d55e8c3bf83bc14",
+    "size": 539986
+  },
+  "wiki-2020-01": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2020",
+    "status": 200,
+    "received": "2026-12-26T04:07:50.067534+00:00",
+    "sha256": "79cf376e605314bc30507c89e3635c1ee9c3dc23e65ebf672e2963c39eb66d45",
+    "size": 637393
+  },
+  "wiki-2020-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2020",
+    "status": 200,
+    "received": "2026-12-26T04:07:51.582128+00:00",
+    "sha256": "a6169e625d1ec9931c8fbc82f32506d0530783ab544cc6e09fb819a252f79b3c",
+    "size": 682456
+  },
+  "wiki-2020-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2020",
+    "status": 200,
+    "received": "2026-12-26T04:07:53.147712+00:00",
+    "sha256": "6f20140cf72587b0feae2497cb647efc0cbdea3552c8253d39c18fafb1b401a7",
+    "size": 1101478
+  },
+  "wiki-2020-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2020",
+    "status": 200,
+    "received": "2026-12-26T04:07:54.815856+00:00",
+    "sha256": "ac501736001e723950c7cd7813445a64e37584ee296af113464ad653457e1ce9",
+    "size": 616212
+  },
+  "wiki-2020-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2020",
+    "status": 200,
+    "received": "2026-12-26T04:07:56.329262+00:00",
+    "sha256": "cf4eaae8ee8adfbd9ba75d7441e0d0bd132e213fa34c5091f38d53e5207906cc",
+    "size": 594627
+  },
+  "wiki-2020-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2020",
+    "status": 200,
+    "received": "2026-12-26T04:07:57.853753+00:00",
+    "sha256": "017961ece8b9b363e2c9aa5e3a24d0a5574d6836c293624f9a1329e85dc18038",
+    "size": 649850
+  },
+  "wiki-2020-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2020",
+    "status": 200,
+    "received": "2026-12-26T04:07:59.381978+00:00",
+    "sha256": "46eee47cfe85e95120fae609d5850319b540abefe9915eb70707b078d1a7ac94",
+    "size": 858861
+  },
+  "wiki-2020-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2020",
+    "status": 200,
+    "received": "2026-12-26T04:08:00.940748+00:00",
+    "sha256": "31c8d41c9d19c731f3c50bd398acdff4b716486cdee732241553e62d591be520",
+    "size": 1034235
+  },
+  "wiki-2020-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2020",
+    "status": 200,
+    "received": "2026-12-26T04:08:02.481763+00:00",
+    "sha256": "1ff908e48e9794898e1c9b553fa9d063fb05fe7ddfb062e90e86b69d2f8b0e43",
+    "size": 852213
+  },
+  "wiki-2020-10": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2020",
+    "status": 200,
+    "received": "2026-12-26T04:08:04.056317+00:00",
+    "sha256": "80db68ef1a10f67e33d8efd0764188e76b7e69aff71204a20e56e61a26a89d8c",
+    "size": 1138804
+  },
+  "wiki-2020-11": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2020",
+    "status": 200,
+    "received": "2026-12-26T04:08:05.786050+00:00",
+    "sha256": "d76552693c251ce58b9d1c34f9d62bf1afc86905263b17da5ea804df7e3b784d",
+    "size": 1101719
+  },
+  "wiki-2020-12": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2020",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2020",
+    "status": 200,
+    "received": "2026-12-26T04:08:07.318736+00:00",
+    "sha256": "6f41e3b69f918b26dcb5fdf75ed00c662949ba3ec08dbee3c2af1423df5eb748",
+    "size": 1121259
+  },
+  "wiki-2021-01": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:08.912850+00:00",
+    "sha256": "87f8d9ecb1d2765e764787ea48d1d952ecc51336b91aa6f0b09d9a6745b30eaf",
+    "size": 1224752
+  },
+  "wiki-2021-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:10.494029+00:00",
+    "sha256": "527b037f929378394270edfadd374ebeabd1a6a6447a741f6790d76dec005679",
+    "size": 1022581
+  },
+  "wiki-2021-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:12.037671+00:00",
+    "sha256": "fc47c60ed490ed08d3591d56460475846ea14c233e66b041aa011bf09911644a",
+    "size": 982016
+  },
+  "wiki-2021-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:13.599675+00:00",
+    "sha256": "54e474132bbd77d947770d49de9e4f1b251cb196b50c27587d866dd372640f09",
+    "size": 976219
+  },
+  "wiki-2021-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:15.149696+00:00",
+    "sha256": "a854fc47de690423b0c6e2b8b66d1590067b2c8c8713323ff5245c64d8fa2142",
+    "size": 1006293
+  },
+  "wiki-2021-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:16.785814+00:00",
+    "sha256": "50be6274ddb8237f0ef0813db2b39ffc9ab7e95ee889ca55c15a63d91c809ca6",
+    "size": 942643
+  },
+  "wiki-2021-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:18.324395+00:00",
+    "sha256": "10f5487b046c3da9b041bfeccd3d36942dc0974a36e236fd576e5715a379e7fd",
+    "size": 1017600
+  },
+  "wiki-2021-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:19.962141+00:00",
+    "sha256": "6baa5b32448860a78d8c7a3b041f6bd8ce823e0bba1ca6e78ec4b8741140ec4d",
+    "size": 1051129
+  },
+  "wiki-2021-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:21.546263+00:00",
+    "sha256": "3b8cab428410b098de5138dd83fe134407e8fd3147b88c1f94a971d828f51e54",
+    "size": 954563
+  },
+  "wiki-2021-10": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:23.138009+00:00",
+    "sha256": "f5d1a12952ecad0cb572e17888eafb413328403f1362dd2615229830871191e3",
+    "size": 871600
+  },
+  "wiki-2021-11": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:24.673699+00:00",
+    "sha256": "c72b6b1f9def46fa3b06cec0c59c6a999bcc0e0ee7e7ab0b57dae5fcb60534ea",
+    "size": 769515
+  },
+  "wiki-2021-12": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2021",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2021",
+    "status": 200,
+    "received": "2026-12-26T04:08:26.249310+00:00",
+    "sha256": "d238fee23b2ad53b6d627dc34ea2873ef0c1c6c2b7ba671072a5ae4ac1acc154",
+    "size": 769950
+  },
+  "wiki": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2022",
+    "status": 200,
+    "received": "2026-12-26T04:05:38.069759+00:00",
+    "sha256": "1b00a0fac2ee2058567cb98166d9bba4a751cba5aa3515441753a86163e6800b",
+    "size": 699567
+  },
+  "wiki-2022-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:27.857650+00:00",
+    "sha256": "eaf6fa9cc51f0e004afa658587b94f1b5cee27c733e5d0351ce86063f6a677e9",
+    "size": 788996
+  },
+  "wiki-2022-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:29.434648+00:00",
+    "sha256": "449e566ab12dd3e97f86d6921d2b7592c98947095150c47c1261708d73f6efd1",
+    "size": 981416
+  },
+  "wiki-2022-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:31.022764+00:00",
+    "sha256": "b43a2f1293da1ea52ee9ba38a163413ea91e9f9af14505af1d8968ac851eb47c",
+    "size": 737310
+  },
+  "wiki-2022-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:32.694361+00:00",
+    "sha256": "5afdc2de2b4c582f3e0268447b3fc49d81c29447aa925c2e381656fff997774f",
+    "size": 704556
+  },
+  "wiki-2022-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:34.287128+00:00",
+    "sha256": "4a71d74a93bbf72aa8cc261d07f1079bc0ad3713fcb13f8a21f46cfe69b2d3b0",
+    "size": 732913
+  },
+  "wiki-2022-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:35.859390+00:00",
+    "sha256": "5dd44093c857160231f8e2ee8322bddc0a7ae7ac6c10167391be4dbc58da03cb",
+    "size": 710210
+  },
+  "wiki-2022-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:37.466571+00:00",
+    "sha256": "2c37804ff538dac6a16c3ca8624623c631e5af33105f8b7bb006da489d28ec65",
+    "size": 552617
+  },
+  "wiki-2022-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:39.036472+00:00",
+    "sha256": "042fe3fe3c5222d1a34c86fe06829780b78d940f5e1a8a420733bb6d72404ec7",
+    "size": 580239
+  },
+  "wiki-2022-10": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:40.578894+00:00",
+    "sha256": "fac801623ab1947a119525c22a71fb84a66863bd5af70e15b296d98e7f09f000",
+    "size": 630711
+  },
+  "wiki-2022-11": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:42.261319+00:00",
+    "sha256": "25469a582aae562cf160faa5fa5e8b0d24b5c466e54808fcaf94f311b951f150",
+    "size": 549258
+  },
+  "wiki-2022-12": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2022",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2022",
+    "status": 200,
+    "received": "2026-12-26T04:08:44.053161+00:00",
+    "sha256": "cac4315cfa8f8f5f3f08609fec6d8007b36a79bab45bd473b8328973cee7782e",
+    "size": 551978
+  },
+  "wiki-2023-01": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2023",
+    "status": 200,
+    "received": "2026-12-26T04:08:45.634055+00:00",
+    "sha256": "ccf7bf37dfee43d3d94727d625a259b945b8d325a7174dc1bdaadfc80db91214",
+    "size": 617369
+  },
+  "wiki-2023-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2023",
+    "status": 200,
+    "received": "2026-12-26T04:08:47.270354+00:00",
+    "sha256": "57d884e4076eb400a42aee9c836d0134d72ecfeca9d4026a866c5eb984d909b2",
+    "size": 500634
+  },
+  "wiki-2023-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2023",
+    "status": 200,
+    "received": "2026-12-26T04:08:49.194430+00:00",
+    "sha256": "a31696584ecfe03016367abe1f80b91331f58e1c613788a4fa37b8547e814847",
+    "size": 519896
+  },
+  "wiki-2023-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2023",
+    "status": 200,
+    "received": "2026-12-26T04:08:50.804223+00:00",
+    "sha256": "dc2c94c4229b0817a6809b585c33f876372e6e2b75ae74abcb6f6b39773a026e",
+    "size": 559806
+  },
+  "wiki-2023-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2023",
+    "status": 200,
+    "received": "2026-12-26T04:08:52.442511+00:00",
+    "sha256": "37c99be641a0334aea790ec7424c2d8d0f0b54e206f89723ab127e28058dcb4a",
+    "size": 547130
+  },
+  "wiki-2023-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2023",
+    "status": 200,
+    "received": "2026-12-26T04:08:54.057153+00:00",
+    "sha256": "4dea00bd809ddac27eda83dde06be5231c4da56085ef482de4a8811c1bcb166e",
+    "size": 600071
+  },
+  "wiki-2023-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2023",
+    "status": 200,
+    "received": "2026-12-26T04:08:55.777480+00:00",
+    "sha256": "fce6da5a028ebbaa430f22187ce40fcb2ee60f2c817ec3179af648b1825cfb84",
+    "size": 732916
+  },
+  "wiki-2023-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2023",
+    "status": 200,
+    "received": "2026-12-26T04:08:57.424618+00:00",
+    "sha256": "f4ae66256cf0a26f85124e8c809160ea640607d30017ff44b9c9f28afb88cd4e",
+    "size": 747309
+  },
+  "wiki-2023-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2023",
+    "status": 200,
+    "received": "2026-12-26T04:08:59.105484+00:00",
+    "sha256": "7fd579a78fca1f15286d91575f853cd7ef32c5c18c441d78848a26ebdd92241a",
+    "size": 589879
+  },
+  "wiki-2023-10": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2023",
+    "status": 200,
+    "received": "2026-12-26T04:09:00.701459+00:00",
+    "sha256": "e8fc4cdd43660a6ef2608b48e8c2b448b43551b494c88d5e39978b8759f2bbad",
+    "size": 816586
+  },
+  "wiki-2023-11": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2023",
+    "status": 200,
+    "received": "2026-12-26T04:09:02.294427+00:00",
+    "sha256": "75ff4b325b65132d071a17410faef9c7c61319fd8acc750bc39cc79c98310d39",
+    "size": 782300
+  },
+  "wiki-2023-12": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2023",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2023",
+    "status": 200,
+    "received": "2026-12-26T04:09:03.894629+00:00",
+    "sha256": "940ceed518db7db2c29bebfd0cfff6273bcc4ad6d9c9f14f2534bc58c7f1a925",
+    "size": 654901
+  },
+  "wiki-2024-01": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:05.468449+00:00",
+    "sha256": "d3197689c77c8b4f20b98e5e031e381cd8111c931767bd53fe7fb25a21f6e7da",
+    "size": 565530
+  },
+  "wiki-2024-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:07.085139+00:00",
+    "sha256": "15f4fa947ae10b90bca5d25c121d7b84e7d16a7f9e4a33ba2205e05ae821fd4f",
+    "size": 505987
+  },
+  "wiki-2024-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:08.646591+00:00",
+    "sha256": "1b15830203da2b03b132ce0f339f9e46d51eb592797dd46b5768faded6d3d41b",
+    "size": 544984
+  },
+  "wiki-2024-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:10.231602+00:00",
+    "sha256": "eaa8a1e7ee94939ed4f1068354f538cc945d8ac1242a19cd0f5e03196afc98c2",
+    "size": 555515
+  },
+  "wiki-2024-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:11.848926+00:00",
+    "sha256": "0e2b7eb8e2b20fa416dc9c8c41dbe739fd8c92fb422878354fda0daca694d10c",
+    "size": 709748
+  },
+  "wiki-2024-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:13.435109+00:00",
+    "sha256": "95d7701e9b05d0c60fa7510dc79437390dd4124873918d895d3948461569e54f",
+    "size": 702364
+  },
+  "wiki-2024-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:15.043713+00:00",
+    "sha256": "5939087709d44d9d58ce68bed4b8332866ecb40bd56a97465dd430ff40f9c160",
+    "size": 811018
+  },
+  "wiki-2024-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:16.607474+00:00",
+    "sha256": "c67472349c6cfbc8036c99048eb2f2ab2bc685a7f5f581fa4675b497da266dd4",
+    "size": 855084
+  },
+  "wiki-2024-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:18.263709+00:00",
+    "sha256": "80964d1167bf6ef0241e2b4416bb1d85326a9b72feed8076f8562db52bace644",
+    "size": 752269
+  },
+  "wiki-2024-10": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:19.857302+00:00",
+    "sha256": "e94ea2c16fda147c98f5969d999b3fb59924bd70ac3b18d471b76ae1f12177c4",
+    "size": 678124
+  },
+  "wiki-2024-11": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:21.396868+00:00",
+    "sha256": "39e1284b5c53217fbf2d84efe12704bbdb872940570b351edb72a01b4638065b",
+    "size": 756382
+  },
+  "wiki-2024-12": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2024",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2024",
+    "status": 200,
+    "received": "2026-12-26T04:09:23.195395+00:00",
+    "sha256": "48cfe608de46db1761eb9bf871b27c9f90d79d76d40e6e43cddfcb3aa1a8625d",
+    "size": 910618
+  },
+  "wiki-2025-01": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:25.017203+00:00",
+    "sha256": "e777e3febd236421a69558dbb9accb09af25cced61cc7646383c335d7f6b813f",
+    "size": 879085
+  },
+  "wiki-2025-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:26.594862+00:00",
+    "sha256": "723f452ce9b60570ec06904f661b2a375c7758d0509b81951a24cdb4edcc274c",
+    "size": 740351
+  },
+  "wiki-2025-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:28.161662+00:00",
+    "sha256": "3f539b48c80b37531adbadeb513300a60a219746e519338f18fa7f7cb9a9b10c",
+    "size": 768488
+  },
+  "wiki-2025-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:29.759425+00:00",
+    "sha256": "7b407bf63610ccb8a2f92085d73c25ef00c9bc83665062f37f1be135c2dbebe4",
+    "size": 689352
+  },
+  "wiki-2025-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:31.291254+00:00",
+    "sha256": "0170f17857654c84c52b97b3c62f33d8b8e72166cee9ed6f90e3b761aea4bf8f",
+    "size": 710209
+  },
+  "wiki-2025-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:32.837626+00:00",
+    "sha256": "10990780468034bf459a0d4cc6615ac97d0f52e4f28cff983bd2d5de9c47bd97",
+    "size": 641234
+  },
+  "wiki-2025-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:34.397702+00:00",
+    "sha256": "1378faf2f3bf5242b5a2315bb5ae343f7a20c610238550f0b388560f0da7689f",
+    "size": 610541
+  },
+  "wiki-2025-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:36.076150+00:00",
+    "sha256": "5bf8775c20ce97611281d7071531b8a3c52e6006ef58130342d03e3f66fe1efd",
+    "size": 656217
+  },
+  "wiki-2025-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:37.777386+00:00",
+    "sha256": "dee5dd6cb140c5622051250357a9bfcb9438c4d51294d6782beb410c889b7670",
+    "size": 926520
+  },
+  "wiki-2025-10": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/October_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:39.370505+00:00",
+    "sha256": "32fa624f55ffdee8b93352948cb2cb3ed6d726f5aeb19b9502c41719ed00cb96",
+    "size": 771205
+  },
+  "wiki-2025-11": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/November_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:41.524100+00:00",
+    "sha256": "3e8b47a9de249a95c8ce6e2d0d59377878ad536298cf912d54f924f5e310be33",
+    "size": 809649
+  },
+  "wiki-2025-12": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2025",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/December_2025",
+    "status": 200,
+    "received": "2026-12-26T04:09:43.064845+00:00",
+    "sha256": "b974f6305acae0a26a04c307fd3ff1a11900573b4d04bdbb484421533f5418ab",
+    "size": 706565
+  },
+  "wiki-2026-01": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2026",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/January_2026",
+    "status": 200,
+    "received": "2026-12-26T04:09:44.607875+00:00",
+    "sha256": "38a04daa0c87ce56e77db6aca64c42501b855c71f6e9cfe993ff63b9e5c129a1",
+    "size": 731884
+  },
+  "wiki-2026-02": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2026",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/February_2026",
+    "status": 200,
+    "received": "2026-12-26T04:09:46.160154+00:00",
+    "sha256": "aa576dc6c70a5cd4a6ccb60cd66f9087f86346e295e3715232817835b89c8e9d",
+    "size": 750012
+  },
+  "wiki-2026-03": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2026",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/March_2026",
+    "status": 200,
+    "received": "2026-12-26T04:09:47.713061+00:00",
+    "sha256": "3c8aea58adf41d593dae17e498ed632c27b9a2e2dfb58669ed753e33f89f591e",
+    "size": 1066912
+  },
+  "wiki-2026-04": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2026",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/April_2026",
+    "status": 200,
+    "received": "2026-12-26T04:09:49.234365+00:00",
+    "sha256": "634713fae4bc1f3f2c0833b5995d5114d3645c46d75d290afd64be4908ebcd70",
+    "size": 1073512
+  },
+  "wiki-2026-05": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2026",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/May_2026",
+    "status": 200,
+    "received": "2026-12-26T04:09:50.790903+00:00",
+    "sha256": "646ad568a73dbfd4b574e4e945ba324e52365ca0c8659c803534b8069f431089",
+    "size": 1076942
+  },
+  "wiki-2026-06": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2026",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/June_2026",
+    "status": 200,
+    "received": "2026-12-26T04:09:52.361226+00:00",
+    "sha256": "f783e8e752fe83f76edaf1c8bac9e88c51ccd11c09297fb5ad840626c6c37472",
+    "size": 1113087
+  },
+  "wiki-2026-07": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2026",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/July_2026",
+    "status": 200,
+    "received": "2026-12-26T04:09:53.949513+00:00",
+    "sha256": "cbfcf270f2ba645b3cede110bae6e385a309337dc85de396dd1159e91ff397cc",
+    "size": 1111377
+  },
+  "wiki-2026-08": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2026",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/August_2026",
+    "status": 200,
+    "received": "2026-12-26T04:09:55.501627+00:00",
+    "sha256": "b53e9fff2407d6e125882e20702baefbbf107abd37fa569dd1aa1977a738ef8f",
+    "size": 923026
+  },
+  "wiki-2026-09": {
+    "url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2026",
+    "final_url": "https://en.wikipedia.org/wiki/Portal:Current_events/September_2026",
+    "status": 200,
+    "received": "2026-12-26T04:09:57.209896+00:00",
+    "sha256": "e3ee6209224370db9e776b1af3c656e779c68681a1830090864a1ace604ecfe9",
+    "size": 1037653
+  },
+  "gpr0": {
+    "url": "https://www.matteoiacoviello.com/gpr_files/data_gpr_export.xls",
+    "final_url": "https://www.matteoiacoviello.com/gpr_files/data_gpr_export.xls",
+    "status": 200,
+    "received": "2026-12-26T04:05:43.300711+00:00",
+    "sha256": "78b4329f756fc51aed4f06371e78212aa27e05b5ed2ed4751d1a80eed1bf9c7d",
+    "size": 2720256
+  },
+  "gpr2": {
+    "url": "https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls",
+    "final_url": "https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls",
+    "status": 200,
+    "received": "2026-12-26T04:05:44.469399+00:00",
+    "sha256": "dac0727fae68f996db5eda66b33f67ba8c18ccfa28d14d716e3140dab277265e",
+    "size": 3286528
+  }
+}

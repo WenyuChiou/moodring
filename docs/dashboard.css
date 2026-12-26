@@ -45,6 +45,15 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 .lab-choices {justify-content: space-between; flex-wrap: wrap}
 .lab-choices button {border-color: var(--rule); background: var(--raised)}
 .lab-choices button:hover {border-color: var(--accent); color: var(--accent)}
+#news-study .lab-choices {flex-wrap: nowrap; gap: 4px; padding: 3px; border-radius: 10px; background: var(--surface)}
+#news-study button {background: transparent; border-color: transparent; color: var(--muted); line-height: 1.3}
+#news-study button[aria-pressed=true] {color: var(--ink); border-color: var(--accent); background: var(--raised)}
+#news-study button:hover {color: var(--accent)}
+#news-result {text-align: center}
+#news-result .lab-numbers {grid-template-columns: 1fr 1fr; margin: 9px 0 12px}
+#news-result .lab-numbers b {font-size: clamp(24px, 6vw, 31px)}
+#news-result small {display: block; color: var(--muted); font-size: 13px; margin: 10px 0}
+#news-result strong {font-size: 15px}
 .lab-choices strong {font-size: 15px}
 .lab-choices #next-case {flex: 0 0 auto; color: var(--accent)}
 #blind-panel [role=status]:not(:empty) {margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px}

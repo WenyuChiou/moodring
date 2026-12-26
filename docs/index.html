@@ -113,6 +113,15 @@
               <summary><i data-icon="target"></i>20-session returns <span id="verdict"></span></summary>
               <div id="comparison"></div>
             </details>
+            <details id="news-study" class="quiet-details" hidden>
+              <summary><i data-icon="globe"></i>Does news help?</summary>
+              <div class="lab-choices" role="group" aria-label="Select a historical test">
+                <button type="button" id="news-return" aria-controls="news-result">20-day return</button>
+                <button type="button" id="news-risk" aria-controls="news-result">Downside risk</button>
+              </div>
+              <div id="news-result" role="status" aria-atomic="true"></div>
+              <a class="source-note" href="https://github.com/WenyuChiou/moodring/blob/main/reports/semantic-data.md" data-icon="external">Methods and five-market results</a>
+            </details>
             <details id="retail-details" class="quiet-details">
               <summary><i data-icon="people"></i>Retail activity</summary>
               <div id="retail-brief" aria-live="polite">Loading…</div>

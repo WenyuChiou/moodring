@@ -27,8 +27,8 @@ jobs:
       - name: Install and check source readers
         run: |
           set -euo pipefail
-          python -m pip install -r requirements.txt pymupdf
-          python -m pytest -q tests/test_investors.py
+          python -m pip install -r requirements.txt pymupdf xlrd==2.0.2
+          python -m pytest -q tests/test_investors.py tests/test_news.py
           git fetch --depth=1 origin refs/heads/moodring-data
           git worktree add --detach state-branch FETCH_HEAD
           test -s state-branch/state.tar.gpg
@@ -75,4 +75,4 @@ jobs:
           git -C state-branch push origin HEAD:moodring-data
 
       - name: Flag failures, regressions or overdue periods
-        run: jq -e 'length == 20 and all(.[]; .status == "current")' "$RUNNER_TEMP/health.json"
+        run: jq -e 'length == 28 and all(.[]; .status == "current")' "$RUNNER_TEMP/health.json"

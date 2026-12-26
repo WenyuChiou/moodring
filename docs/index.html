@@ -115,6 +115,12 @@
             </details>
             <details id="news-study" class="quiet-details" hidden>
               <summary><i data-icon="globe"></i>Does news help?</summary>
+              <select id="news-pair" aria-label="Choose a news model comparison" aria-controls="news-result" hidden>
+                <option value="RX">Shocks, divergence and market state</option>
+                <option value="RS">Add news shocks only</option>
+                <option value="SD">Add divergence to shocks</option>
+                <option value="levels">Prior study · four news levels</option>
+              </select>
               <div class="lab-choices" role="group" aria-label="Select a historical test">
                 <button type="button" id="news-return" aria-controls="news-result">20-day return</button>
                 <button type="button" id="news-risk" aria-controls="news-result">Downside risk</button>

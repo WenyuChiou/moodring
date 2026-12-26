@@ -402,33 +402,78 @@ function labNumber(parent,label,value){
   cell.append(make("span",label),make("b",value));
   parent.append(cell);
 }
-function renderNewsStudy(study){
+function renderAlerts(study,labels){
+  const table=make("table","");
+  table.createCaption().textContent=t("Alert when estimated risk ≥ ","預估下跌機率 ≥ ")+
+    String(100*study.threshold)+t("% · historical windows","% 即發警報 · 歷史區間數");
+  const header=table.createTHead().insertRow();
+  for(const text of [t("Outcome","警報結果"),...labels]){
+    const cell=make("th",text);
+    cell.scope="col";
+    header.append(cell);
+  }
+  const rows=table.createTBody();
+  for(const [key,text] of [["alerts",t("Alerts","警報")],["hits",t("Hits","命中")],
+    ["false_alarms",t("False alarms","誤報")],["missed",t("Misses","漏報")]]){
+    const row=rows.insertRow(), label=make("th",text);
+    label.scope="row";
+    row.append(label);
+    for(const item of study.alerts)row.insertCell().textContent=String(item[key]);
+  }
+  return table;
+}
+
+function renderNewsStudy(previous,stress){
   const box=byId("news-study");
-  if(!box || !Number.isInteger(study?.n) || study.n<1 || !Number.isInteger(study.events) ||
-     study.events<0 || study.events>study.n || ![study.terminal,study.risk].every(pair=>
-       num(pair?.control) && num(pair.model) && typeof pair.research_pass==="boolean"))return;
+  if(!box)return;
+  const valid=s=>Number.isInteger(s?.n) && s.n>0 && Number.isInteger(s.events) &&
+    s.events>=0 && s.events<=s.n && [s.terminal,s.risk].every(pair=>
+      num(pair?.control) && num(pair.model) && typeof pair.research_pass==="boolean");
+  if(!valid(previous))return;
+  const selection=byId("news-pair"), link=box.querySelector(".source-note");
+  const labels={
+    RX:[t("Market state","市場狀態"),t("State + news","加入新聞")],
+    RS:[t("Market state","市場狀態"),t("Add shocks","加入衝擊")],
+    SD:[t("With shocks","含新聞衝擊"),t("Add divergence","再加背離")],
+    levels:[t("Price only","只看價格"),t("Price + news","加入新聞")]
+  };
+  const ready=selection && ["RX","RS","SD"].every(id=>{
+    const s=stress?.[id];
+    return valid(s) && s.threshold===.25 && Array.isArray(s.alerts) && s.alerts.length===2 &&
+      s.alerts.every(a=>[a?.hits,a?.false_alarms,a?.missed,a?.alerts].every(v=>Number.isInteger(v) && v>=0) &&
+        a.hits+a.missed===s.events && a.hits+a.false_alarms===a.alerts && a.alerts+a.missed<=s.n);
+  });
   const returns=byId("news-return"), risk=byId("news-risk"), result=byId("news-result");
-  const n=study.n.toLocaleString(zh?"zh-TW":"en");
   function show(isRisk){
+    const id=ready?selection.value:"levels";
+    const study=id==="levels"?previous:stress[id];
+    const n=study.n.toLocaleString(zh?"zh-TW":"en");
+    if(link)link.href="https://github.com/WenyuChiou/moodring/blob/main/reports/"+
+      (id==="levels"?"semantic-data.md":"stress-data.md");
     returns.setAttribute("aria-pressed",String(!isRisk));
     risk.setAttribute("aria-pressed",String(isRisk));
     const pair=isRisk?study.risk:study.terminal, digits=isRisk?4:2;
     const numbers=make("div","");
     numbers.className="lab-numbers";
-    labNumber(numbers,t("Price only","只看價格"),pair.control.toFixed(digits));
-    labNumber(numbers,t("Price + news","加入新聞"),pair.model.toFixed(digits));
+    labNumber(numbers,labels[id][0],pair.control.toFixed(digits));
+    labNumber(numbers,labels[id][1],pair.model.toFixed(digits));
     const unit=isRisk?t("Brier score","風險預測誤差（Brier）"):
       t("Mean absolute error in percentage points","平均絕對誤差（百分點）");
     const verdict=pair.research_pass?t("Passed the historical test","通過歷史檢驗"):
-      t("No reliable improvement from news","加入新聞後，未見穩定改善");
+      t("No reliable improvement","未見穩定改善");
     const caption=isRisk?
       t("In "+study.events+" of "+n+" overlapping windows, a close fell at least 5% below entry within 20 sessions.",
         n+" 個重疊區間中，有 "+study.events+" 個在進場後 20 日內，收盤價曾比進場價低至少 5%。"):
       t(n+" overlapping windows from entry at the next close to 20 sessions later.",
         n+" 個重疊區間，從次日收盤算到 20 個交易日後。");
     result.replaceChildren(make("small",unit+t(" · lower is better"," · 越低越準")),numbers,
-      make("strong",verdict),make("small",caption),make("small",t("Historical tests · ","歷史檢驗 · ")+
-        study.start.slice(0,7)+" – "+study.end.slice(0,7)));
+      make("strong",verdict),make("small",caption));
+    if(isRisk && id!=="levels")result.append(renderAlerts(study,labels[id]));
+    result.append(make("small",t("Historical tests · ","歷史檢驗 · ")+study.start.slice(0,7)+" – "+study.end.slice(0,7)));
+  }
+  if(ready){
+    selection.hidden=false;
+    selection.onchange=()=>show(risk.getAttribute("aria-pressed")==="true");
   }
   returns.onclick=()=>show(false);
   risk.onclick=()=>show(true);
@@ -1257,7 +1302,7 @@ async function load(){
         renderPrediction(market,validation.price_study?.[key],validation);
         renderRetail(market,null,extension?.behavior?.[key]);
         renderLab(market,validation.heat?.markets?.[key]);
-        renderNewsStudy(validation.news?.[key]);
+        renderNewsStudy(validation.news?.[key],validation.stress?.[key]);
       }else if(extension?.local_research_sha256){
         optionalJSON("data/local-research.json").then(overlay=>{
           const research=overlay?.version===p.version && overlay.research?.schema_version===1?overlay.research:null;

@@ -54,6 +54,15 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 #news-result .lab-numbers b {font-size: clamp(24px, 6vw, 31px)}
 #news-result small {display: block; color: var(--muted); font-size: 13px; margin: 10px 0}
 #news-result strong {font-size: 15px}
+#news-pair {width: 100%; max-width: 100%; min-height: 46px; padding: 7px 9px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: 16px var(--sans)}
+#news-result table {width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; margin: 10px 0 14px}
+#news-result caption {padding-bottom: 8px; color: var(--muted); font-size: 13px}
+#news-result th, #news-result td {text-align: center; padding: 5px 2px; border: 0; border-bottom: 1px solid var(--line)}
+#news-result th {font-size: 13px; color: var(--muted); font-weight: 400}
+#news-result th:first-child {text-align: start}
+#news-result td {font-weight: 600}
+#news-result tr:first-child td {color: var(--accent)}
+#news-result tr:last-child td {color: var(--warning)}
 .lab-choices strong {font-size: 15px}
 .lab-choices #next-case {flex: 0 0 auto; color: var(--accent)}
 #blind-panel [role=status]:not(:empty) {margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px}

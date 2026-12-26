@@ -121,6 +121,28 @@ def news_evidence():
     return public
 
 
+def stress_evidence():
+    """Only fixed aggregate comparisons. Never publish a current alert or model inputs."""
+    raw = (ROOT / "reports/stress-study.json").read_bytes().replace(b"\r\n", b"\n")
+    if sha(raw) != "309cbde627608614d214d4b38add34c0b50e22fe3ad8eb0cc485ee0521a4d7ad":
+        raise ValueError("Unverified stress study")
+    report = json.loads(raw)
+    public = {}
+    for code in MARKETS:
+        sample = report["markets"][code]
+        public[code] = {}
+        for pair in ("RX", "RS", "SD"):
+            row = {k: sample[k] for k in ("n", "start", "end", "events")}
+            for outcome in ("terminal", "risk"):
+                result = sample["tests"][pair+"_"+outcome]
+                row[outcome] = {k: result[k] for k in ("control", "model", "research_pass")}
+            row["alerts"] = [{k: sample["alerts"][model][k]
+                              for k in ("alerts", "hits", "false_alarms", "missed")} for model in pair]
+            row["threshold"] = report["alert"]
+            public[code][pair] = row
+    return public
+
+
 def parse_time(value):
     try:
         converted = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
@@ -662,6 +684,7 @@ def build_site(state_dir: Path, output_dir: Path, history_csv: Path | None = Non
         heat = load_report()
         v1["public_validation"]["heat"] = heat
         v1["public_validation"]["news"] = news_evidence()
+        v1["public_validation"]["stress"] = stress_evidence()
         for code, report in heat["markets"].items():
             report["current"] = live_scenario(report, original["markets"][code])
     elif (state_dir / LOCAL_RESEARCH_SWITCH).is_file():

@@ -143,6 +143,31 @@ def stress_evidence():
     return public
 
 
+def signal_evidence():
+    """Pin an aggregate-only comparison. A candidate cannot become a current signal."""
+    raw = (ROOT / "reports/signals-study.json").read_bytes().replace(b"\r\n", b"\n")
+    if sha(raw) != "8c2703f9510244f5b604619c831123589a296e76c67f35645f13ae4c1d292235":
+        raise ValueError("Unverified signals study")
+    study = json.loads(raw)
+    public = {}
+    for code in MARKETS:
+        proposals = public[code] = {}
+        for kind, results in study["markets"][code].items():
+            proposals[kind] = {}
+            for target, result in results.items():
+                row = {k: result[k] for k in ("n", "start", "end", "active", "months", "research_pass")}
+                row.update(control=result["loss"]["control"], model=result["loss"]["estimate"],
+                           insufficient=not all(result["checks"][k] for k in ("coverage", "events", "exposure")))
+                if target != "terminal":
+                    alerts = result["alerts"]
+                    row.update(events=alerts["estimate"]["events"], threshold=study["thresholds"][target],
+                               nonoverlap=alerts["estimate"]["nonoverlap"])
+                    row["alerts"] = [{k: alerts[model][k] for k in ("alerts", "hits", "false_alarms", "missed")}
+                                     for model in ("control", "estimate")]
+                proposals[kind][target] = row
+    return public
+
+
 def parse_time(value):
     try:
         converted = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
@@ -685,6 +710,7 @@ def build_site(state_dir: Path, output_dir: Path, history_csv: Path | None = Non
         v1["public_validation"]["heat"] = heat
         v1["public_validation"]["news"] = news_evidence()
         v1["public_validation"]["stress"] = stress_evidence()
+        v1["public_validation"]["signals"] = signal_evidence()
         for code, report in heat["markets"].items():
             report["current"] = live_scenario(report, original["markets"][code])
     elif (state_dir / LOCAL_RESEARCH_SWITCH).is_file():

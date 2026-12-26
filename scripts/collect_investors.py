@@ -17,14 +17,23 @@ import requests
 
 from src import investor_sources as src
 from src import news_sources as news
+from src import local_media as local
 
 MARKETS = ("us", "tw", "jp", "kr", "eu")
 FIELDS = ("position", "options", "flow", "survey")
-KEYS = (*[m+"-"+f for m in MARKETS for f in FIELDS], *news.LABELS)
+ETFS = dict(us="SPY", tw="EWT", jp="EWJ", kr="EWY", eu="EZU")
+ADDITIONS = {
+    **{m+"-press": ("CNYes month-end headline balance" if m == "tw" else
+                     "All Country log EPU "+"/".join(local.PAPERS[m])) for m in MARKETS},
+    **{m+"-tone": "Google News "+local.LANG[m][3]+" 7d negative minus positive share" for m in MARKETS},
+    **{m+"-impact": t+" log ETF price-impact ratio 5/60" for m, t in ETFS.items()},
+}
+KEYS = (*[m+"-"+f for m in MARKETS for f in FIELDS], *news.LABELS, *ADDITIONS)
 # Days from observation period end. A failed request never refreshes the timestamp.
 AGE = {"us": (58, 6, 8, 13), "tw": (8, 8, 8, 48), "jp": (16, 8, 17, 48),
        "kr": (10, 8, 8, 48), "eu": (215, 6, 215, 48)}
 SOURCE = {
+    **ADDITIONS,
     **news.LABELS,
     "us-position": "FINRA customer margin debt USD million",
     "us-options": "Cboe VIX close",
@@ -78,6 +87,12 @@ def series(key, asof, get):
     if key in news.LABELS:
         return news.latest(key, asof, get)
     market, kind = key.split("-")
+    if kind == "press":
+        return local.newspapers(get(local.EPU), market, asof)
+    if kind == "impact":
+        ticker = ETFS[market]
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=6mo&interval=1d"
+        return local.latest_impact(get(url), ticker, asof)
     if market == "us":
         if kind == "survey":
             try:
@@ -175,6 +190,14 @@ def read_one(key, asof, fetch=download):
         receipts.append({"url":url, "sha256":sha256(raw).hexdigest()})
         return raw
 
+    if key == "tw-press":
+        end = asof.replace(day=1)-timedelta(days=1)
+        counts = local.taiwan(get(local.taiwan_url(end)), end)
+        return dict(period=end.isoformat(), **counts, receipts=receipts)
+    if key.endswith("-tone"):
+        market = key.split("-")[0]
+        counts = local.daily_titles(get(local.feed_url(market)), market, asof)
+        return dict(period=(asof-timedelta(days=1)).isoformat(), **counts, receipts=receipts)
     data = series(key, asof, get)
     if not data:
         raise ValueError("empty series")
@@ -195,19 +218,20 @@ def retain(ledger, key, row, now):
     if bucket and row["period"] < max(bucket):
         return "regressed"
     existing = bucket.setdefault(row["period"], [])
-    if existing and existing[-1]["value"] == row["value"]:
+    if existing and all(existing[-1].get(k) == row.get(k) for k in
+                        ("value", "n", "negative", "positive", "other")):
         return "unchanged"
     existing.append({**row, "received_at": now.isoformat(), "series":SOURCE[key]})
     return "revision" if len(existing) > 1 else "new"
 
 
 def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
-    # All five countries must refer to the same monthly file in this run.
+    # Share each workbook across the markets which read it.
     shared = {}
     lock = Lock()
 
     def retrieve(url):
-        if url != news.MONTHLY:
+        if url not in (news.MONTHLY, local.EPU):
             return fetch(url)
         with lock:
             if url not in shared:
@@ -217,7 +241,8 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
     def attempt(key):
         for i in range(2):
             try:
-                return read_one(key, clock().date(), retrieve), None
+                row = read_one(key, clock().date(), retrieve)
+                return row, None, clock()
             except Exception as error:
                 # Isolate failures across markets. Only whitelisted reasons go to CI logs.
                 problem = type(error).__name__
@@ -226,18 +251,20 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
                 if i == 0 and (isinstance(error, requests.RequestException) or problem in ("HTTP 502","HTTP 503","HTTP 504")):
                     sleep(4)
                     continue
-                return None, problem
+                return None, problem, clock()
 
     if set(ledger) - set(KEYS):
         raise ValueError("invalid investor ledger")
     checks = {}
     with ThreadPoolExecutor(max_workers=4) as workers:
-        for key, (row, error) in zip(KEYS, workers.map(attempt, KEYS), strict=True):
-            now = clock()
+        for key, (row, error, now) in zip(KEYS, workers.map(attempt, KEYS), strict=True):
             event = retain(ledger, key, row, now) if row is not None else "failed"
             last = max(ledger.get(key, {}), default=None)
             m, family = key.split("-")
-            limit = news.LIMITS[key] if key in news.LABELS else AGE[m][FIELDS.index(family)]
+            if key in ADDITIONS:
+                limit = {"press": 40 if m == "tw" else 100, "tone": 1, "impact": 6}[family]
+            else:
+                limit = news.LIMITS[key] if key in news.LABELS else AGE[m][FIELDS.index(family)]
             age = max(0, (now.date() - date.fromisoformat(last)).days) if last else None
             status = "failed" if error or event == "regressed" else ("stale" if age > limit else "current")
             fallback = None

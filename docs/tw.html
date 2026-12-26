@@ -114,16 +114,23 @@
               <div id="comparison"></div>
             </details>
             <details id="news-study" class="quiet-details" hidden>
-              <summary><i data-icon="globe"></i>新聞能改善預測嗎？</summary>
-              <select id="news-pair" aria-label="選擇新聞模型比較" aria-controls="news-result" hidden>
-                <option value="RX">新聞衝擊、背離與市場狀態</option>
+              <summary><i data-icon="globe"></i>哪些訊號有預測力？</summary>
+              <select id="news-pair" aria-label="選擇要檢驗的訊號" aria-controls="news-result" hidden>
+                <optgroup label="新檢驗" id="signal-options" disabled hidden>
+                  <option value="crowd">追價與資金流出</option>
+                  <option value="hedge">追價、流出與選擇權壓力</option>
+                  <option value="local">當地新聞</option>
+                  <option value="tail">急跌與 ETF 流動性</option>
+                </optgroup>
+                <option value="RX" selected>新聞衝擊、背離與市場狀態</option>
                 <option value="RS">只加入新聞衝擊</option>
                 <option value="SD">再加入價格背離</option>
                 <option value="levels">前次研究 · 四項新聞指標</option>
               </select>
               <div class="lab-choices" role="group" aria-label="選擇歷史檢驗項目">
                 <button type="button" id="news-return" aria-controls="news-result">20 日報酬</button>
-                <button type="button" id="news-risk" aria-controls="news-result">下跌風險</button>
+                <button type="button" id="news-risk" aria-controls="news-result">跌 ≥5%</button>
+                <button type="button" id="news-severe" aria-controls="news-result" hidden>跌 ≥10%</button>
               </div>
               <div id="news-result" role="status" aria-atomic="true"></div>
               <a class="source-note" href="https://github.com/WenyuChiou/moodring/blob/main/reports/semantic-data.md" data-icon="external">檢驗方法與五市場結果</a>

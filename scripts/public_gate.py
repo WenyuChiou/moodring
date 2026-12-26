@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from scripts.moodring_release import (STATIC, ROOT, MARKETS, load, news_evidence, safe_pointer,
-                                       stress_evidence, verify_site)
+                                       signal_evidence, stress_evidence, verify_site)
 from scripts.heat_scenarios import fingerprint, load_report
 from scripts.public_evidence import _timestamp, get_calendar, MARKET_CALENDARS
 
@@ -65,6 +65,8 @@ def verify_public(site):
         raise ValueError("public news evidence does not match the study")
     if evidence.get("stress") != stress_evidence():
         raise ValueError("public stress evidence does not match the study")
+    if evidence.get("signals") != signal_evidence():
+        raise ValueError("public signal evidence does not match the study")
     model = load_report()
     if set(evidence["heat"]["markets"]) != set(MARKETS):
         raise ValueError("incomplete heat study")

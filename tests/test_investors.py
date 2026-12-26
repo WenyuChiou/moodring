@@ -113,7 +113,7 @@ def test_live_failure_cannot_move_receipt_or_make_old_value_current(monkeypatch)
         assert live.retain(ledger, key, record, now) == "new"
     monkeypatch.setattr(live, "read_one", fake)
     checks = live.refresh(ledger, clock=lambda: now)
-    assert len(checks) == 28 and checks["tw-position"]["status"] == "failed"
+    assert len(checks) == 43 and checks["tw-position"]["status"] == "failed"
     assert checks["jp-options"]["event"] == "regressed" and checks["jp-options"]["status"] == "failed"
     assert checks["us-options"]["event"] == "unchanged"
     assert checks["eu-flow"]["status"] == "stale"

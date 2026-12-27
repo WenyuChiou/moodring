@@ -64,6 +64,54 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 #news-result th {font-size: 13px; color: var(--muted); font-weight: 400}
 #news-result th:first-child {text-align: start}
 #news-result td {font-weight: 600}
+#study-count {font-size: 13px; color: var(--muted); font-weight: 400; margin-inline-start: auto}
+#risk-title {font-weight: inherit}
+#risk-scale {padding: 3px; gap: 4px; background: var(--surface); border-radius: 10px}
+#risk-scale button {font-size: 14px; background: transparent; color: var(--muted); border-color: transparent}
+#risk-scale button[aria-pressed=true] {color: var(--ink); border-color: var(--accent); background: var(--raised)}
+#risk-scale button:hover {color: var(--accent)}
+#risk-summary .risk-single {grid-template-columns: minmax(0,1fr)}
+#risk-brief {margin-inline-start: auto; color: var(--muted); font-size: 13px; white-space: nowrap}
+#risk-brief b {font-size: 18px; font-weight: 600; color: var(--ink)}
+#risk-summary {font-size: 14px; text-align: center}
+#risk-summary .lab-numbers {margin: 10px 0 14px}
+#risk-summary .risk-now {grid-template-columns: repeat(2, minmax(0, 1fr))}
+#risk-summary .risk-now b {font-size: clamp(25px,6vw,32px)}
+#risk-summary .risk-now div:last-child b {color: var(--accent)}
+#risk-summary .risk-errors b {font-size: 21px}
+#risk-summary small {display: block; color: var(--muted); font-size: 13px; margin-block: 9px}
+#risk-summary .risk-context {padding-top: 10px; border-top: 1px solid var(--line)}
+@media (max-width: 370px) {
+  #risk-outlook > summary {gap: 6px; font-size: 14px}
+  #risk-brief b {font-size: 16px}
+}
+@media (min-width: 721px) {#news-study {scroll-margin-top: 14px}}
+#behavior-observation {padding: 2px 4px 13px; color: var(--muted); font-size: 14px}
+#behavior-observation small, #trade-view small {display: block; font-size: 13px; line-height: 1.5; color: var(--muted)}
+.rank-row, .trade-header, .trade-hold {display: flex; align-items: center; gap: 10px}
+.rank-row b {font-size: 30px; font-weight: 600; line-height: 1.25; color: var(--ink)}
+.rank-row time {margin-inline-start: auto; font-size: 13px}
+.rank-scale {height: 4px; margin: 8px 5px 13px; border-radius: 3px; position: relative;
+  background: linear-gradient(to right,var(--accent) 0 var(--rank),var(--line) var(--rank) 100%)}
+.rank-scale::after {content: ""; position: absolute; left: var(--rank); top: 50%; transform: translate(-50%,-50%);
+  width: 10px; height: 10px; background: var(--accent); border-radius: 50%; outline: 2px solid var(--paper)}
+#news-result .lab-numbers.with-reference {grid-template-columns: repeat(3,minmax(0,1fr)); align-items: end}
+#news-result .with-reference b, #trade-view .lab-numbers b {font-size: clamp(17px,5vw,23px)}
+#news-result .with-reference div:last-child b, #trade-view .lab-numbers div:first-child b {color: var(--accent)}
+#trade-view {border-top: 1px solid var(--line); padding: 10px 0 5px; margin-top: 14px; font-size: 14px}
+.trade-header, .trade-hold {justify-content: space-between}
+.trade-header {margin-bottom: 8px; min-height: 32px}
+#trade-fund {border-radius: 8px; border: 1px solid var(--rule); color: var(--ink); background: var(--paper);
+  font: 16px var(--sans); min-height: 44px; padding-inline: 10px}
+#trade-outcome {text-align: center; margin-top: 12px}
+#trade-outcome .lab-numbers {margin: 6px 0 9px}
+.trade-hold {border-top: 1px solid var(--line); padding: 7px 0 3px}
+.trade-hold b {font-size: 21px; white-space: nowrap}
+@media (forced-colors: active) {
+  .rank-scale {border-top: 2px solid CanvasText}
+  .rank-scale::after {background: Highlight}
+  #news-study button[aria-pressed=true] {outline: 2px solid Highlight}
+}
 #news-result tr:first-child td {color: var(--accent)}
 #news-result tr:last-child td {color: var(--warning)}
 .lab-choices strong {font-size: 15px}
@@ -80,6 +128,7 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 .wrap {max-width: 1200px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 32px)}
 a, summary {color: var(--accent); text-underline-offset: 4px}
 a:hover, summary:hover {text-decoration: underline}
+button {font-family: var(--sans)}
 button, select, summary {cursor: pointer}
 :focus-visible {outline: 3px solid var(--focus); outline-offset: 2px}
 .skip, .sr-only {position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap}

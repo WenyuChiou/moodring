@@ -8,7 +8,9 @@ import sys
 from scripts.moodring_release import (STATIC, ROOT, MARKETS, load, news_evidence, safe_pointer,
                                        signal_evidence, stress_evidence, verify_site)
 from scripts.heat_scenarios import fingerprint, load_report
+from scripts.behavior_release import STUDY, evidence as behavior_evidence, validate as validate_ranks
 from scripts.public_evidence import _timestamp, get_calendar, MARKET_CALENDARS
+from scripts.volatility_outlook import check_entry, reading, summary
 
 
 def check_forward(market, entries, snapshots, first_session, model_hash):
@@ -23,6 +25,7 @@ def check_forward(market, entries, snapshots, first_session, model_hash):
                 or row["formula"] != snap["calibration"]["sha256"] or signal not in dates
                 or _timestamp(row["available_at"]) != _timestamp(snap["available_at"])):
             raise ValueError(f"{market} forward record lacks original evidence")
+        check_entry(market, signal, row)
         i = dates.index(signal)
         if not (schedule.iloc[i].market_close <= _timestamp(row["available_at"])
                 <= _timestamp(row["recorded_at"]) < schedule.iloc[i+1].market_open):
@@ -67,6 +70,12 @@ def verify_public(site):
         raise ValueError("public stress evidence does not match the study")
     if evidence.get("signals") != signal_evidence():
         raise ValueError("public signal evidence does not match the study")
+    if evidence.get("behavior") != behavior_evidence():
+        raise ValueError("public behavior evidence does not match the study")
+    validate_ranks(dict(study=STUDY, observations=metadata["behavior_observations"]))
+    risk = summary()
+    if set(evidence["volatility"]) != set(risk):
+        raise ValueError("invalid risk coverage")
     model = load_report()
     if set(evidence["heat"]["markets"]) != set(MARKETS):
         raise ValueError("incomplete heat study")
@@ -88,6 +97,17 @@ def verify_public(site):
         if (report != model["markets"][market] or report["calibration"] != calibration
                 or current["as_of"] != day or current["model_sha256"] != fingerprint(report["model"])):
             raise ValueError(f"{market} unverified heat scenario")
+        if market in risk:
+            trend = metadata["trends"][market]
+            key, length = ("taiex_close", 21) if market == "tw" else ("index_close", 61)
+            closes = [r[key] for r in trend["rows"][-length:]]
+            current_risk = reading(market, day, closes)
+            if evidence["volatility"][market] != dict(risk[market], current=current_risk):
+                raise ValueError(f"{market} volatility does not match the published closes")
+            entry = evidence["forward"][market].get(day, {})
+            if ("volatility" in entry and entry.get("window") == trend["price_window_sha256"]
+                    and entry["volatility"] != current_risk):
+                raise ValueError("current risk differs from same-vintage projection")
         check_forward(market, evidence["forward"][market], metadata["snapshots"][market],
                       evidence["start"], current["model_sha256"])
     return manifest["version"]

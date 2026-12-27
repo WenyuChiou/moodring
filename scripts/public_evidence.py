@@ -10,6 +10,7 @@ import pandas as pd
 
 from src.market_sessions import get_calendar
 from src.publication import MARKETS, MARKET_CALENDARS, _atomic_json, _price_window_inputs, window_start
+from scripts.volatility_outlook import FIRST_US_SESSION, from_record as volatility_reading, realized
 from src.score_components import components
 from src.utils import rsi
 
@@ -116,6 +117,8 @@ def advance_market(entries, market, record, now, *, successful, report=None):
         if start + HORIZON >= len(sessions):
             continue
         buy, end = sessions[start], sessions[start + HORIZON]
+        if "volatility" in entry:
+            entry["realized_volatility_pct"] = realized([prices[d] for d in sessions[start:start+HORIZON+1]])
         entry.update(entry_date=buy, end_date=end, return_pct=100 * (prices[end] / prices[buy] - 1),
                      settled_at=now.isoformat(), outcome_window=window["sha256"])
     if day in entries:
@@ -132,6 +135,8 @@ def advance_market(entries, market, record, now, *, successful, report=None):
     if report is not None:
         from scripts.heat_scenarios import estimates, live_scenario
         entry["estimates"] = estimates(live_scenario(report, record))
+    if market == "us" and day >= FIRST_US_SESSION:
+        entry["volatility"] = volatility_reading(market, record)
     entries[day] = entry
 
 

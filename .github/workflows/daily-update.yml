@@ -48,10 +48,18 @@ jobs:
           test -f .moodring-state/public-forward.json
           rm -f state.tar.gz state.tar.gpg
 
+      - name: Read optional dated behavior ranks from the same state revision
+        run: |
+          set -euo pipefail
+          if git cat-file -e FETCH_HEAD:behavior.json 2>/dev/null; then
+            git show FETCH_HEAD:behavior.json > "$RUNNER_TEMP/behavior.json"
+            echo "MOODRING_OBSERVATIONS=$RUNNER_TEMP/behavior.json" >> "$GITHUB_ENV"
+          fi
+
       - name: Run publication and source regression tests
         run: >-
           python -m pytest -q tests/test_heat_scenarios.py tests/test_public_evidence.py tests/test_refresh_moodring_v1.py tests/test_moodring_release.py
-          tests/test_publication.py tests/test_calendar_notices.py tests/test_market_context.py
+          tests/test_publication.py tests/test_calendar_notices.py tests/test_market_context.py tests/test_behavior.py tests/test_protection.py
 
       - name: Refresh markets and build validated local artifact
         run: >-

@@ -6,9 +6,19 @@ MoodRing 顯示美股、台股、日股、韓股和歐股的價格熱度。從�
 
 **77 分代表價格熱度為 77 / 100，不能解讀成有 77% 的機會上漲。** 分數結合 14 日 RSI、收盤相對近期高點的位置及 20 日漲跌幅。[計算方式](reports/candidate/formula.md)與當期權重可在研究下載檔核對。美股以 SPY 追蹤，其餘依序為加權指數、日經 225、KOSPI 和 EURO STOXX 50。各自採當地交易日與原幣價格。
 
+## 台股和美股怎麼用？
+
+- [台股情緒與交易檢驗](https://wenyuchiou.github.io/moodring/tw.html?market=tw#news-study)可查小台淨部位、台指賣權落差、反向 ETF 成交與融資償還。切換 0050 和 EWT 的來回成本，比較扣費後是否勝過持續持有。
+- [美股情緒與交易檢驗](https://wenyuchiou.github.io/moodring/tw.html?market=us#news-study)可查等權重強弱、選擇權期限、VVIX 和未達申報門檻的期貨部位。等權重訊號讓報酬預測誤差下降 0.023 個百分點，但 0.30% 成本下 SPY 在 21 個起點都沒贏過持續持有。
+- [美股波動估計](https://wenyuchiou.github.io/moodring/tw.html?market=us#risk-outlook)可切換年化和 20 日。只用價格的模型在兩段歷史都優於長期平均。近期直接沿用近 20 日波動的平均絕對誤差更小。台股只顯示過去波動。波動大小無法判斷漲跌。
+
+每日檢查 57 條資料序列，依來源頻率判定時效。14 個新增讀數顯示日期和歷史百分位，到期隱藏。新做的 90 項行為與 30 項波動相關比較中，尚未找到可靠的情緒交易訊號。前瞻紀錄保留第一次實收，事後重算另列。
+
+[部位、風險與交易成本](reports/behavior-data.md) · [未來波動檢驗](reports/protection-data.md) · [資料收集狀態](https://github.com/WenyuChiou/moodring/actions/workflows/investor-data.yml)
+
 ## 對未來 20 個交易日有用嗎？
 
-**目前五個市場都缺少穩定預測期末報酬的證據。** 以訊號日 t 的收盤資料計算分數，從下一個交易日收盤起算，期末報酬為 `100 × (P[t+21] / P[t+1] − 1)`。圖上點選日期後的同期描述另從所選日收盤起算。期間最高價與期末報酬分開顯示。檢驗未計交易成本、稅負或匯率。
+**目前五個市場都缺少穩定預測期末報酬的證據。** 以訊號日 t 的收盤資料計算分數，從下一個交易日收盤起算，期末報酬為 `100 × (P[t+21] / P[t+1] − 1)`。圖上點選日期後的同期描述另從所選日收盤起算。期間最高價與期末報酬分開顯示。下表的熱度檢驗未計交易成本、稅負或匯率。
 
 | 市場 | 訊號日數 | 熱度與報酬的排名相關 | 歷史中位數 MAE | 波動模型 MAE | 誤差改善的 95% 區間 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -26,7 +36,7 @@ MAE 是平均絕對誤差，單位為百分點，愈小愈好。誤差改善為�
 
 ## 追價、當地新聞與極端下跌
 
-**日股當地報紙指數讓 20 日報酬誤差下降 0.117 個百分點，校正後仍可能來自抽樣波動。** 五市場新增 60 項比較，沒有一項通過全部條件。公開頁「哪些訊號有預測力？」可切換 20 日報酬、跌幅達 5% 及 10% 的結果。每日收集 43 項資料，保留實收時間及修訂，不改寫熱度分數。
+**日股當地報紙指數讓 20 日報酬誤差下降 0.117 個百分點，校正後仍可能來自抽樣波動。** 五市場新增 60 項比較，沒有一項通過全部條件。公開頁「情緒與交易檢驗」可切換 20 日報酬、跌幅達 5% 及 10% 的結果。當時收集的 43 項資料持續保存實收時間和修訂。
 
 [訊號與風險報告](reports/signals-data.md) · [測試規則](reports/signals-protocol.md) · [完整結果](reports/signals-study.json)
 
@@ -76,6 +86,6 @@ GitHub Actions 按 UTC 每兩小時第 17 分嘗試更新各市場，實際執�
 
 只有在前後觀測採用相同來源與公式、後續取得的價格視窗涵蓋整段所需交易日，才重算中間缺失的分數。下載的 `observations.csv` 保留空白的原始分數與當日收件時間，以 `recomputed_close_score` 和 `evidence_recorded_at` 記錄事後取得的證據。請勿把重算當作當日可見的訊號。
 
-公開版由 [daily-update.yml](.github/workflows/daily-update.yml) 建置。GitHub Pages 採 Actions 模式，`docs/` 下的資料只供開發測試。分支 `moodring-data` 保存加密狀態和校驗碼。維護者須保留同一組 `MOODRING_STATE_KEY`，並以 `MOODRING_PUBLIC_ENABLED` 控制部署。更新前會驗證狀態與交易日覆蓋，部署前再次驗證公開檔案清單與雜湊。需要暫停時關閉發布變數，保留既有站點與歷史紀錄。
+公開版由 [daily-update.yml](.github/workflows/daily-update.yml) 建置。GitHub Pages 採 Actions 模式，`docs/` 下的資料只供開發測試。分支 `moodring-data` 保存加密狀態、校驗碼和僅含百分位與日期的 `behavior.json`。[投資人資料工作流程](.github/workflows/investor-data.yml)每日 UTC 22:47 嘗試收集，下一次行情發布時讀取同一版資料。維護者須保留同一組 `MOODRING_STATE_KEY`，並以 `MOODRING_PUBLIC_ENABLED` 控制部署。更新前會驗證狀態與交易日覆蓋，部署前再次驗證公開檔案清單與雜湊。需要暫停時關閉發布變數，保留既有站點與歷史紀錄。
 
-使用 Python 3.12 安裝 `requirements.txt` 後執行 `python -m pytest -q tests`。檢查已建置的公開站可用 `python -m scripts.public_gate SITE_DIR`。另安裝 Playwright 與 Chromium 後，可執行 `python scripts/check_moodring_v1_browser.py --site SITE_DIR --evidence OUTPUT_DIR` 檢查桌機、手機、語言切換及檔案下載。
+使用 Python 3.12 安裝 `requirements.txt` 後執行 `python -m pytest -q tests`。檢查已建置的公開站可用 `python -m scripts.public_gate SITE_DIR`。另安裝 Playwright、Chromium 與 WebKit 後，可執行 `python scripts/check_moodring_v1_browser.py --site SITE_DIR --evidence OUTPUT_DIR` 檢查桌機、手機、語言切換及檔案下載。

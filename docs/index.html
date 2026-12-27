@@ -103,6 +103,15 @@
         </section>
         <div class="more">
           <div>
+            <details id="risk-outlook" class="quiet-details" hidden>
+              <summary><i data-icon="shield"></i><b id="risk-title">Annualized volatility</b> <span id="risk-brief"></span></summary>
+              <div id="risk-scale" class="lab-choices" role="group" aria-label="Volatility units">
+                <button type="button" aria-controls="risk-summary" aria-pressed="true">Annualized</button>
+                <button type="button" aria-controls="risk-summary" aria-pressed="false">20 sessions</button>
+              </div>
+              <div id="risk-summary"></div>
+              <a class="source-note" href="https://github.com/WenyuChiou/moodring/blob/main/reports/protection-data.md" data-icon="external">Risk model and evidence</a>
+            </details>
             <details id="formula-details" class="quiet-details">
               <summary><i data-icon="sliders"></i>How the score works</summary>
               <div class="lead-section" id="lead-section" hidden><p id="lead-driver"></p></div>
@@ -114,9 +123,10 @@
               <div id="comparison"></div>
             </details>
             <details id="news-study" class="quiet-details" hidden>
-              <summary><i data-icon="globe"></i>Which signals help?</summary>
+              <summary><i data-icon="pulse"></i>Sentiment & trading <span id="study-count"></span></summary>
               <select id="news-pair" aria-label="Choose a signal to test" aria-controls="news-result" hidden>
-                <optgroup label="New tests" id="signal-options" disabled hidden>
+                <optgroup label="Sentiment and market behavior" id="behavior-options" disabled hidden></optgroup>
+                <optgroup label="Flows and headlines" id="signal-options" disabled hidden>
                   <option value="crowd">Buying into outflows</option>
                   <option value="hedge">Buying, outflows and option stress</option>
                   <option value="local">Local news</option>
@@ -127,12 +137,14 @@
                 <option value="SD">Add divergence to shocks</option>
                 <option value="levels">Prior study · four news levels</option>
               </select>
+              <div id="behavior-observation" hidden></div>
               <div class="lab-choices" role="group" aria-label="Select a historical test">
                 <button type="button" id="news-return" aria-controls="news-result">20-day return</button>
                 <button type="button" id="news-risk" aria-controls="news-result">Drop ≥5%</button>
                 <button type="button" id="news-severe" aria-controls="news-result" hidden>Drop ≥10%</button>
               </div>
               <div id="news-result" role="status" aria-atomic="true"></div>
+              <div id="trade-view" hidden></div>
               <a class="source-note" href="https://github.com/WenyuChiou/moodring/blob/main/reports/semantic-data.md" data-icon="external">Methods and five-market results</a>
             </details>
             <details id="retail-details" class="quiet-details">

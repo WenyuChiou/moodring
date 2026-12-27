@@ -1,0 +1,396 @@
+"""Regression checks for trading dates, contracts and signal timing."""
+from datetime import date
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from src import behavior as source
+
+
+def test_mini_uses_outrights_only_and_net_short_is_positive():
+    positions = [{"Date": "20230103", "ContractCode": "小型臺指期貨", "Item": k,
+                  "OpenInterest(Long)": "50", "OpenInterest(Short)": "70",
+                  "OpenInterest(Net)": "-20"} for k in ("自營商", "投信", "外資及陸資")]
+    futures = [{"Date": "20230103", "Contract": "MTX", "TradingSession": "一般",
+                "ContractMonth(Week)": k, "OpenInterest": "100"}
+               for k in ("202301", "202302", "202303", "202306", "202309", "202312", "202301W2")]
+    futures[5]["OpenInterest"] = "0"
+    extras = [dict(futures[0], TradingSession="盤後"),
+              {**futures[0], "ContractMonth(Week)": "202301/202302"}]
+    assert source.mini_positions(positions, futures+extras, official=True) == {date(2023, 1, 3): 10}
+    for missing, invalid in ((positions[:-1], futures), (positions, futures[:3]), (positions, futures[1:]),
+                            (positions, futures + futures[:1]), (positions * 2, futures),
+                            (positions, [dict(row, OpenInterest="1") for row in futures])):
+        with pytest.raises(ValueError):
+            source.mini_positions(missing, invalid, official=True)
+
+
+def test_put_volume_and_open_interest_are_independently_reconciled():
+    row = dict(Date="20230103", PutVolume=100, CallVolume=100, PutOI=25, CallOI=75,
+               **{"PutCallVolumeRatio%": 100, "PutCallOIRatio%": 33.33})
+    def parse(x):
+        return source.put_gap(json.dumps([x]))[date(2023, 1, 3)]
+    assert parse(row) == (50, 25)
+    for field in ("PutVolume", "PutOI", "CallOI", "PutCallOIRatio%", "PutCallVolumeRatio%"):
+        with pytest.raises(ValueError):
+            parse({**row, field: 57})
+
+
+def test_missing_turnover_invalidates_window_and_cannot_create_extreme_sentiment():
+    ix = pd.bdate_range("2023-01-03", periods=11)
+    a = dict.fromkeys(ix.date, 10)
+    b = dict.fromkeys(ix.date, 30)
+    del b[ix[5].date()]
+    series = source.inverse_share(a, b, ix)
+    assert series.iloc[4] == series.iloc[-1] == 75
+    assert series.iloc[5:10].isna().all()
+    margin = dict.fromkeys(b, (3, 5, 2, 30))
+    result = source.financing(margin, ix)
+    assert result.repay.iloc[4] == 70 and result.repay.iloc[5:10].isna().all()
+    assert result.growth.iloc[-1:].isna().all()
+
+
+def test_etf_relative_returns_and_invalid_quotes():
+    ix = pd.bdate_range("2023-01-03", periods=22)
+    q = pd.DataFrame(dict(high=12., low=8., close=11., volume=100.), index=ix)
+    assert source.closing_pressure(q).iloc[-1] == .5
+    q.loc[ix[-3], "high"] = 10
+    assert pd.isna(source.closing_pressure(q).iloc[-1])
+    x, y = pd.Series(100., index=ix), pd.Series(90., index=ix)
+    x.iloc[-1] = 110.
+    assert source.relative_return(x, y).iloc[-1] == pytest.approx(100*np.log(1.1))
+    y.iloc[6] = np.nan
+    assert source.relative_return(x, y).isna().all()
+
+
+
+def test_taiwan_closed_day_placeholders_are_not_quotes(tmp_path):
+    from scripts.behavior_inputs import sessions, taiwan_execution
+    ix = sessions("tw", pd.Timestamp("2016-07-07"), pd.Timestamp("2016-07-11"))
+    assert list(ix.strftime("%Y-%m-%d")) == ["2016-07-07", "2016-07-11"]
+    p = tmp_path/"0050.TW.csv"
+    def save(volume):
+        p.write_text(f"date,close,adj,volume\n2016-07-07,20,20,50\n2016-07-08,20,20,{volume}\n2016-07-11,21,21,0\n")
+    save(0)
+    amounts = pd.Series(500, index=ix)
+    valid = taiwan_execution(tmp_path, amounts)
+    assert valid.index.equals(ix) and valid.iloc[0] == 20 and pd.isna(valid.iloc[-1])
+    save(5)
+    with pytest.raises(ValueError):
+        taiwan_execution(tmp_path, amounts)
+
+
+def test_taiwan_research_includes_verified_traded_saturdays():
+    from scripts.behavior_inputs import sessions
+    ix = sessions("tw")
+    assert len(ix) == 2605 and sum(ix.weekday == 5) == 8
+    assert pd.Timestamp("2018-12-22") in ix and pd.Timestamp("2018-12-29") not in ix
+
+
+def test_unreported_source_day_stays_missing_and_delayed_observation_expires():
+    from scripts.study_behavior import lagged
+    grid = pd.to_datetime(["2022-03-01", "2022-03-02", "2022-03-03", "2022-03-20"])
+    data = pd.DataFrame({"a": [20., np.nan, 10.]}, index=grid[:3])
+    ordinary = lagged(grid, data, False)
+    assert ordinary.a.iloc[1] == 20 and pd.isna(ordinary.a.iloc[2])
+    late = lagged(grid, data, True)
+    assert late.a.iloc[2] == 20 and pd.isna(late.a.iloc[-1])
+
+
+def test_paths_have_consistent_nested_tails_and_median_in_return_space():
+    from scripts.study_behavior import paths
+    x = pd.DataFrame(dict(scale=[.01]*4, min_move=np.log([.8, .91, .95, 1.02]),
+                          end_move=np.log([.8, .91, 1.03, 1.1])))
+    z = pd.DataFrame(dict(scale=[.01, .02]))
+    assert paths(x, z, "terminal")[0] == pytest.approx(-3)
+    assert paths(x, z, "risk")[0] == .75
+    assert paths(x, z, "severe")[0] == .25
+    assert (paths(x, z, "risk") >= paths(x, z, "severe")).all()
+
+
+def test_costed_windows_differ_from_continuous_holding():
+    from scripts.behavior_results import execution
+    ix = pd.bdate_range("2022-05-02", periods=43)
+    q = pd.Series(100., index=ix)
+    q.iloc[-1] = 110.
+    rows = pd.DataFrame(dict(entry=ix[[1, 22]], maturity=ix[[21, 42]], position_id=[0, 21],
+                             estimate=[0., 1.], control=[0., 0.]))
+    result = execution(rows, q, 30, None, local=True)
+    assert result["median_wealth"]["hold"] == pytest.approx(1.097)
+    assert result["median_wealth"]["windows"] == pytest.approx(.997*1.097)
+    assert result["median_trades"] == 1 and result["beat_windows"] == 1
+    assert result["beat_hold"] == 0 and result["beat_all"] == 0
+
+
+def test_later_labels_cannot_change_forecasts_or_training_cutoff():
+    from scripts.study_behavior import build, walk
+    import json
+    from scripts.study_investors import ROOT
+    ix = pd.bdate_range("2004-01-01", "2008-07-01")
+    df = pd.DataFrame({"close": 100 + np.arange(len(ix))*.02 + 10*np.sin(np.arange(len(ix))*.3)}, index=ix)
+    config = json.loads((ROOT/"data/calibration_params.json").read_bytes())["tw"]
+    panel = build("tw", df, None, config, True)
+    panel["period"] = pd.NaT
+    before, folds = walk(panel, "paths", "terminal", True)
+    panel.loc[panel.maturity >= "2008-01-01", ["terminal_20d", "end_move"]] += .3
+    after, _ = walk(panel, "paths", "terminal", True)
+    assert folds[0]["last_label"] < "2008-01-01"
+    cols = ["estimate", "control", "naive"]
+    pd.testing.assert_frame_equal(before.loc[:"2008-03", cols], after.loc[:"2008-03", cols])
+
+
+
+def cot_record(day="2026-12-21"):
+    return dict(cftc_contract_market_code="13874A", futonly_or_combined="FutOnly",
+                contract_market_name="E-MINI S&P 500", open_interest_all=200,
+                report_date_as_yyyy_mm_dd=day+"T00:00:00.000",
+                nonrept_positions_long_all=80, nonrept_positions_short_all=40,
+                tot_rept_positions_long_all=120, tot_rept_positions_short=160)
+
+
+def test_cftc_futures_only_both_sides_reconcile_and_no_weekday_assumption():
+    rows = [cot_record(), cot_record("2026-12-16")]
+    assert source.cot_positions(json.dumps(rows)) == {date(2026, 12, 21): 20, date(2026, 12, 16): 20}
+    for bad in (dict(tot_rept_positions_short=159), dict(futonly_or_combined="Combined"),
+                dict(cftc_contract_market_code="13874+"), dict(open_interest_all=0)):
+        with pytest.raises(ValueError):
+            source.cot_positions(json.dumps([{**cot_record(), **bad}]))
+    with pytest.raises(ValueError):
+        source.us_market("small", date(2026, 12, 20), lambda _: json.dumps(rows))
+
+
+def test_backlogs_and_weekly_lag_do_not_extend_lifetime():
+    from scripts.behavior_inputs import disclosures
+    from scripts.study_behavior import lagged
+    days = pd.date_range("2016-01-05", "2026-09-08", freq="W-TUE")
+    raw = json.dumps([cot_record(str(d.date())) for d in days])
+    df = disclosures(raw).to_frame()
+    for d in ("2019-02-12", "2023-02-21", "2025-10-21"):
+        assert pd.isna(df.at[d, "small"])
+    ix = pd.bdate_range("2025-09-20", "2026-01-31")
+    p = lagged(ix, df, False, weekly=True)
+    late = lagged(ix, df, True, weekly=True)
+    assert p.loc["2025-11", "small"].isna().all()
+    assert pd.isna(late.loc["2025-12-31", "small"])
+    assert (late.index.to_series()-late.period).dt.days.dropna().between(7, 14).all()
+
+
+def test_term_requires_matching_sessions_and_valid_ranges():
+    ix = pd.bdate_range("2025-09-02", periods=2)
+    def get(url):
+        rows = "DATE,OPEN,HIGH,LOW,CLOSE\n09/02/2025,15,19,10,12\n"
+        if "VIX9D" in url:
+            rows += "09/03/2025,12,15,8,12\n"
+        return rows.encode()
+    term = source.us_option_series("term", ix, get)
+    assert term.iloc[0] == 0 and pd.isna(term.iloc[1])
+    with pytest.raises(ValueError):
+        source.option_closes(get("").replace(b"10,12", b"10,50"), "VIX", ix)
+    with pytest.raises(ValueError):
+        source.option_closes(get(""), "VVIX", ix)
+
+
+
+def test_only_documented_empty_japan_holiday_can_be_excluded(tmp_path, monkeypatch):
+    from scripts import behavior_inputs as inp
+    import json
+    reports = tmp_path/"reports"
+    reports.mkdir()
+    (reports/"investor-study.json").write_text(json.dumps({"markets": {"jp": {"price_sha256": "pin"}}}))
+    monkeypatch.setattr(inp, "ROOT", tmp_path)
+    monkeypatch.setattr(inp, "digest", lambda _: "pin")
+    grid = pd.to_datetime(["2018-07-13", "2018-07-17"])
+    monkeypatch.setattr(inp, "sessions", lambda market: grid)
+    rows = [(date(2018, 7, 13), 22597.35, 20), (date(2018, 7, 16), 22597.35, None),
+            (date(2018, 7, 17), 22697.36, 25)]
+    monkeypatch.setattr(inp, "read_prices", lambda _: rows)
+    assert inp.prices("jp", tmp_path, tmp_path).index.equals(grid)
+    rows[1] = (date(2018, 7, 16), 22597.35, 4)
+    with pytest.raises(ValueError):
+        inp.prices("jp", tmp_path, tmp_path)
+    rows[1] = (date(2018, 7, 16), 22000, None)
+    with pytest.raises(ValueError):
+        inp.prices("jp", tmp_path, tmp_path)
+
+
+def test_mini_settlement_does_not_dilute_residual_with_retired_contracts():
+    positions = [{"Date": "20260819", "ContractCode": "小型臺指期貨", "Item": k,
+                  "OpenInterest(Long)": "50", "OpenInterest(Short)": "70",
+                  "OpenInterest(Net)": "-20"} for k in ("自營商", "投信", "外資及陸資")]
+    futures = [{"Date": "20260819", "Contract": "MTX", "TradingSession": "一般",
+                "ContractMonth(Week)": k, "OpenInterest": "100"}
+               for k in ("202608", "202608W4", "202609", "202610", "202612", "202703", "202706")]
+    assert source.mini_positions(positions, futures, official=True)[date(2026, 8, 19)] == 10
+
+
+def test_expiring_option_turnover_counts_but_positions_leave_the_book():
+    rows = []
+    for contract in ("202612W4", "202701"):
+        for session in ("position", "after_market"):
+            for side in ("put", "call"):
+                rows.append(dict(date="2026-12-23", option_id="TXO", contract_date=contract,
+                                 strike_price=36000, trading_session=session, call_put=side,
+                                 volume=3 if side=="put" and contract=="202612W4" else 1,
+                                 open_interest=0 if session=="after_market" else
+                                 (50 if side=="put" and contract=="202612W4" else 10)))
+    volume, gap = source.option_book(rows, date(2026, 12, 23))
+    assert volume == pytest.approx(200/3)
+    assert gap == pytest.approx(200/3-50)
+    with pytest.raises(ValueError):
+        source.option_book(rows[:-1], date(2026, 12, 23))
+    with pytest.raises(ValueError):
+        source.option_book(rows + rows[:1], date(2026, 12, 23))
+
+
+
+def test_backup_rejects_missing_complete_option_pairs_and_conflicting_quotes():
+    day = date(2026, 12, 24)
+    rows, official = [], []
+    for session in ("position", "after_market"):
+        for strike in range(30000, 45100, 50):
+            for side in ("put", "call"):
+                volume = 5 if side == "call" and strike == 30000 else 2
+                regular = session == "position"
+                rows.append(dict(date=day.isoformat(), option_id="TXO", contract_date="202701",
+                                 strike_price=strike, trading_session=session, call_put=side,
+                                 volume=volume, open_interest=1 if regular else 0))
+                official.append({"Date": "20261224", "Contract": "TXO", "ContractMonth(Week)": "202701",
+                                 "TradingSession": "一般" if regular else "盤後", "StrikePrice": str(strike),
+                                 "CallPut": "買權" if side == "call" else "賣權", "Volume": str(volume),
+                                 "OpenInterest": "1" if regular else "-"})
+    def read(book, report):
+        def get(url):
+            if url.endswith("/DailyMarketReportOpt"):
+                return json.dumps(report).encode()
+            return json.dumps(dict(status=200, data=book)).encode()
+        return source.option_backup(get, day)
+
+    assert read(rows, official[::-1]) == source.option_book(rows, day)
+    for book, report in ((rows[2:], official), (rows, official[2:]),
+                         (rows, [dict(official[0], Volume="22"), *official[1:]]),
+                         (rows, [dict(official[0], Date="20261223"), *official[1:]]),
+                         (rows, [dict(official[0], OpenInterest="5"), *official[1:]])):
+        with pytest.raises(ValueError):
+            read(book, report)
+
+
+def test_legacy_option_volume_has_same_dated_book_backup(monkeypatch):
+    from scripts import collect_investors
+    day = date(2026, 12, 24)
+    def unavailable(url):
+        raise ValueError("HTTP 403")
+    def backup(get, expected):
+        assert expected == day
+        return 55., 10.
+    monkeypatch.setattr(source, "option_backup", backup)
+    assert collect_investors.series("tw-options", day, unavailable) == {day: 55.}
+
+
+def test_manual_collection_uses_completed_day():
+    from datetime import datetime, timezone
+    early = datetime(2026, 12, 24, 14, tzinfo=timezone.utc)
+    assert source.collection_day("tw-puts", early) == early.date()
+    assert source.collection_day("tw-close", early) == date(2026, 12, 23)
+    assert source.collection_day("us-term", early.replace(hour=22)) == early.date()
+
+
+def test_contract_listing_rule_changes_after_june_2018_settlement():
+    positions = {k: (1, 3) for k in ("投信", "自營商", "外資")}
+    amounts = dict.fromkeys(["201806", "201807", "201809", "201812", "201903"], 100)
+    assert source._residual(positions, amounts, date(2018, 6, 20)) == 1.5
+    with pytest.raises(ValueError):
+        source._residual(positions, amounts, date(2018, 7, 2))
+
+
+def test_behavior_summary_preserves_paired_costs_and_alerts():
+    from scripts.behavior_release import evidence, load_study
+    full = load_study()
+    shown = evidence()
+    assert set(shown) == {"tw", "us", "jp", "kr", "eu"}
+    assert sum(len(v) for v in shown.values()) == 28
+    for market, proposals in shown.items():
+        for kind, targets in proposals.items():
+            assert set(targets) == {"terminal", "risk", "severe"}
+            for target, row in targets.items():
+                original = full["markets"][market][kind][target]
+                assert row["model"] == original["loss"]["estimate"]
+                assert row["control"] == original["loss"]["control"]
+                assert row["naive"] == original["loss"]["naive"]
+                assert not row["research_pass"] and not row["trade_pass"]
+                if target != "terminal":
+                    for a in row["alerts"]:
+                        assert a["hits"] + a["missed"] == row["events"]
+                        assert a["hits"] + a["false_alarms"] == a["alerts"]
+                assert set(row["etf"]) == ({"0050", "EWT"} if market == "tw" else {source.ETFS[market]})
+                for ticker, rates in row["etf"].items():
+                    assert set(rates) == ({"10", "30", "60"} if ticker == "0050" else {"10", "30"})
+                    for rate, data in rates.items():
+                        actual = original["etf"][ticker][rate]
+                        assert data["model"] == pytest.approx(actual["mean_net_pp"]["model"], abs=5.1e-7)
+                        assert data["hold"] == actual["beat_hold"]
+                        assert data["all"] == actual["beat_all"]
+                        assert 0 <= data["all"] <= data["hold"] <= data["phases"] == 21
+
+
+def test_changed_report_cannot_reach_dashboard(tmp_path, monkeypatch):
+    from scripts import behavior_release as release
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    (reports / "behavior-study.json").write_text("{}")
+    with pytest.raises(ValueError, match="unverified"):
+        release.evidence()
+
+
+def test_live_rank_excludes_failed_and_private_data():
+    from scripts import behavior_release as release
+    key = "tw-mini"
+    day, stamp = "2024-06-05", "2024-06-05T20:09:11+00:00"
+    private = dict(period=day, series=source.LABELS[key], value=9.9, received_at=stamp,
+                   receipts=[{"url": "private", "sha256": "f"*64}])
+    ledger = {key: {day: [private]}}
+    health = {k: {"status": "failed"} for k in source.LABELS}
+    assert release.project(ledger, health)["observations"] == {}
+    health[key] = dict(status="current", event="unchanged", period=day, checked_at=stamp)
+    output = release.project(ledger, health)
+    public = output["observations"][key]
+    assert set(public) == {"percentile", "period", "checked"}
+    assert 0 <= public["percentile"] <= 99 and "private" not in json.dumps(output)
+    private["received_at"] = "2024-06-05T20:09:12+00:00"
+    with pytest.raises(ValueError, match="invalid behavioral"):
+        release.project(ledger, health)
+    ledger[key]["2024-06-06"] = [private]
+    with pytest.raises(ValueError, match="regression"):
+        release.project(ledger, health)
+
+
+def test_expired_rank_isolated_and_malformed_payload_never_published(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from scripts import behavior_release as release
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+
+    def test_row(hours=0, days=0):
+        stamp = now - timedelta(hours=hours)
+        return dict(period=(stamp.date()-timedelta(days=days)).isoformat(),
+                    checked=stamp.isoformat(), percentile=0)
+
+    path = tmp_path / "observations.json"
+    monkeypatch.setenv("MOODRING_OBSERVATIONS", str(path))
+
+    def check(items, study=release.STUDY):
+        path.write_text(json.dumps(dict(study=study, observations=items)), encoding="utf-8")
+        return release.optional_observations()
+
+    valid = {"tw-mini": test_row(), "us-small": test_row(days=9)}
+    assert check({**valid, "kr-close": test_row(hours=37), "us-breadth": test_row(hours=25, days=7)}) == valid
+    assert check(valid, "old") == {}
+    assert check({"foreign": test_row()}) == {}
+    for item in [test_row(-1), test_row(days=8), test_row(days=-1), None, {}, dict(test_row(), raw=11),
+                 dict(test_row(), percentile=True), dict(test_row(), percentile=-1),
+                 dict(test_row(), percentile=100), dict(test_row(), checked="2020-01-01")]:
+        assert check({**valid, "tw-repay": item}) == {}
+    for broken in (b"not json", b" " * 8193, b"\xff"):
+        path.write_bytes(broken)
+        assert release.optional_observations() == {}

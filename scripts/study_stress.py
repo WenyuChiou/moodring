@@ -44,7 +44,7 @@ def divergence(shock, move):
     return size.where(shock * move > 0, 0.).where(shock.notna() & move.notna())
 
 
-def add_state(panel, close, delayed=False):
+def price_state(panel, close):
     if not close.index.equals(panel.index) or close.isna().any() or (close <= 0).any():
         raise ValueError("invalid or mismatched sessions")
     out = panel.copy()
@@ -63,6 +63,11 @@ def add_state(panel, close, delayed=False):
     out["falling"] = (out.change < 0).astype(float).where(out.change.notna())
     cutoff = out.vol.shift(1).rolling(252).median()
     out["high_vol"] = (out.vol > cutoff).astype(float).where(cutoff.notna() & out.vol.notna())
+    return out
+
+
+def add_state(panel, close, delayed=False):
+    out = price_state(panel, close)
     inputs = out[[k+"_late" for k in NEWS]].set_axis(NEWS, axis=1) if delayed else out[NEWS]
     shock = out["surprise"] = surprise(inputs)
     move = (out.change / (out.vol.where(out.vol > 0)*np.sqrt(20))).clip(-3, 3)

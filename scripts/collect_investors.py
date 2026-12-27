@@ -15,6 +15,7 @@ from threading import Lock
 
 import requests
 
+from src import behavior
 from src import investor_sources as src
 from src import news_sources as news
 from src import local_media as local
@@ -28,11 +29,12 @@ ADDITIONS = {
     **{m+"-tone": "Google News "+local.LANG[m][3]+" 7d negative minus positive share" for m in MARKETS},
     **{m+"-impact": t+" log ETF price-impact ratio 5/60" for m, t in ETFS.items()},
 }
-KEYS = (*[m+"-"+f for m in MARKETS for f in FIELDS], *news.LABELS, *ADDITIONS)
+KEYS = (*[m+"-"+f for m in MARKETS for f in FIELDS], *news.LABELS, *ADDITIONS, *behavior.LABELS)
 # Days from observation period end. A failed request never refreshes the timestamp.
 AGE = {"us": (58, 6, 8, 13), "tw": (8, 8, 8, 48), "jp": (16, 8, 17, 48),
        "kr": (10, 8, 8, 48), "eu": (215, 6, 215, 48)}
 SOURCE = {
+    **behavior.LABELS,
     **ADDITIONS,
     **news.LABELS,
     "us-position": "FINRA customer margin debt USD million",
@@ -84,6 +86,8 @@ def download(url):
 
 
 def series(key, asof, get):
+    if key in behavior.LABELS:
+        return behavior.latest(key, asof, get)
     if key in news.LABELS:
         return news.latest(key, asof, get)
     market, kind = key.split("-")
@@ -91,7 +95,7 @@ def series(key, asof, get):
         return local.newspapers(get(local.EPU), market, asof)
     if kind == "impact":
         ticker = ETFS[market]
-        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=6mo&interval=1d"
+        url = behavior.chart_url(ticker)
         return local.latest_impact(get(url), ticker, asof)
     if market == "us":
         if kind == "survey":
@@ -124,10 +128,11 @@ def series(key, asof, get):
             return data
         if kind == "options":
             try:
-                raw = get("https://openapi.taifex.com.tw/v1/PutCallRatio")
+                raw = get(behavior.PC)
             except (requests.RequestException, ValueError):
-                return src.taifex(get("https://www.taifex.com.tw/cht/3/pcRatio?"
-                                      f"queryStartDate={asof-timedelta(days=15):%Y/%m/%d}&queryEndDate={asof:%Y/%m/%d}"))
+                from src.market_sessions import get_calendar
+                day = get_calendar("XTAI").valid_days(asof-timedelta(days=20), asof)[-1].date()
+                return {day: behavior.option_backup(get, day)[0]}
             return src.taifex_api(raw)
         from src.market_sessions import get_calendar
         days = get_calendar("XTAI").valid_days(asof-timedelta(days=15), asof)
@@ -226,12 +231,14 @@ def retain(ledger, key, row, now):
 
 
 def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
-    # Share each workbook across the markets which read it.
+    # Reuse an identical response for related measurements in this run.
     shared = {}
     lock = Lock()
+    reusable = {news.MONTHLY, local.EPU, behavior.PC,
+                *(behavior.chart_url(ticker) for ticker in ETFS.values())}
 
     def retrieve(url):
-        if url not in (news.MONTHLY, local.EPU):
+        if url not in reusable:
             return fetch(url)
         with lock:
             if url not in shared:
@@ -241,7 +248,9 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
     def attempt(key):
         for i in range(2):
             try:
-                row = read_one(key, clock().date(), retrieve)
+                now = clock()
+                asof = behavior.collection_day(key, now) if key in behavior.LABELS else now.date()
+                row = read_one(key, asof, retrieve)
                 return row, None, clock()
             except Exception as error:
                 # Isolate failures across markets. Only whitelisted reasons go to CI logs.
@@ -261,7 +270,9 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
             event = retain(ledger, key, row, now) if row is not None else "failed"
             last = max(ledger.get(key, {}), default=None)
             m, family = key.split("-")
-            if key in ADDITIONS:
+            if key in behavior.LABELS:
+                limit = behavior.LIMITS[key]
+            elif key in ADDITIONS:
                 limit = {"press": 40 if m == "tw" else 100, "tone": 1, "impact": 6}[family]
             else:
                 limit = news.LIMITS[key] if key in news.LABELS else AGE[m][FIELDS.index(family)]
@@ -270,8 +281,10 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
             fallback = None
             if row and row["receipts"]:
                 url = row["receipts"][-1]["url"]
-                if "api.finmindtrade.com" in url:
+                if "api.finmindtrade.com" in url and key not in ("tw-inverse", "tw-repay"):
                     fallback = "FinMind"
+                if "www.twse.com.tw" in url and key in ("tw-inverse", "tw-repay"):
+                    fallback = "TWSE"
                 if "quantral.com" in url:
                     fallback = "Quantral"
                 if "www.taifex.com.tw" in url:

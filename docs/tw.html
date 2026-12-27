@@ -103,6 +103,15 @@
         </section>
         <div class="more">
           <div>
+            <details id="risk-outlook" class="quiet-details" hidden>
+              <summary><i data-icon="shield"></i><b id="risk-title">年化波動率</b> <span id="risk-brief"></span></summary>
+              <div id="risk-scale" class="lab-choices" role="group" aria-label="波動率單位">
+                <button type="button" aria-controls="risk-summary" aria-pressed="true">年化</button>
+                <button type="button" aria-controls="risk-summary" aria-pressed="false">20 日</button>
+              </div>
+              <div id="risk-summary"></div>
+              <a class="source-note" href="https://github.com/WenyuChiou/moodring/blob/main/reports/protection-data.md" data-icon="external">波動模型與檢驗</a>
+            </details>
             <details id="formula-details" class="quiet-details">
               <summary><i data-icon="sliders"></i>分數怎麼算？</summary>
               <div class="lead-section" id="lead-section" hidden><p id="lead-driver"></p></div>
@@ -114,9 +123,10 @@
               <div id="comparison"></div>
             </details>
             <details id="news-study" class="quiet-details" hidden>
-              <summary><i data-icon="globe"></i>哪些訊號有預測力？</summary>
+              <summary><i data-icon="pulse"></i>情緒與交易檢驗 <span id="study-count"></span></summary>
               <select id="news-pair" aria-label="選擇要檢驗的訊號" aria-controls="news-result" hidden>
-                <optgroup label="新檢驗" id="signal-options" disabled hidden>
+                <optgroup label="情緒與市場行為" id="behavior-options" disabled hidden></optgroup>
+                <optgroup label="追價與新聞" id="signal-options" disabled hidden>
                   <option value="crowd">追價與資金流出</option>
                   <option value="hedge">追價、流出與選擇權壓力</option>
                   <option value="local">當地新聞</option>
@@ -127,12 +137,14 @@
                 <option value="SD">再加入價格背離</option>
                 <option value="levels">前次研究 · 四項新聞指標</option>
               </select>
+              <div id="behavior-observation" hidden></div>
               <div class="lab-choices" role="group" aria-label="選擇歷史檢驗項目">
                 <button type="button" id="news-return" aria-controls="news-result">20 日報酬</button>
                 <button type="button" id="news-risk" aria-controls="news-result">跌 ≥5%</button>
                 <button type="button" id="news-severe" aria-controls="news-result" hidden>跌 ≥10%</button>
               </div>
               <div id="news-result" role="status" aria-atomic="true"></div>
+              <div id="trade-view" hidden></div>
               <a class="source-note" href="https://github.com/WenyuChiou/moodring/blob/main/reports/semantic-data.md" data-icon="external">檢驗方法與五市場結果</a>
             </details>
             <details id="retail-details" class="quiet-details">

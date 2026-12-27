@@ -128,7 +128,7 @@ def walk(panel, kind, target):
     return (pd.concat(results) if results else pd.DataFrame()), folds
 
 
-def interval(gain, length, draws=DRAWS):
+def interval(gain, length, draws=DRAWS, *, seed=SEED, family=FAMILY):
     """Paired circular blocks preserve local closures and gaps in the test dates."""
     if len(gain) < 252:
         return None
@@ -137,7 +137,7 @@ def interval(gain, length, draws=DRAWS):
     a = gain.reindex(calendar)
     pairs = np.column_stack([a.notna(), a.fillna(0)])
     prefix = np.vstack([np.zeros(2), np.tile(pairs, (2, 1)).cumsum(0)])
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     blocks = (n+length-1)//length
     left = rng.integers(n, size=(draws, blocks))
     right = left+length
@@ -145,7 +145,7 @@ def interval(gain, length, draws=DRAWS):
     sums = (prefix[right]-prefix[left]).sum(1)
     if (sums[:, 0] == 0).any():
         return None
-    bounds = np.quantile(sums[:, 1]/sums[:, 0], [.025, .975, .025/FAMILY, 1-.025/FAMILY])
+    bounds = np.quantile(sums[:, 1]/sums[:, 0], [.025, .975, .025/family, 1-.025/family])
     return dict(ci95=bounds[:2].tolist(), adjusted=bounds[2:].tolist())
 
 

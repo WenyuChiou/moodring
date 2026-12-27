@@ -148,6 +148,83 @@ def exercise_overview(page, *, mobile):
     expect(page.locator("html")).to_have_attribute("lang", "zh-Hant" if mobile else "en")
 
 
+def check_risk_freshness(page, base, language, market_records, health, research, version):
+    current = research.get("volatility", {}).get("us", {}).get("current", {})
+    if current.get("status") != "estimated":
+        return
+    due = page.evaluate("new Date(Date.now()+3600000).toISOString()")
+    record = dict(market_records["us"], next_due_at=due, status="verified")
+    dashboard = dict(version=version, markets=dict(market_records, us=record))
+    market = dict(health["us"], status="verified")
+    checks = dict(version=version, markets=dict(health, us=market))
+    page.route("**/dashboard.json", lambda route: route.fulfill(json=dashboard))
+    page.route("**/market-health.json", lambda route: route.fulfill(json=checks))
+    try:
+        now = page.evaluate("new Date(Date.now()-60000).toISOString()")
+        old = page.evaluate("new Date(Date.now()-7*3600000).toISOString()")
+        for index, stamp in enumerate((now, None, "invalid", due, old)):
+            if stamp is None:
+                market.pop("last_attempt_at")
+            else:
+                market["last_attempt_at"] = stamp
+            with page.expect_response("**/market-health.json") as response:
+                page.goto(f"{base}/{language}?market=us&stamp_case={index}#risk-outlook")
+            assert response.value.json()["markets"]["us"].get("last_attempt_at") == stamp
+            expect(page.locator("#risk-outlook")).to_be_visible()
+            values = [f"{current['trailing_pct']:.1f}%"]
+            if stamp == now:
+                values.append(f"{current['forecast_pct']:.1f}%")
+            expect(page.locator("#risk-summary .risk-now b")).to_have_text(values)
+            expect(page.locator("#score")).to_have_text(f"{record['score']:.1f}")
+    finally:
+        page.unroute("**/market-health.json")
+        page.unroute("**/dashboard.json")
+
+
+def check_risk_and_costs(page, research, market, timely):
+    if risk := research.get("volatility", {}).get(market):
+        current = risk["current"]
+        page.locator("#risk-outlook summary").click()
+        controls = page.locator("#risk-scale button")
+        projected = timely and current["status"] == "estimated"
+        value = current["forecast_pct"] if projected else current["trailing_pct"]
+        expect(page.locator("#risk-brief b")).to_have_text(f"{value:.1f}%")
+        controls.nth(1).click()
+        expect(controls.nth(1)).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("#risk-brief b")).to_have_text(f"{value*(20/252)**.5:.1f}%")
+        controls.nth(0).press("Enter")
+        expect(page.locator("#risk-brief b")).to_have_text(f"{value:.1f}%")
+        page.locator("#risk-outlook summary").click()
+    if "behavior" not in research:
+        return
+    page.locator("#news-study summary").click()
+    pair = {"tw": "mini", "us": "breadth"}.get(market, "close")
+    expect(page.locator("#news-pair")).to_have_value(pair)
+    data = research["behavior"][market][pair]
+    for target in ("return", "risk", "severe"):
+        page.locator("#news-"+target).click()
+        row = data["terminal" if target == "return" else target]
+        digits = 3 if target == "return" else 4
+        expected = [f"{row[k]:.{digits}f}" for k in ("naive", "control", "model")]
+        expect(page.locator("#news-result b")).to_have_text(expected)
+        if target != "return":
+            expected = [str(r[k]) for k in ("alerts", "hits", "false_alarms", "missed") for r in row["alerts"]]
+            expect(page.locator("#news-result td")).to_have_text(expected)
+        for fund, costs in row["etf"].items():
+            if market == "tw":
+                page.locator("#trade-fund").select_option(fund)
+            for rate, sim in costs.items():
+                button = page.locator(f'#trade-view button[value="{rate}"]')
+                button.click()
+                expect(button).to_have_attribute("aria-pressed", "true")
+                expect(page.locator(".trade-hold b")).to_have_text(f'{sim["hold"]} / {sim["phases"]}')
+    page.locator("#news-pair").select_option("levels")
+    expect(page.locator("#trade-view")).to_be_hidden()
+    expect(page.locator("#news-severe")).to_be_hidden()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    page.locator("#news-study summary").click()
+
+
 def exercise(browser, base, site, evidence, *, mobile):
     context = browser.new_context(viewport=dict(width=390, height=844) if mobile else dict(width=1440, height=900),
                                   is_mobile=mobile, has_touch=mobile, accept_downloads=True, reduced_motion="reduce")
@@ -205,7 +282,7 @@ def exercise(browser, base, site, evidence, *, mobile):
     page.locator("#observation-details > summary").click()
     expect(page.locator("#metadata")).to_be_visible()
     expect(page.locator("#metadata")).to_contain_text(page.locator("#observation-date").inner_text())
-    page.locator(".source-note").focus()
+    page.locator("#observation-details .source-note").focus()
     page.keyboard.press("Enter")
     expect(page.locator("main.note")).to_be_visible()
     page.go_back()
@@ -261,6 +338,8 @@ def exercise(browser, base, site, evidence, *, mobile):
             expect(page.locator("#coverage")).to_contain_text(f"{recent['received']}/{recent['sessions']}")
             if recent.get("missing_dates"):
                 expect(switch.locator(".market-state svg")).to_be_visible()
+                if expected_state in {"verified", "closed"}:
+                    expect(switch.locator("time")).not_to_have_class(re.compile("sr-only"))
                 page.locator("#coverage-jump").click()
                 expect(page.locator("#metadata")).to_be_visible()
                 for day in recent["missing_dates"]:
@@ -280,6 +359,7 @@ def exercise(browser, base, site, evidence, *, mobile):
                 expect(page.locator("#comparison")).to_contain_text(f"{expected:.2f}")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             page.locator("#prediction > summary").click()
+        check_risk_and_costs(page, research, market, expected_state in {"verified", "closed", "pending"})
         if "heat" in research:
             report = research["heat"]["markets"][market]
             page.locator("#similar").click()
@@ -353,6 +433,8 @@ def exercise(browser, base, site, evidence, *, mobile):
     expect(page.locator("#alert")).to_be_visible()
     expect(page.locator("#freshness")).to_contain_text("失敗" if mobile else "failed")
     page.unroute("**/update_status.json")
+
+    check_risk_freshness(page, base, language, market_records, health, research, version)
 
     # Test the widest score with matching in-memory fixtures only.
     dashboard_path = site / "data" / pointer["dashboard"]

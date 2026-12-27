@@ -69,6 +69,12 @@ receipt time are retained. It never enters public_validation.forward in v1.json.
 Forward observations are frozen before the next open and settle from the next close
 through the twentieth following exchange close. A missing outcome is not a zero.
 Source close, symbol, vendor adjustment flag and weights are supplied for verified observations when available.
+The optional behavior observations are dated historical percentiles. No underlying positions
+or headlines are disclosed. Volatility is annualized from daily squared log returns.
+The US price model uses the last 5, 20 and 60 returns. Starting on 2026-12-28, newly
+recorded US forward entries freeze the volatility estimate and two benchmarks.
+realized_volatility_pct uses the same entry, exit and 20 returns as the forward cohort.
+A trailing reading for Taiwan has no corresponding forecast. Volatility has no direction.
 The Taiwan trend in v1.json aligns the score ledger to official TWSE daily closes. Rows carry
 score_status, original_score, recomputed_score, the underlying score_archive_status and price_status.
 An archived score can come from a retrospective series. Archived and recomputed rows are distinct
@@ -698,6 +704,8 @@ def build_site(state_dir: Path, output_dir: Path, history_csv: Path | None = Non
     if public:
         from scripts.public_evidence import FIRST_SESSION
         from scripts.heat_scenarios import live_scenario, load_report
+        from scripts.behavior_release import evidence, optional_observations
+        from scripts.volatility_outlook import from_record, summary
         study = (state_dir / "score-study.json").read_bytes()
         if sha(study) != STUDY_SHA256:
             raise ValueError("Unverified price study")
@@ -711,6 +719,11 @@ def build_site(state_dir: Path, output_dir: Path, history_csv: Path | None = Non
         v1["public_validation"]["news"] = news_evidence()
         v1["public_validation"]["stress"] = stress_evidence()
         v1["public_validation"]["signals"] = signal_evidence()
+        v1["public_validation"]["behavior"] = evidence()
+        v1["behavior_observations"] = optional_observations()
+        risk = v1["public_validation"]["volatility"] = summary()
+        for code, audit in risk.items():
+            audit["current"] = from_record(code, original["markets"][code])
         for code, report in heat["markets"].items():
             report["current"] = live_scenario(report, original["markets"][code])
     elif (state_dir / LOCAL_RESEARCH_SWITCH).is_file():

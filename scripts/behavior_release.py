@@ -1,0 +1,151 @@
+"""Pinned historical comparisons and a strictly numeric, optional live observation."""
+from __future__ import annotations
+
+import argparse
+from bisect import bisect_left
+from datetime import date, datetime, timedelta, timezone
+from hashlib import sha256
+import json
+import logging
+import math
+import os
+from pathlib import Path
+
+from src.behavior import LABELS, LIMITS
+
+ROOT = Path(__file__).resolve().parents[1]
+STUDY = "e5149c52398185cb18f390e83169786d1be513ee6f74c22dae887d2d29ea64f9"
+LOG = logging.getLogger(__name__)
+
+
+def load_study():
+    raw = (ROOT/"reports/behavior-study.json").read_bytes().replace(b"\r\n", b"\n")
+    if sha256(raw).hexdigest() != STUDY:
+        raise ValueError("unverified behavior report")
+    return json.loads(raw)
+
+
+def evidence():
+    """Only verified summary measures. No coefficients or actionable thresholds."""
+    report = load_study()
+    out = {}
+    for code, proposals in report["markets"].items():
+        market = out[code] = {}
+        for kind, results in proposals.items():
+            group = market[kind] = {}
+            for target, metrics in results.items():
+                row = group[target] = {k:metrics[k] for k in ("n", "start", "end", "research_pass")}
+                row.update(control=metrics["loss"]["control"], model=metrics["loss"]["estimate"],
+                           naive=metrics["loss"]["naive"], trade_pass=metrics["trade_pass"],
+                           insufficient=not all(metrics["checks"][k] for k in ("coverage", "events", "exposure")))
+                if kind in ("small", "tension"):
+                    row["active"] = metrics["active"]
+                if target != "terminal":
+                    alerts = metrics["alerts"]
+                    row.update(events=alerts["estimate"]["events"], threshold=report["thresholds"][target],
+                               nonoverlap=alerts["estimate"]["nonoverlap"])
+                    row["alerts"] = [{k: alerts[m][k] for k in ("alerts", "hits", "false_alarms", "missed")}
+                                     for m in ("control", "estimate")]
+                row["etf"] = {}
+                for fund, costs in metrics["etf"].items():
+                    summary = row["etf"][fund] = {}
+                    for bps, data in costs.items():
+                        summary[bps] = dict(
+                            phases=data["phases"], hold=data["beat_hold"], all=data["beat_all"],
+                            missing=data["unavailable"], model=round(data["mean_net_pp"]["model"], 6),
+                            control=round(data["mean_net_pp"]["control"], 6),
+                            windows=round(data["mean_net_pp"]["windows"], 6))
+    return out
+
+
+def _time(value):
+    stamp = datetime.fromisoformat(value)
+    if stamp.utcoffset() != timedelta(0):
+        raise ValueError("missing UTC timestamp")
+    return stamp
+
+
+def _key_day(period):
+    day = date.fromisoformat(period)
+    if day.isoformat() != period:
+        raise ValueError("invalid period")
+    return day
+
+
+def project(ledger, health):
+    """Return coarse historical ranks without publishing the underlying readings."""
+    refs = load_study()["references"]
+    public = {}
+    for key, title in LABELS.items():
+        status = health[key]
+        if status["status"] != "current" or status["event"] not in ("new", "revision", "unchanged"):
+            continue
+        period = status["period"]
+        if period != max(ledger[key]):
+            raise ValueError("receipt regression")
+        item = ledger[key][period][-1]
+        checked = _time(status["checked_at"])
+        received = _time(item["received_at"])
+        value = item["value"]
+        day = _key_day(period)
+        if (item["series"] != title or item["period"] != period or received > checked
+                or not day <= received.date() <= checked.date() or not item["receipts"]
+                or type(value) not in (int, float) or not math.isfinite(value)):
+            raise ValueError("invalid behavioral observation")
+        public[key] = dict(period=period, checked=checked.isoformat(timespec="seconds"),
+                           percentile=bisect_left(refs[key]["cutoffs"], value))
+    payload = dict(study=STUDY, observations=public)
+    validate(payload)
+    return payload
+
+
+def validate(payload):
+    """Reject surprise fields, foreign study versions, future dates and stale source periods."""
+    if not isinstance(payload, dict) or set(payload) != {"study", "observations"} or payload["study"] != STUDY:
+        raise ValueError("unexpected observation envelope")
+    data = payload["observations"]
+    if not isinstance(data, dict) or set(data)-set(LABELS):
+        raise ValueError("unexpected series")
+    now = datetime.now(timezone.utc)
+    for key, row in data.items():
+        if not isinstance(row, dict) or set(row) != {"checked", "period", "percentile"}:
+            raise ValueError("non-public fields")
+        stamp, day = _time(row["checked"]), _key_day(row["period"])
+        rank = row["percentile"]
+        if (stamp.isoformat(timespec="seconds") != row["checked"] or stamp > now or
+                not 0 <= (stamp.date()-day).days <= LIMITS[key]
+                or type(rank) is not int or not 0 <= rank <= 99):
+            raise ValueError("invalid observation rank or date")
+    return data
+
+
+def optional_observations():
+    """A broken optional file must neither expose its contents nor block prices."""
+    name = os.getenv("MOODRING_OBSERVATIONS")
+    if not name:
+        return {}
+    try:
+        path = Path(name)
+        if path.stat().st_size > 8192:
+            raise ValueError("oversize observation file")
+        rows = validate(json.loads(path.read_bytes()))
+    except (OSError, KeyError, TypeError, ValueError, OverflowError, RecursionError) as error:
+        LOG.warning("No current behavior observations (%s)", type(error).__name__)
+        return {}
+    now = datetime.now(timezone.utc)
+    return {k: v for k, v in rows.items() if now - _time(v["checked"]) <= timedelta(hours=36)
+            and (now.date()-_key_day(v["period"])).days <= LIMITS[k]}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    for name in ("ledger", "health", "output"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    data = project(json.loads(args.ledger.read_bytes()), json.loads(args.health.read_bytes()))
+    args.output.write_text(json.dumps(data, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    print("Behavior ranks checked", len(data["observations"]), "/", len(LABELS))
+
+
+if __name__ == "__main__":
+    main()

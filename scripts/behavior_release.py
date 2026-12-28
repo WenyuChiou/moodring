@@ -15,6 +15,7 @@ from src.behavior import LABELS, LIMITS
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = "e5149c52398185cb18f390e83169786d1be513ee6f74c22dae887d2d29ea64f9"
+REPLAY = "c5379b5b2c1d407014159d3d3055adc863cae67415f530c0f618695c4cde1c88"
 LOG = logging.getLogger(__name__)
 
 
@@ -25,9 +26,43 @@ def load_study():
     return json.loads(raw)
 
 
+def _replay_0050(study):
+    """Expose only cost summaries. Original study and percentile inputs remain independent."""
+    raw = (ROOT / "reports/behavior-0050.json").read_bytes().replace(b"\r\n", b"\n")
+    if sha256(raw).hexdigest() != REPLAY:
+        raise ValueError("unverified 0050 report")
+    data = json.loads(raw)
+    if data["study"] != STUDY or data["cases"].keys() != study.keys():
+        raise ValueError("unmatched 0050 study")
+    out = {}
+    for kind, targets in data["cases"].items():
+        if targets.keys() != study[kind].keys():
+            raise ValueError("unmatched 0050 targets")
+        out[kind] = {}
+        for target, case in targets.items():
+            original = study[kind][target]
+            fees = original["etf"]["0050"]
+            if (case["n"] != original["n"] or case["rates"].keys() != fees.keys()
+                    or (case["blocked"], case["deferred"]) != (5, 5)):
+                raise ValueError("unmatched 0050 windows")
+            for bp, runs in case["rates"].items():
+                if set(runs) != {"skip", "resume"} or fees[bp]["unavailable"] != 12:
+                    raise ValueError("incomplete 0050 scenarios")
+                for summary in runs.values():
+                    if (set(summary) != {"model", "control", "windows", "hold", "all"}
+                            or any(type(summary[k]) is not int for k in ("hold", "all"))
+                            or not 0 <= summary["all"] <= summary["hold"] <= fees[bp]["phases"]
+                            or not all(type(summary[k]) in (int, float) and math.isfinite(summary[k])
+                                       for k in ("model", "control", "windows"))):
+                        raise ValueError("invalid 0050 outcome")
+            out[kind][target] = {k: case[k] for k in ("blocked", "deferred", "rates")}
+    return out
+
+
 def evidence():
     """Only verified summary measures. No coefficients or actionable thresholds."""
     report = load_study()
+    replay = _replay_0050(report["markets"]["tw"])
     out = {}
     for code, proposals in report["markets"].items():
         market = out[code] = {}
@@ -46,6 +81,8 @@ def evidence():
                                nonoverlap=alerts["estimate"]["nonoverlap"])
                     row["alerts"] = [{k: alerts[m][k] for k in ("alerts", "hits", "false_alarms", "missed")}
                                      for m in ("control", "estimate")]
+                if code == "tw":
+                    row["replay"] = replay[kind][target]
                 row["etf"] = {}
                 for fund, costs in metrics["etf"].items():
                     summary = row["etf"][fund] = {}

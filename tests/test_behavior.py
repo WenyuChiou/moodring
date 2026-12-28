@@ -334,6 +334,143 @@ def test_behavior_summary_preserves_paired_costs_and_alerts():
                         assert 0 <= data["all"] <= data["hold"] <= data["phases"] == 21
 
 
+def test_0050_repairs_only_execution_and_keeps_first_release():
+    from scripts.behavior_release import evidence, load_study
+
+    report = load_study()
+    seen = 0
+    for market, proposals in evidence().items():
+        for kind, targets in proposals.items():
+            for target, row in targets.items():
+                if market != "tw":
+                    assert "replay" not in row
+                    continue
+                seen += 1
+                replay = row["replay"]
+                assert set(replay) == {"blocked", "deferred", "rates"}
+                assert replay["blocked"] == replay["deferred"] == 5
+                assert replay["rates"].keys() == row["etf"]["0050"].keys()
+                for bp, pair in replay["rates"].items():
+                    assert row["etf"]["0050"][bp]["missing"] == 12
+                    assert set(pair) == {"skip", "resume"}
+                    for run in pair.values():
+                        assert set(run) == {"hold", "all", "control", "model", "windows"}
+                        assert 0 <= run["all"] <= run["hold"] <= 21
+                        assert run["all"] < 11
+                        assert all(np.isfinite(run[k]) for k in ("control", "model", "windows"))
+                assert row["n"] == report["markets"][market][kind][target]["n"]
+    assert seen == 24
+    mini = evidence()["tw"]["mini"]["terminal"]
+    assert mini["etf"]["0050"]["30"]["model"] == 1.788001
+    assert mini["replay"]["rates"]["30"]["skip"]["model"] == 1.783576
+    assert mini["replay"]["rates"]["30"]["resume"]["model"] == 1.787019
+
+
+def test_corrupt_0050_summary_blocks_publication_but_keeps_rank_source(tmp_path, monkeypatch):
+    from scripts import behavior_release as release
+
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    for name in ("behavior-study.json", "behavior-0050.json"):
+        raw = (release.ROOT / "reports" / name).read_bytes()
+        (reports / name).write_bytes(raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    original = release.evidence()
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    assert release.evidence() == original
+    (reports / "behavior-0050.json").write_bytes(b"{}")
+    with pytest.raises(ValueError, match="0050"):
+        release.evidence()
+    assert release.load_study()["references"]
+
+
+def test_replay_rejects_misplaced_or_mislabeled_0050_results(monkeypatch):
+    from hashlib import sha256
+    from scripts import behavior_release as release
+
+    raw = (release.ROOT / "reports/behavior-0050.json").read_bytes()
+    for error in ("study", "n", "lost rate", "impossible wins", "unexpected field"):
+        report = json.loads(raw)
+        case = report["cases"]["mini"]["terminal"]
+        if error == "study":
+            report["study"] = "wrong"
+        elif error == "n":
+            case["n"] -= 1
+        elif error == "lost rate":
+            del case["rates"]["60"]
+        elif error == "impossible wins":
+            case["rates"]["10"]["skip"].update(hold=2, all=3)
+        else:
+            case["rates"]["30"]["resume"]["notes"] = "private"
+        data = json.dumps(report).encode()
+        with monkeypatch.context() as patch:
+            patch.setattr(release, "REPLAY", sha256(data).hexdigest())
+            original = release.Path.read_bytes
+            patch.setattr(release.Path, "read_bytes", lambda p: data if p.name == "behavior-0050.json" else original(p))
+            with pytest.raises(ValueError, match="0050"):
+                release.evidence()
+
+
+def test_0050_halt_retains_cash_and_defers_only_the_exit():
+    from scripts.replay_0050 import HALT, REOPEN, settle, summarize
+
+    # Each offset has one ordinary window, a blocked entry and a delayed exit.
+    start, end = pd.to_datetime(["2024-01-02", "2024-01-30"])
+    prices = pd.Series([100., 100., 100., np.nan, 110., 100.],
+                       index=[start, end, pd.Timestamp("2025-05-15"), HALT[0], REOPEN, pd.Timestamp("2025-07-10")])
+    f = pd.DataFrame([
+        (i, a, b, .31, .30)
+        for a, b in ((start, end), (prices.index[2], HALT[0]), (HALT[0], prices.index[-1]))
+        for i in range(21)
+    ], columns=["position_id", "entry", "maturity", "estimate", "control"])
+    direct = summarize(settle(f, prices, resume=False), "30", None)
+    actual = summarize(settle(f, prices, resume=True), "30", None)
+    assert direct["model"] == -.30
+    assert actual["model"] == actual["windows"] == round((-.30 + 9.70 + 0) / 3, 6)
+    assert actual["control"] == 0  # Strictly above the round-trip cost.
+    assert actual["hold"] == actual["all"] == 0
+    with pytest.raises(ValueError, match="unexplained"):
+        settle(f, prices.drop(REOPEN), resume=True)
+    with pytest.raises(ValueError, match="overlapping"):
+        settle(pd.concat([f, f.iloc[[0]]]), prices, resume=True)
+
+
+def test_0050_calendar_keeps_halt_gaps_and_rejects_other_missing_quotes(tmp_path, monkeypatch):
+    from scripts import replay_0050 as replay
+
+    grid = pd.date_range("2016-01-01", "2025-06-18")
+    monkeypatch.setattr(replay, "sessions", lambda _: grid)
+    path = tmp_path / "daily.csv"
+    tape = pd.DataFrame(dict(adjusted=100., initial_adjusted=100., source="original"), index=grid)
+    tape.loc[replay.HALT] = [np.nan, np.nan, "suspended"]
+    tape.loc[replay.RESTORED, "source"] = "TWSE_FinMind_adjusted"
+    tape.loc[replay.CONFLICTS, ["adjusted", "source"]] = [101., "official_close_reconciled"]
+    tape.to_csv(path, index_label="date")
+    prior, corrected = replay.quotes(path)
+    assert prior.isna().sum() == 16
+    assert corrected[corrected.isna()].index.equals(replay.HALT)
+    for day, value in ((replay.HALT[0], 100), (replay.REOPEN, np.nan), (grid[0], -1)):
+        altered = tape.copy()
+        altered.loc[day, "adjusted"] = value
+        altered.to_csv(path, index_label="date")
+        with pytest.raises(ValueError, match="0050"):
+            replay.quotes(path)
+
+
+def test_0050_forecasts_keep_exact_t_plus_one_and_twenty_days(tmp_path):
+    from scripts.replay_0050 import orders
+
+    days = pd.bdate_range("2024-01-02", periods=25)
+    ref = dict(n=1, start="2024-01-02", end="2024-01-02")
+    data = dict(signal=days[0], entry=days[1], maturity=days[21], position_id=0, estimate=.25, control=.10)
+    path = tmp_path / "forecast.csv"
+    pd.DataFrame([data]).to_csv(path, index=False)
+    assert len(orders(path, ref, days, "risk")) == 1
+    for k, v in (("entry", days[0]), ("position_id", 1), ("maturity", days[20]), ("estimate", 1.01)):
+        pd.DataFrame([{**data, k: v}]).to_csv(path, index=False)
+        with pytest.raises(ValueError, match="dates"):
+            orders(path, ref, days, "risk")
+
+
 def test_changed_report_cannot_reach_dashboard(tmp_path, monkeypatch):
     from scripts import behavior_release as release
     monkeypatch.setattr(release, "ROOT", tmp_path)

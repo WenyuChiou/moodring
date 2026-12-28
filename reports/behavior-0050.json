@@ -1,0 +1,1366 @@
+{
+  "cases": {
+    "close": {
+      "risk": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "03d8acd30b45b9f650293ba015fffb0886a3863c03d79d7d1d4221cd9156cae9",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.329656,
+              "hold": 0,
+              "model": 2.211972,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.329007,
+              "hold": 0,
+              "model": 2.210567,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.137772,
+              "hold": 0,
+              "model": 2.022355,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.136237,
+              "hold": 0,
+              "model": 2.020089,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.849946,
+              "hold": 0,
+              "model": 1.73793,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.847083,
+              "hold": 0,
+              "model": 1.73437,
+              "windows": 2.102408
+            }
+          }
+        }
+      },
+      "severe": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "0af8be54cd489ddb7322123d8c223e2ab868a2e3ec032957e9189968b578f0c8",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.599871,
+              "hold": 2,
+              "model": 2.558283,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.602408,
+              "hold": 2,
+              "model": 2.560581,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.400824,
+              "hold": 0,
+              "model": 2.360173,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.402408,
+              "hold": 0,
+              "model": 2.361526,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 2.102252,
+              "hold": 0,
+              "model": 2.063008,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.102408,
+              "hold": 0,
+              "model": 2.062943,
+              "windows": 2.102408
+            }
+          }
+        }
+      },
+      "terminal": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "471a5533f14edf0225b84b0df942a5a93203429c8990ce930ffe4482d3595336",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 1,
+              "control": 2.507934,
+              "hold": 1,
+              "model": 2.502776,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.509425,
+              "hold": 0,
+              "model": 2.504216,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.222999,
+              "hold": 0,
+              "model": 2.171224,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.223357,
+              "hold": 0,
+              "model": 2.171466,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.544968,
+              "hold": 0,
+              "model": 1.522867,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.541054,
+              "hold": 0,
+              "model": 1.518632,
+              "windows": 2.102408
+            }
+          }
+        }
+      }
+    },
+    "credit": {
+      "risk": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "65c81177c45d48c6e0388b5d7e2d89080cdba2cb232d6198e9c975d2265dbcb2",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.329656,
+              "hold": 0,
+              "model": 2.068533,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.329007,
+              "hold": 0,
+              "model": 2.064612,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.137772,
+              "hold": 0,
+              "model": 1.880238,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.136237,
+              "hold": 0,
+              "model": 1.875463,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.849946,
+              "hold": 0,
+              "model": 1.597795,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.847083,
+              "hold": 0,
+              "model": 1.591739,
+              "windows": 2.102408
+            }
+          }
+        }
+      },
+      "severe": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "2d9856efa9b9e5d37eaa3b30c1e9bd3dabb22ba18879473e4a9b9d2715163209",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.599871,
+              "hold": 2,
+              "model": 2.58934,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.602408,
+              "hold": 2,
+              "model": 2.591877,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.400824,
+              "hold": 0,
+              "model": 2.390483,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.402408,
+              "hold": 0,
+              "model": 2.392067,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 2.102252,
+              "hold": 0,
+              "model": 2.092197,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.102408,
+              "hold": 0,
+              "model": 2.092353,
+              "windows": 2.102408
+            }
+          }
+        }
+      },
+      "terminal": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "72de8ae9fa83b3c01a53ec0eec647a500aae3ea1fd72d5c65efc8e112e41cd0b",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.507934,
+              "hold": 0,
+              "model": 2.450785,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.509425,
+              "hold": 0,
+              "model": 2.451324,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.222999,
+              "hold": 0,
+              "model": 2.092399,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.223357,
+              "hold": 0,
+              "model": 2.091064,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.544968,
+              "hold": 0,
+              "model": 1.51457,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.541054,
+              "hold": 0,
+              "model": 1.510075,
+              "windows": 2.102408
+            }
+          }
+        }
+      }
+    },
+    "inverse": {
+      "risk": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "ff44e049be37c9292f83ad0e4f340017f2861b6c73cac3a11e539086348864ea",
+        "n": 1039,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.17872,
+              "hold": 0,
+              "model": 1.438017,
+              "windows": 2.446293
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.177,
+              "hold": 0,
+              "model": 1.426297,
+              "windows": 2.447908
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 1.987595,
+              "hold": 0,
+              "model": 1.288462,
+              "windows": 2.247253
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.984987,
+              "hold": 0,
+              "model": 1.27628,
+              "windows": 2.247908
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.700907,
+              "hold": 0,
+              "model": 1.06413,
+              "windows": 1.948693
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.696967,
+              "hold": 0,
+              "model": 1.051255,
+              "windows": 1.947908
+            }
+          }
+        }
+      },
+      "severe": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "4e17ed34d8e1f482ebbd02bfefcf1066e41838e7c5c0aefdc0b675ddf65fd395",
+        "n": 1039,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.429644,
+              "hold": 0,
+              "model": 2.239404,
+              "windows": 2.446293
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.430633,
+              "hold": 0,
+              "model": 2.235823,
+              "windows": 2.447908
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.230989,
+              "hold": 0,
+              "model": 2.045756,
+              "windows": 2.247253
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.23103,
+              "hold": 0,
+              "model": 2.041311,
+              "windows": 2.247908
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.933007,
+              "hold": 0,
+              "model": 1.755284,
+              "windows": 1.948693
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.931626,
+              "hold": 0,
+              "model": 1.749543,
+              "windows": 1.947908
+            }
+          }
+        }
+      },
+      "terminal": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "6ec6e00ccc2577efc32eb1000d1f929d8f4f390c37e985081f9e772ca087f1a2",
+        "n": 1039,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.381976,
+              "hold": 0,
+              "model": 2.3016,
+              "windows": 2.446293
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.382517,
+              "hold": 0,
+              "model": 2.301582,
+              "windows": 2.447908
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.077127,
+              "hold": 0,
+              "model": 1.970997,
+              "windows": 2.247253
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.076535,
+              "hold": 0,
+              "model": 1.969884,
+              "windows": 2.247908
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.406166,
+              "hold": 0,
+              "model": 1.182424,
+              "windows": 1.948693
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.401518,
+              "hold": 0,
+              "model": 1.17551,
+              "windows": 1.947908
+            }
+          }
+        }
+      }
+    },
+    "mini": {
+      "risk": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "876930291e8ee559122dee6b4d6017ed50f4259e73abef2cdf8e37fc386a3cf1",
+        "n": 1056,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 1.729916,
+              "hold": 0,
+              "model": 1.881824,
+              "windows": 2.607429
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.718904,
+              "hold": 0,
+              "model": 1.87604,
+              "windows": 2.610287
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 1.558708,
+              "hold": 0,
+              "model": 1.719137,
+              "windows": 2.408385
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.547039,
+              "hold": 0,
+              "model": 1.712739,
+              "windows": 2.410287
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.301897,
+              "hold": 0,
+              "model": 1.475107,
+              "windows": 2.10982
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.289242,
+              "hold": 0,
+              "model": 1.467788,
+              "windows": 2.110287
+            }
+          }
+        }
+      },
+      "severe": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "c926aec2b3fc04d9983cda0c874df78132762ed6f4d83a48ef4413b99ef2068e",
+        "n": 1056,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.586022,
+              "hold": 2,
+              "model": 2.562872,
+              "windows": 2.607429
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.588279,
+              "hold": 1,
+              "model": 2.565129,
+              "windows": 2.610287
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.387543,
+              "hold": 0,
+              "model": 2.365341,
+              "windows": 2.408385
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.388855,
+              "hold": 0,
+              "model": 2.366654,
+              "windows": 2.410287
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 2.089823,
+              "hold": 0,
+              "model": 2.069045,
+              "windows": 2.10982
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.089719,
+              "hold": 0,
+              "model": 2.06894,
+              "windows": 2.110287
+            }
+          }
+        }
+      },
+      "terminal": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "d5941c793aa6833b4b753df015b6112f37ced900c78c5a67402227cbe692e745",
+        "n": 1056,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 1,
+              "control": 2.334948,
+              "hold": 1,
+              "model": 2.262657,
+              "windows": 2.607429
+            },
+            "skip": {
+              "all": 1,
+              "control": 2.334459,
+              "hold": 1,
+              "model": 2.261016,
+              "windows": 2.610287
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.030391,
+              "hold": 0,
+              "model": 1.787019,
+              "windows": 2.408385
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.02742,
+              "hold": 0,
+              "model": 1.783576,
+              "windows": 2.410287
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.491188,
+              "hold": 0,
+              "model": 1.27117,
+              "windows": 2.10982
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.485061,
+              "hold": 0,
+              "model": 1.26366,
+              "windows": 2.110287
+            }
+          }
+        }
+      }
+    },
+    "paths": {
+      "risk": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "6518587351e322d312fed9fa2b1b20680c20cb88ff61aef9e821c1ea1ddc8943",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.329656,
+              "hold": 0,
+              "model": 1.173659,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.329007,
+              "hold": 0,
+              "model": 1.186041,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.137772,
+              "hold": 0,
+              "model": 1.079511,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.136237,
+              "hold": 0,
+              "model": 1.091004,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.849946,
+              "hold": 0,
+              "model": 0.93829,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.847083,
+              "hold": 0,
+              "model": 0.948449,
+              "windows": 2.102408
+            }
+          }
+        }
+      },
+      "severe": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "4a8da8a2641b7e3052af6b48ec19ab4d8b0c7d9d35c17a098a84c40c651c7a68",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.599871,
+              "hold": 0,
+              "model": 0.848467,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.602408,
+              "hold": 0,
+              "model": 0.859014,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.400824,
+              "hold": 0,
+              "model": 0.721505,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.402408,
+              "hold": 0,
+              "model": 0.730852,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 2.102252,
+              "hold": 0,
+              "model": 0.531063,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.102408,
+              "hold": 0,
+              "model": 0.538609,
+              "windows": 2.102408
+            }
+          }
+        }
+      },
+      "terminal": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "b93627c65a890bf18f976daf6bb6e02968065c3373ef7bc55c373b36dd6e8bbc",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.507934,
+              "hold": 2,
+              "model": 2.599871,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.509425,
+              "hold": 2,
+              "model": 2.602408,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.222999,
+              "hold": 0,
+              "model": 2.400824,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.223357,
+              "hold": 0,
+              "model": 2.402408,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.544968,
+              "hold": 0,
+              "model": 2.102252,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.541054,
+              "hold": 0,
+              "model": 2.102408,
+              "windows": 2.102408
+            }
+          }
+        }
+      }
+    },
+    "puts": {
+      "risk": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "7e501b9b157b2f9402e21ff3b38bb7be04bfcb5231aee253b788deb62ea2fabd",
+        "n": 1056,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.276284,
+              "hold": 0,
+              "model": 2.04876,
+              "windows": 2.607429
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.27492,
+              "hold": 0,
+              "model": 2.045049,
+              "windows": 2.610287
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.085204,
+              "hold": 0,
+              "model": 1.863164,
+              "windows": 2.408385
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.082964,
+              "hold": 0,
+              "model": 1.858612,
+              "windows": 2.410287
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.798585,
+              "hold": 0,
+              "model": 1.58477,
+              "windows": 2.10982
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.795029,
+              "hold": 0,
+              "model": 1.578955,
+              "windows": 2.110287
+            }
+          }
+        }
+      },
+      "severe": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "7a9e3baff46ee6778e4360c87aadd0ac3ca24862d6e98860e08d8477a39b7e66",
+        "n": 1056,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.607429,
+              "hold": 2,
+              "model": 2.586914,
+              "windows": 2.607429
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.610287,
+              "hold": 1,
+              "model": 2.58917,
+              "windows": 2.610287
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.408385,
+              "hold": 0,
+              "model": 2.388438,
+              "windows": 2.408385
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.410287,
+              "hold": 0,
+              "model": 2.389753,
+              "windows": 2.410287
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 2.10982,
+              "hold": 0,
+              "model": 2.090724,
+              "windows": 2.10982
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.110287,
+              "hold": 0,
+              "model": 2.090628,
+              "windows": 2.110287
+            }
+          }
+        }
+      },
+      "terminal": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "252e3b7b9bf810589a4e5de2f1ed3640258e59df44508cb220a76b06ae91658b",
+        "n": 1056,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 2,
+              "control": 2.541134,
+              "hold": 2,
+              "model": 2.512802,
+              "windows": 2.607429
+            },
+            "skip": {
+              "all": 2,
+              "control": 2.54279,
+              "hold": 2,
+              "model": 2.514405,
+              "windows": 2.610287
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.249198,
+              "hold": 0,
+              "model": 2.217407,
+              "windows": 2.408385
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.24985,
+              "hold": 0,
+              "model": 2.217967,
+              "windows": 2.410287
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.491455,
+              "hold": 0,
+              "model": 1.635274,
+              "windows": 2.10982
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.487457,
+              "hold": 0,
+              "model": 1.636376,
+              "windows": 2.110287
+            }
+          }
+        }
+      }
+    },
+    "repay": {
+      "risk": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "2bff9a709c64dc6acf47009083db38d1bd17f7964c9580c4ddaad1d7d1ed338e",
+        "n": 1056,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.312129,
+              "hold": 0,
+              "model": 2.255969,
+              "windows": 2.607429
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.31115,
+              "hold": 0,
+              "model": 2.254338,
+              "windows": 2.610287
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.122368,
+              "hold": 0,
+              "model": 2.068121,
+              "windows": 2.408385
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.120516,
+              "hold": 0,
+              "model": 2.065625,
+              "windows": 2.410287
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.837726,
+              "hold": 0,
+              "model": 1.786348,
+              "windows": 2.10982
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.834565,
+              "hold": 0,
+              "model": 1.782556,
+              "windows": 2.110287
+            }
+          }
+        }
+      },
+      "severe": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "0dc4d930ec18fde460db0cbfd3ab021d0664b12392f2876d83451dfd8bf8e2ab",
+        "n": 1056,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.607429,
+              "hold": 2,
+              "model": 2.607429,
+              "windows": 2.607429
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.610287,
+              "hold": 1,
+              "model": 2.610287,
+              "windows": 2.610287
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.408385,
+              "hold": 0,
+              "model": 2.408385,
+              "windows": 2.408385
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.410287,
+              "hold": 0,
+              "model": 2.410287,
+              "windows": 2.410287
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 2.10982,
+              "hold": 0,
+              "model": 2.10982,
+              "windows": 2.10982
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.110287,
+              "hold": 0,
+              "model": 2.110287,
+              "windows": 2.110287
+            }
+          }
+        }
+      },
+      "terminal": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "5d9baef6ebd3099ef33ce97713e62c4861f128585181ec62f7afd31d1b234868",
+        "n": 1056,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.541097,
+              "hold": 0,
+              "model": 2.549919,
+              "windows": 2.607429
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.543122,
+              "hold": 0,
+              "model": 2.551944,
+              "windows": 2.610287
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.251751,
+              "hold": 0,
+              "model": 2.248396,
+              "windows": 2.408385
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.252515,
+              "hold": 0,
+              "model": 2.249159,
+              "windows": 2.410287
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.58714,
+              "hold": 0,
+              "model": 1.543442,
+              "windows": 2.10982
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.58371,
+              "hold": 0,
+              "model": 1.540145,
+              "windows": 2.110287
+            }
+          }
+        }
+      }
+    },
+    "tension": {
+      "risk": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "67b5e4c22ed1e2d662753286c51f3d1a1dcff389ed6b2a9b5b92cc1853ef0f1d",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.067619,
+              "hold": 0,
+              "model": 2.067619,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.065889,
+              "hold": 0,
+              "model": 2.065889,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 1.880261,
+              "hold": 0,
+              "model": 1.880261,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.877669,
+              "hold": 0,
+              "model": 1.877669,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.599224,
+              "hold": 0,
+              "model": 1.599224,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.595339,
+              "hold": 0,
+              "model": 1.595339,
+              "windows": 2.102408
+            }
+          }
+        }
+      },
+      "severe": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "1d8d8c902b26ade082bf3845f087f4c4346ff0c21e0b42e894a63e3ef5797b9f",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.558283,
+              "hold": 2,
+              "model": 2.558283,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.560581,
+              "hold": 2,
+              "model": 2.560581,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.360173,
+              "hold": 0,
+              "model": 2.360173,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.361526,
+              "hold": 0,
+              "model": 2.361526,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 2.063008,
+              "hold": 0,
+              "model": 2.063008,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.062943,
+              "hold": 0,
+              "model": 2.062943,
+              "windows": 2.102408
+            }
+          }
+        }
+      },
+      "terminal": {
+        "blocked": 5,
+        "deferred": 5,
+        "forecasts": "df432d04bcbee62d809252d81d0ff35e035612d80d1510af1d1d306023a20cf7",
+        "n": 1060,
+        "rates": {
+          "10": {
+            "resume": {
+              "all": 0,
+              "control": 2.42601,
+              "hold": 0,
+              "model": 2.42601,
+              "windows": 2.599871
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.426734,
+              "hold": 0,
+              "model": 2.426734,
+              "windows": 2.602408
+            }
+          },
+          "30": {
+            "resume": {
+              "all": 0,
+              "control": 2.126604,
+              "hold": 0,
+              "model": 2.125044,
+              "windows": 2.400824
+            },
+            "skip": {
+              "all": 0,
+              "control": 2.126084,
+              "hold": 0,
+              "model": 2.124492,
+              "windows": 2.402408
+            }
+          },
+          "60": {
+            "resume": {
+              "all": 0,
+              "control": 1.49116,
+              "hold": 0,
+              "model": 1.491827,
+              "windows": 2.102252
+            },
+            "skip": {
+              "all": 0,
+              "control": 1.485727,
+              "hold": 0,
+              "model": 1.486394,
+              "windows": 2.102408
+            }
+          }
+        }
+      }
+    }
+  },
+  "prices": "1bdab8ba610782a0099d7e64d6195b20f83dc065b0982edfe69be4df01a9c2ca",
+  "study": "e5149c52398185cb18f390e83169786d1be513ee6f74c22dae887d2d29ea64f9"
+}

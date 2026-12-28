@@ -126,28 +126,37 @@ def series(key, asof, get):
             if max(data) != src.month_end(published.year, published.month):
                 raise ValueError("NCU survey and publication month disagree")
             return data
+        from src.market_sessions import get_calendar
+        days = get_calendar("XTAI").valid_days(asof-timedelta(days=15), asof)
+        stamp = days[-1]
         if kind == "options":
             try:
                 raw = get(behavior.PC)
             except (requests.RequestException, ValueError):
-                from src.market_sessions import get_calendar
-                day = get_calendar("XTAI").valid_days(asof-timedelta(days=20), asof)[-1].date()
-                return {day: behavior.option_backup(get, day)[0]}
-            return src.taifex_api(raw)
-        from src.market_sessions import get_calendar
-        days = get_calendar("XTAI").valid_days(asof-timedelta(days=15), asof)
+                pass
+            else:
+                data = src.taifex_api(raw)
+                if max(data) > stamp.date():
+                    raise ValueError("future TAIFEX report")
+                if stamp.date() in data:
+                    return data
+            return {stamp.date(): behavior.option_backup(get, stamp.date())[0]}
         path = "marginTrading/MI_MARGN" if kind == "position" else "fund/BFI82U"
-        stamp = days[-1]
         try:
             raw = get(f"https://www.twse.com.tw/rwd/zh/{path}?date={stamp:%Y%m%d}&response=json")
-            if json.loads(raw).get("stat") == "OK":
-                return src.twse(raw, kind, stamp.date())
-        except (requests.RequestException, ValueError, KeyError):
+        except (requests.RequestException, ValueError):
             pass
+        else:
+            # Never replace a contradictory official report with another feed.
+            if json.loads(raw)["stat"] == "OK":
+                return src.twse(raw, kind, stamp.date())
         dataset = "MarginPurchaseShortSale" if kind == "position" else "InstitutionalInvestors"
         route = (f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockTotal{dataset}"
                  f"&start_date={days[0]:%Y-%m-%d}&end_date={stamp:%Y-%m-%d}")
-        return src.finmind(get(route), kind)
+        data = src.finmind(get(route), kind)
+        if not data or max(data) != stamp.date():
+            raise ValueError("missing expected TWSE session")
+        return data
     if kind == "options":
         symbol = {"jp":"EWJ", "kr":"EWY"}[market]
         from src.market_sessions import get_calendar
@@ -234,11 +243,11 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
     # Reuse an identical response for related measurements in this run.
     shared = {}
     lock = Lock()
-    reusable = {news.MONTHLY, local.EPU, behavior.PC,
+    reusable = {news.MONTHLY, local.EPU, behavior.PC, behavior.OPTION_MARKET, behavior.PC_EXCEL,
                 *(behavior.chart_url(ticker) for ticker in ETFS.values())}
 
     def retrieve(url):
-        if url not in reusable:
+        if url not in reusable and "dataset=TaiwanOptionDaily&data_id=TXO&" not in url:
             return fetch(url)
         with lock:
             if url not in shared:
@@ -249,7 +258,8 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
         for i in range(2):
             try:
                 now = clock()
-                asof = behavior.collection_day(key, now) if key in behavior.LABELS else now.date()
+                scheduled = key in behavior.LABELS or key in ("tw-options", "tw-position", "tw-flow")
+                asof = behavior.collection_day(key, now) if scheduled else now.date()
                 row = read_one(key, asof, retrieve)
                 return row, None, clock()
             except Exception as error:

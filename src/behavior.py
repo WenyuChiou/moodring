@@ -33,13 +33,21 @@ def _pair(out, day, value):
     out[day] = value
 
 
-def _put_shares(row):
+def _put_counts(row):
     pv, cv, poi, coi = map(_count, (row[0], row[1], row[3], row[4]))
     for p, c, ratio in ((pv, cv, row[2]), (poi, coi, row[5])):
         if not c or abs(100 * p / c - number(ratio)) > .011:
             raise ValueError("inconsistent TXO put/call ratio")
+    return pv, cv, poi, coi
+
+
+def _book_shares(pv, cv, poi, coi):
     volume = 100 * pv / (pv + cv)
     return volume, volume - 100 * poi / (poi + coi)
+
+
+def _put_shares(row):
+    return _book_shares(*_put_counts(row))
 
 
 def put_gap(raw, *, html=False):
@@ -212,6 +220,8 @@ TAIFEX = "https://openapi.taifex.com.tw/v1/"
 MTX = TAIFEX + "MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate"
 MARKET = TAIFEX + "DailyMarketReportFut"
 PC = TAIFEX + "PutCallRatio"
+OPTION_MARKET = TAIFEX + "DailyMarketReportOpt"
+PC_EXCEL = "https://www.taifex.com.tw/cht/3/pcRatioExcel"
 ETFS = dict(tw="EWT", us="SPY", jp="EWJ", kr="EWY", eu="EZU")
 
 
@@ -290,7 +300,7 @@ def _twse_margin(get, index):
     return out
 
 
-def option_book(rows, day):
+def _option_counts(rows, day):
     """Aggregate both sessions' flow, excluding expiries only from closing OI."""
     sides = {"put": 0, "call": 0}
     volume, interest = sides.copy(), sides.copy()
@@ -319,8 +329,37 @@ def option_book(rows, day):
     if (sessions != {"position", "after_market"} or any(len(pair) != 2 for pair in pairs.values())
             or min(*volume.values(), *interest.values()) <= 0):
         raise ValueError("incomplete TXO book")
-    share = 100 * volume["put"] / sum(volume.values())
-    return share, share - 100 * interest["put"] / sum(interest.values())
+    return volume["put"], volume["call"], interest["put"], interest["call"]
+
+
+def option_book(rows, day):
+    return _book_shares(*_option_counts(rows, day))
+
+
+def _official_option_counts(raw, day):
+    # The exchange's "Excel" export is an HTML table. Check the product and
+    # all columns, not just the two ratios (which lose scale and precision).
+    page = BeautifulSoup(raw, "html.parser", from_encoding="utf-8")
+    headers = ["日期", "賣權成交量", "買權成交量", "買賣權成交量比率%",
+               "賣權未平倉量", "買權未平倉量", "買賣權未平倉量比率%"]
+    if [h.get_text(strip=True) for h in page.select("h1")] != ["臺指選擇權Put/Call比"]:
+        raise ValueError("unexpected TAIFEX product")
+    header, = [tr for tr in page.select("tr") if tr.find("th", recursive=False)]
+    if [h.get_text(strip=True) for h in header.find_all("th", recursive=False)] != headers:
+        raise ValueError("unexpected TAIFEX columns")
+    out = {}
+    for tr in header.find_parent("table").select("tr"):
+        if tr is header:
+            continue
+        cells = [td.get_text(strip=True) for td in tr.find_all("td", recursive=False)]
+        if len(cells) != 7 or not re.fullmatch(r"\d{4}/\d{1,2}/\d{1,2}", cells[0]):
+            raise ValueError("unexpected TAIFEX row")
+        if any(not re.fullmatch(r"[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+", cells[i]) for i in (1, 2, 4, 5)):
+            raise ValueError("invalid TAIFEX count")
+        _pair(out, datetime.strptime(cells[0], "%Y/%m/%d").date(), _put_counts(cells[1:]))
+    if not out or max(out) != day:
+        raise ValueError("wrong TAIFEX put/call session")
+    return out[day]
 
 
 def option_backup(get, day):
@@ -328,27 +367,37 @@ def option_backup(get, day):
     rows = finmind_rows(raw)
     if len(rows) < 1000:
         raise ValueError("truncated TXO snapshot")
-    values = option_book(rows, day)
+    counts = _option_counts(rows, day)
     # A missing strike can remove *both* sides and still pass the pair test.
     # Cross-check each quote with the separate exchange contract report.
     actual = {(r["contract_date"], number(r["strike_price"]), r["trading_session"], r["call_put"]):
               (_count(r["volume"]), _count(r["open_interest"])) for r in rows}
     exchange = {}
-    for r in json.loads(get(TAIFEX + "DailyMarketReportOpt")):
+    dates = set()
+    for r in json.loads(get(OPTION_MARKET)):
         if r["Contract"] != "TXO":
             continue
         session = {"一般": "position", "盤後": "after_market"}.get(r["TradingSession"])
         side = {"買權": "call", "賣權": "put"}.get(r["CallPut"])
-        if not session or not side or _session(r["Date"]) != day:
+        if not session or not side or not re.fullmatch(r"[0-9]{8}", r["Date"]):
             raise ValueError("unexpected exchange TXO contract or date")
+        dates.add(_session(r["Date"]))
         key = (r["ContractMonth(Week)"], number(r["StrikePrice"]), session, side)
         oi = r["OpenInterest"]
         if session == "after_market" and oi == "-":
             oi = 0
         _pair(exchange, key, (_count(r["Volume"]), _count(oi)))
-    if actual != exchange:
-        raise ValueError("TXO exchange and backup contract inventories differ")
-    return values
+    if dates == {day}:
+        if actual != exchange:
+            raise ValueError("TXO exchange and backup contract inventories differ")
+    elif dates == {_days("XTAI", day, 1)[-1].date()}:
+        # Both OpenAPI reports can lag by one exchange session. A current
+        # export is authoritative for the four totals used by these gauges.
+        if counts != _official_option_counts(get(PC_EXCEL), day):
+            raise ValueError("TXO exchange and backup totals differ")
+    else:
+        raise ValueError("unexpected exchange TXO report dates")
+    return _book_shares(*counts)
 
 
 def _taiwan_read(kind, expected, index, get, backup):
@@ -365,7 +414,10 @@ def _taiwan_read(kind, expected, index, get, backup):
     if kind == "puts":
         if backup:
             return option_backup(get, expected)[1]
-        return put_gap(get(PC)).get(expected, (None, None))[1]
+        pairs = put_gap(get(PC))
+        if max(pairs) > expected:
+            raise ValueError("future TAIFEX report")
+        return pairs.get(expected, (None, None))[1]
     if kind == "inverse":
         def values(t):
             if backup:

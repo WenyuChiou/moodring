@@ -23,7 +23,8 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.market_sessions import get_calendar
-from src.publication import MARKET_CALENDARS, MARKETS, PublicationError, _price_window_inputs, calendar_session, validate_scores_csv
+from src.publication import (MARKET_CALENDARS, MARKETS, PublicationError, _price_window_inputs,
+                             calendar_session, provisional_index, validate_scores_csv)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -66,6 +67,10 @@ values when no other evidence exists. Weekends and closures do not create placeh
 For a complete later window and unchanged calibration, a recovered gap has status
 recomputed and only recomputed_close_score populated. The later window digest and
 receipt time are retained. It never enters public_validation.forward in v1.json.
+For Japan and Korea, a receipt within 25 minutes of the auction is provisional.
+public_validation.excluded_forward preserves withdrawn receipts. They never count
+towards performance. A later confirmed receipt can enter the same day's cohort
+only with its own timestamp and before the next open.
 Forward observations are frozen before the next open and settle from the next close
 through the twentieth following exchange close. A missing outcome is not a zero.
 Source close, symbol, vendor adjustment flag and weights are supplied for verified observations when available.
@@ -197,7 +202,26 @@ def public_market(record):
     return result
 
 
-def snapshot_index(data, latest, source_version, *, sources=None):
+def exclude_provisional(data, latest, invalid_days):
+    """Remove provisional-only scores from both public series without altering the archive."""
+    if not any(invalid_days.values()):
+        return data
+    for m, days in invalid_days.items():
+        if days:
+            latest[m]["trend"] = [p for p in latest[m]["trend"] if p["date"] not in days]
+    reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=reader.fieldnames, lineterminator="\n")
+    writer.writeheader()
+    for row in reader:
+        for m, days in invalid_days.items():
+            if row["date"] in days:
+                row[m + "_score"] = ""
+        writer.writerow(row)
+    return validate_scores_csv(output.getvalue()).encode()
+
+
+def snapshot_index(data, latest, source_version, *, sources=None, provisional=None):
     snapshots = {m: {} for m in MARKETS}
     # The same verified close may be carried into multiple releases. Retain its first receipt.
     dashboards = [load(path) for path in sorted((data / "releases").glob("*/dashboard.json"))]
@@ -209,6 +233,10 @@ def snapshot_index(data, latest, source_version, *, sources=None):
             if row.get("status") not in {"verified", "closed"} or not when:
                 continue
             observed = row["observed_date"]
+            if provisional_index(market, observed, row["available_at"]):
+                if provisional is not None:
+                    provisional[market].add(observed)
+                continue
             prior = snapshots[market].get(observed)
             if prior and parse_time(prior["available_at"]) <= when:
                 continue
@@ -303,7 +331,7 @@ def safe_text(value):
     return "'" + text if text.lstrip().startswith(("=", "+", "-", "@")) else text
 
 
-def observations_csv(csv_data, history_path, snapshots, *, recovery_sources=None):
+def observations_csv(csv_data, history_path, snapshots, *, recovery_sources=None, invalid_days=None):
     rows = {}
     if history_path and history_path.is_file():
         with history_path.open(encoding="utf-8-sig", newline="") as fh:
@@ -329,6 +357,8 @@ def observations_csv(csv_data, history_path, snapshots, *, recovery_sources=None
                 if row[m + "_score"]:
                     rows[m, row["date"]] = dict(score=csv_number(row[m + "_score"]), score_status="archived_series")
     for market, dates in snapshots.items():
+        for day in (invalid_days or {}).get(market, ()):
+            rows[market, day] = {"score_status": "missing"}
         if len(dates) > 1:
             calendar = get_calendar(MARKET_CALENDARS[market][0])
             for session in calendar.valid_days(min(dates), max(dates)):
@@ -690,29 +720,37 @@ def build_site(state_dir: Path, output_dir: Path, history_csv: Path | None = Non
                 raise ValueError(f"current dashboard/score mismatch for {m}")
     latest = {m: public_market(r) for m, r in original["markets"].items()}
     sources = {m: {} for m in MARKETS}
-    snapshots = snapshot_index(data, original["markets"], pointer["version"], sources=sources)
+    provisional = {m: set() for m in MARKETS}
+    snapshots = snapshot_index(data, original["markets"], pointer["version"], sources=sources,
+                               provisional=provisional)
+    invalid_days = {m: days.difference(snapshots[m]) for m, days in provisional.items()}
+    for market, days in invalid_days.items():
+        if latest[market]["observed_date"] in days:
+            raise ValueError(f"{market}: cannot publish a provisional close")
+    csv_data = exclude_provisional(csv_data, latest, invalid_days)
     context = verified_context(load(state_dir / "context.json", {}), snapshots, latest)
     if history_csv:
         retain_research_history(history_csv, state_dir)
     history_origin = load(state_dir / "history-origin.json", {})
     public = (state_dir / PUBLIC_SWITCH).is_file()
     observations = observations_csv(csv_data, state_dir / "history.csv", snapshots,
-                                    recovery_sources=sources if public else None)
+                                    recovery_sources=sources if public else None, invalid_days=invalid_days)
     formula = (ROOT / "reports/candidate/formula.md").read_bytes()
     v1 = dict(observations_csv="observations.csv", bundle="moodring-research.zip", snapshots=snapshots, **context)
     local_research = None
     if public:
-        from scripts.public_evidence import FIRST_SESSION
+        from scripts.public_evidence import FIRST_SESSION, forward_views
         from scripts.heat_scenarios import live_scenario, load_report
         from scripts.behavior_release import evidence, optional_observations
         from scripts.volatility_outlook import from_record, summary
         study = (state_dir / "score-study.json").read_bytes()
         if sha(study) != STUDY_SHA256:
             raise ValueError("Unverified price study")
-        forward = load(state_dir / "public-forward.json")
+        forward, excluded = forward_views(load(state_dir / "public-forward.json"))
         if set(forward) != set(MARKETS):
             raise ValueError("Incomplete public forward ledger")
         v1["public_validation"] = dict(price_study=json.loads(study), forward=forward,
+                                       excluded_forward=excluded,
                                        start=FIRST_SESSION, comparison=load(ROOT / "reports/terminal.json"))
         heat = load_report()
         v1["public_validation"]["heat"] = heat

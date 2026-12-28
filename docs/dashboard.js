@@ -919,6 +919,9 @@ function renderPrediction(m,study,validation){
     const settled=entries.filter(row=>num(row.return_pct)).length;
     const status=t("Forward check · ","前瞻追蹤 · ")+settled+" / "+entries.length+t(" settled"," 筆已到期");
     box.append(make("strong",status));
+    const withdrawn=Object.keys(validation.excluded_forward?.[key]||{}).length;
+    if(withdrawn)box.append(make("small",t(withdrawn+" unconfirmed closes excluded from the forward check.",
+      "已排除 "+withdrawn+" 筆未確認的收盤報價。")));
     const scored=entries.filter(row=>num(row.return_pct) && ["price","heat","history"].every(k=>num(row.estimates?.[k])));
     if(scored.length){
       const error=k=>scored.reduce((sum,row)=>sum+Math.abs(row.return_pct-row.estimates[k]),0)/scored.length;

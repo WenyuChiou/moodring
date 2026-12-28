@@ -3228,7 +3228,8 @@ def _same_candidate_observation(previous, candidate):
             'calibration', 'backtest')
     if any(previous.get(key) != candidate.get(key) for key in keys):
         return False
-    ignored_receipt_keys = {'fetched_at', 'provisional_rows_excluded', 'provider_receipts'}
+    ignored_receipt_keys = {'fetched_at', 'provisional_rows_excluded', 'provider_receipts',
+                            'market_time', 'market_price'}
     old_source = {k: v for k, v in previous.get('source', {}).items()
                   if k not in ignored_receipt_keys}
     new_source = {k: v for k, v in candidate.get('source', {}).items()
@@ -3249,7 +3250,7 @@ def _run_transactional_update(args):
     from publication import (
         MARKETS, PublicationError, calendar_carry_record, fetch_live_market, fetch_stoxx_market, fetch_twse_market,
         merge_scores_csv, new_attempt, publish_release, read_dashboard,
-        read_pointer, write_attempt_status,
+        provisional_index, read_pointer, write_attempt_status,
     )
 
     data_dir = Path(args.data_dir)
@@ -3328,7 +3329,9 @@ def _run_transactional_update(args):
                     matched = latest_analogue_summary(studies, market, detail['total'], receipt['available_at'])
                     if matched is not None:
                         record['analytics'] = matched
-                    unchanged = _same_candidate_observation(current_markets.get(market, {}), record)
+                    previous = current_markets.get(market, {})
+                    unchanged = (_same_candidate_observation(previous, record) and
+                                 not provisional_index(market, previous['observed_date'], previous['available_at']))
                     if unchanged:
                         # Preserve the first verified receipt and immutable bytes.
                         record = current_markets[market]

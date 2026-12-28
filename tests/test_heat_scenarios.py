@@ -100,6 +100,8 @@ def test_real_previous_session_only(monkeypatch, market, how):
                   price_window=publication.build_price_window(symbol,name,zone,stamp,rows))
     prev = dict(status="verified", source=source, observed_date="2026-12-15", available_at=stamp)
     raw = prices.loc[start:last].copy()
+    raw.attrs.update(regularMarketTime=int(publication.calendar_session(market, "2026-12-16")[0].timestamp()),
+                     regularMarketPrice=float(raw.Close.iloc[-1]))
     monkeypatch.setattr(publication, "_fetch_yahoo_history", lambda *a, **kw: raw.copy())
     def fetch():
         return publication.fetch_live_market(market, now=now, previous=prev)

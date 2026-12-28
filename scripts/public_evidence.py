@@ -9,7 +9,8 @@ from pathlib import Path
 import pandas as pd
 
 from src.market_sessions import get_calendar
-from src.publication import MARKETS, MARKET_CALENDARS, _atomic_json, _price_window_inputs, window_start
+from src.publication import (MARKETS, MARKET_CALENDARS, _atomic_json, _price_window_inputs,
+                             provisional_index, validate_index_quote, window_start)
 from scripts.volatility_outlook import FIRST_US_SESSION, from_record as volatility_reading, realized
 from src.score_components import components
 from src.utils import rsi
@@ -93,13 +94,32 @@ def _timestamp(value):
     return stamp
 
 
+def forward_views(ledger):
+    """Keep the exact original receipts auditable without scoring withdrawn forecasts."""
+    active, excluded = {}, {}
+    for market, entries in ledger.items():
+        active[market], excluded[market] = {}, {}
+        for day, entry in entries.items():
+            if provisional_index(market, day, entry["available_at"]):
+                excluded[market][day] = entry
+                continue
+            row = dict(entry)
+            old = row.pop("superseded", None)
+            if old is not None:
+                if not provisional_index(market, day, old["available_at"]):
+                    raise ValueError("cannot supersede a confirmed forecast")
+                excluded[market][day] = old
+            active[market][day] = row
+    return active, excluded
+
+
 def advance_market(entries, market, record, now, *, successful, report=None):
     """Freeze t before the next open. Settle t+1 to t+21 from a single complete price vintage."""
     if not successful or record.get("status") not in {"verified", "closed"}:
         return
     day = record["observed_date"]
     available = _timestamp(record["available_at"])
-    if day < FIRST_SESSION or available > now:
+    if day < FIRST_SESSION or available > now or provisional_index(market, day, record["available_at"]):
         return
     source = record["source"]
     _price_window_inputs(market, source)
@@ -109,7 +129,8 @@ def advance_market(entries, market, record, now, *, successful, report=None):
     prices = {r["session_date"]: r["adjusted_close"] for r in window["rows"]}
     sessions = list(prices)
     for signal, entry in entries.items():
-        if "return_pct" in entry or signal not in prices:
+        if ("return_pct" in entry or signal not in prices
+                or provisional_index(market, signal, entry["available_at"])):
             continue
         if (entry["symbol"], entry["adjusted"]) != (window["ticker"], window["auto_adjust"]):
             continue
@@ -121,7 +142,8 @@ def advance_market(entries, market, record, now, *, successful, report=None):
             entry["realized_volatility_pct"] = realized([prices[d] for d in sessions[start:start+HORIZON+1]])
         entry.update(entry_date=buy, end_date=end, return_pct=100 * (prices[end] / prices[buy] - 1),
                      settled_at=now.isoformat(), outcome_window=window["sha256"])
-    if day in entries:
+    previous = entries.get(day)
+    if previous and not provisional_index(market, day, previous["available_at"]):
         return
     cal = get_calendar(MARKET_CALENDARS[market][0])
     end = date.fromisoformat(day) + timedelta(days=14)
@@ -129,6 +151,7 @@ def advance_market(entries, market, record, now, *, successful, report=None):
     if (len(sessions) < 2 or sessions.index[0].date().isoformat() != day
             or not sessions.iloc[0].market_close <= available <= now < sessions.iloc[1].market_open):
         return
+    validate_index_quote(market, record)
     entry = dict(score=record["score"], formula=record["calibration"]["sha256"],
                         available_at=record["available_at"], recorded_at=now.isoformat(),
                         symbol=window["ticker"], adjusted=window["auto_adjust"], window=window["sha256"])
@@ -137,6 +160,12 @@ def advance_market(entries, market, record, now, *, successful, report=None):
         entry["estimates"] = estimates(live_scenario(report, record))
     if market == "us" and day >= FIRST_US_SESSION:
         entry["volatility"] = volatility_reading(market, record)
+    if previous:
+        if ("return_pct" in previous or "superseded" in previous
+                or _timestamp(previous["recorded_at"]) > available
+                or any(previous[k] != entry[k] for k in ("symbol", "adjusted", "formula"))):
+            raise ValueError("conflicting provisional forecast")
+        entry["superseded"] = previous
     entries[day] = entry
 
 

@@ -24,7 +24,7 @@ for import_root in (ROOT, ROOT / "src"):
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))
 
-from src.publication import MARKETS  # noqa: E402
+from src.publication import MARKETS, provisional_index, waiting_for_index  # noqa: E402
 
 
 def _utc_now() -> datetime:
@@ -262,22 +262,26 @@ def update_health(
         if not isinstance(receipts, dict):
             receipts = {}
         if observation.get("status") in {"verified", "closed"}:
-            entry["latest_verified"] = {
-                key: observation.get(key)
-                for key in ("status", "observed_date", "available_at", "next_due_at", "score")
-                if observation.get(key) is not None
-            }
             receipt = _session_receipt(market, observation)
-            # A replay or closure wrapper never overwrites the original receipt.
             if receipt is not None:
-                receipts.setdefault(receipt["observed_date"], receipt)
+                day = receipt["observed_date"]
+                prior = receipts.setdefault(day, receipt)
+                if not provisional_index(market, day, receipt["available_at"]):
+                    entry["latest_verified"] = {
+                        key: observation.get(key)
+                        for key in ("status", "observed_date", "available_at", "next_due_at", "score")
+                        if observation.get(key) is not None
+                    }
+                    if provisional_index(market, day, prior["available_at"]):
+                        receipts[day] = dict(receipt, superseded=prior)
         entry["receipts"] = receipts
+        eligible = {d: r for d, r in receipts.items() if not provisional_index(market, d, r["available_at"])}
         prior_coverage = entry.get("coverage")
         started_session = (
             prior_coverage.get("started_session") if isinstance(prior_coverage, dict) else None
         )
-        entry["coverage"] = _coverage(market, receipts, now, started_session)
-        entry["recent"] = recent_coverage(market, receipts, now, entry["coverage"]["started_session"])
+        entry["coverage"] = _coverage(market, eligible, now, started_session)
+        entry["recent"] = recent_coverage(market, eligible, now, entry["coverage"]["started_session"])
         entry["last_attempt"] = dict(attempt)
         markets[market] = entry
     health.update({"schema_version": 1, "updated_at": _iso(now), "markets": markets})
@@ -373,6 +377,9 @@ def _run_market(
     check_transient: bool = False,
     is_retry: bool = False,
 ) -> dict[str, Any]:
+    if waiting_for_index(market, now):
+        return {"attempted_at": _iso(now), "last_attempt_at": _iso(now), "finished_at": _iso(now),
+                "status": "pending", "outcome": "pending"}
     started = time.monotonic()
     data_dir = state_dir / "data"
     pointer_path = data_dir / "current.json"
@@ -581,6 +588,8 @@ def refresh(
         selected = {market: observations[market] for market in requested}
         for market, observation in selected.items():
             attempt = attempts[market]
+            if attempt["outcome"] == "pending":
+                continue
             due = observation.get("next_due_at")
             if attempt["outcome"] == "succeeded" and due and _parse_time(due) <= _parse_time(attempt["attempted_at"]):
                 attempt["outcome"] = "failed"

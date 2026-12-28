@@ -20,6 +20,7 @@ import time
 import uuid
 from collections.abc import Mapping
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from numbers import Real
 from pathlib import Path
 from threading import Lock
@@ -35,6 +36,9 @@ else:
 SCHEMA_VERSION = 1
 PUBLICATION_ALLOWANCE = timedelta(hours=2)
 _YAHOO_HISTORY_LOCK = Lock()
+DELAYED_INDEXES = frozenset({"jp", "kr"})
+# A dated daily candle can still be a delayed intraday tick after the auction.
+INDEX_CONFIRMATION = timedelta(minutes=25)
 MARKETS = ("us", "tw", "jp", "kr", "eu")
 SCORES_HEADER = ("date", "us_score", "tw_score", "jp_score", "kr_score", "eu_score")
 MARKET_CALENDARS = {
@@ -497,12 +501,16 @@ def publish_release(
         cell = score_rows.get(record["observed_date"], {}).get(f"{name}_score", "")
         if not cell or abs(float(cell) - float(record["score"])) > 1e-9:
             raise PublicationError(f"scores.csv does not match {name} dashboard score")
+        if (name in DELAYED_INDEXES and record["status"] == "verified"
+                and (not prior or _verified_observation(prior) != record)):
+            validate_index_quote(name, record)
         if prior and record["status"] == "verified":
             if record["observed_date"] < prior["observed_date"]:
                 raise PublicationError(f"{name}.observed_date regresses the current release")
             same_verified = _verified_observation(prior) if prior["status"] == "closed" else prior
             if (record["observed_date"] == prior["observed_date"]
-                    and prior["status"] != "unverified" and dict(record) != same_verified):
+                    and prior["status"] != "unverified" and dict(record) != same_verified
+                    and not _confirms_provisional(name, same_verified, record)):
                 raise PublicationError(f"{name} same-date revision conflicts with the immutable record")
     published = _rfc3339(published_at)
     canonical = json.dumps(normalized_markets, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
@@ -616,6 +624,65 @@ def calendar_session(
     return close, next_due_at(market, observed_date, calendar_name=calendar_name)
 
 
+@lru_cache(maxsize=16)
+def _index_closes(market: str, year: int) -> dict[str, datetime]:
+    calendar = get_calendar(MARKET_CALENDARS[market][0])
+    sessions = calendar.schedule(start_date=date(year, 1, 1), end_date=date(year, 12, 31))
+    return {day.date().isoformat(): stamp.to_pydatetime().astimezone(timezone.utc)
+            for day, stamp in sessions["market_close"].items()}
+
+
+def provisional_index(market: str, day: str, available_at: str) -> bool:
+    """Identify pre-confirmation receipts by their real arrival, including archived data."""
+    if market not in DELAYED_INDEXES:
+        return False
+    close = _index_closes(market, date.fromisoformat(day).year).get(day)
+    if close is None:
+        raise PublicationError(f"{market}: no trading session for {day}")
+    return _parse_time(available_at, "available_at") < close + INDEX_CONFIRMATION
+
+
+def waiting_for_index(market: str, now: datetime) -> bool:
+    if market not in DELAYED_INDEXES:
+        return False
+    day = now.astimezone(ZoneInfo(MARKET_CALENDARS[market][1])).date()
+    close = _index_closes(market, day.year).get(day.isoformat())
+    return close is not None and close <= now < close + INDEX_CONFIRMATION
+
+
+def validate_index_quote(market: str, record: Mapping[str, Any], *, published_close=None) -> None:
+    """Require the provider's last trade to confirm the same session and final daily bar."""
+    if market not in DELAYED_INDEXES:
+        return
+    source = record["source"]
+    day, received = record["observed_date"], record["available_at"]
+    if provisional_index(market, day, received):
+        raise PublicationError(f"{market}: waiting for index close confirmation")
+    close = _index_closes(market, date.fromisoformat(day).year)[day]
+    traded = _parse_time(source.get("market_time"), "provider market_time")
+    quote = source.get("market_price")
+    price = (source["price_window"]["rows"][-1]["adjusted_close"]
+             if published_close is None else published_close)
+    if (source.get("provider") != "Yahoo Finance"
+            or not close <= traded <= _parse_time(received, "available_at")
+            or traded.astimezone(ZoneInfo(MARKET_CALENDARS[market][1])).date().isoformat() != day
+            or not _price_number(quote)
+            or not math.isclose(quote, price, rel_tol=0, abs_tol=0.005)):
+        raise PublicationError(f"{market}: provider time or price does not confirm the closing bar")
+
+
+def _confirms_provisional(market, previous, current):
+    # publish_release has already verified the new quote, window, components and calibration.
+    if not provisional_index(market, previous["observed_date"], previous["available_at"]):
+        return False
+    old, new = previous["source"], current["source"]
+    return (previous["calibration"] == current["calibration"]
+            and all(old[key] == new[key] for key in ("provider", "symbols", "calendar", "timezone"))
+            and old["price_window"]["auto_adjust"] == new["price_window"]["auto_adjust"]
+            and old["price_window"]["rows"][:-1] == new["price_window"]["rows"][:-1]
+            and previous["trend"][:-1] == current["trend"][:-1])
+
+
 def _verified_observation(record: Mapping[str, Any]) -> dict[str, Any]:
     restored = dict(record, status="verified")
     restored.pop("closed_date", None)
@@ -647,9 +714,15 @@ def calendar_carry_record(
     calendar = get_calendar(calendar_name)
     today_schedule = calendar.schedule(start_date=local_day, end_date=local_day)
     scheduled = not today_schedule.empty
-    if scheduled and now >= today_schedule.iloc[0]["market_close"]:
-        return None
     if previous.get("status") not in {"verified", "closed"}:
+        return None
+    if provisional_index(market, previous["observed_date"], previous["available_at"]):
+        return None
+    if scheduled and now >= today_schedule.iloc[0]["market_close"]:
+        if (market in DELAYED_INDEXES and previous["observed_date"] == local_day.isoformat()
+                and previous.get("source", {}).get("market_time")):
+            validate_index_quote(market, previous)
+            return _verified_observation(previous)
         return None
     recent = calendar.schedule(start_date=local_day - timedelta(days=30), end_date=local_day)
     completed = recent[recent["market_close"] <= now]
@@ -694,10 +767,20 @@ def _fetch_yahoo_history(symbol: str, *, start: str, end: str, timeout: float):
         hide_exceptions = debug.hide_exceptions
         debug.hide_exceptions = False
         try:
-            return yf.Ticker(symbol).history(
+            ticker = yf.Ticker(symbol)
+            raw = ticker.history(
                 start=start, end=end, interval="1d", actions=False, auto_adjust=True,
                 timeout=timeout,
             )
+            if raw is not None and not raw.empty and symbol in {"^N225", "^KS11"}:
+                # In pinned yfinance 1.2.2 the public history_metadata property may fetch
+                # a *different* intraday response. Read only this daily response or fail.
+                meta = getattr(getattr(ticker, "_price_history", None), "_history_metadata", None)
+                if not isinstance(meta, dict) or meta.get("symbol") != symbol:
+                    raise PublicationError(f"{symbol}: missing or mismatched provider metadata")
+                for key in ("regularMarketTime", "regularMarketPrice"):
+                    raw.attrs[key] = meta.get(key)
+            return raw
         except CurlHTTPError as exc:
             status = getattr(exc.response, "status_code", None)
             if isinstance(status, int) and 400 <= status < 600:
@@ -725,7 +808,8 @@ def _restore_previous_close(market, close, expected, previous, fetched_at):
     prior_day = expected[-2]
     valid_days = [d for d, value in zip(days, close) if not pd.isna(value)]
     if (valid_days != expected[:-2] + expected[-1:] or
-            days not in (expected, valid_days) or previous.get("observed_date") != prior_day.isoformat()):
+            days not in (expected, valid_days) or previous.get("observed_date") != prior_day.isoformat()
+            or provisional_index(market, previous["observed_date"], previous["available_at"])):
         return close, None
     source = previous["source"]
     _price_window_inputs(market, source)
@@ -771,6 +855,8 @@ def fetch_live_market(market: str, *, now: datetime | None = None, timeout: floa
     if completed_recent.empty:
         raise PublicationError(f"{market}: no completed exchange session is available")
     last_completed = completed_recent.index[-1].date()
+    if waiting_for_index(market, now):
+        raise PublicationError(f"{market}: waiting for index close confirmation")
     start = window_start(market, last_completed)
     min_periods = 50 if market == "tw" else 60
     raw = _fetch_yahoo_history(
@@ -864,6 +950,15 @@ def fetch_live_market(market: str, *, now: datetime | None = None, timeout: floa
             "price_window": price_window,
         },
     }
+    if market in DELAYED_INDEXES:
+        timestamp = raw.attrs.get("regularMarketTime")
+        if not _price_number(timestamp) or timestamp > fetched_at.timestamp():
+            raise PublicationError(f"{market}: missing or invalid provider time")
+        receipt["source"].update(
+            market_time=_rfc3339(datetime.fromtimestamp(timestamp, timezone.utc)),
+            market_price=raw.attrs.get("regularMarketPrice"),
+        )
+        validate_index_quote(market, receipt)
     return values, receipt
 
 

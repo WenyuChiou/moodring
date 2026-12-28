@@ -750,7 +750,15 @@ def test_truncated_leading_japanese_price_window_rejected_live_and_replay(monkey
     dates = calendar.valid_days(start_date=date(2026, 11, 30) - timedelta(days=400),
                                 end_date="2026-11-30").tz_localize(None)
     raw = pd.DataFrame({"Close": [100.0 + (i % 17) for i in range(len(dates))]}, index=dates)
-    _mock_yahoo_history(monkeypatch, lambda *args, **kwargs: raw)
+    from types import SimpleNamespace
+    meta = dict(symbol="^N225", regularMarketTime=int(publication.calendar_session("jp", "2026-11-30")[0].timestamp()),
+                regularMarketPrice=float(raw.Close.iloc[-1]))
+
+    def history(ticker, **kwargs):
+        ticker._price_history = SimpleNamespace(_history_metadata=meta)
+        return raw
+
+    monkeypatch.setattr("yfinance.Ticker.history", history)
     _, receipt = publication.fetch_live_market("jp", now=now)
     source = copy.deepcopy(receipt["source"])
     window = source["price_window"]
@@ -758,7 +766,7 @@ def test_truncated_leading_japanese_price_window_rejected_live_and_replay(monkey
         window["ticker"], window["calendar"], window["timezone"], window["receipt_time"], window["rows"][-61:])
     with pytest.raises(publication.PublicationError, match="missing or non-session"):
         publication._price_window_inputs("jp", source)
-    _mock_yahoo_history(monkeypatch, lambda *args, **kwargs: raw.iloc[-61:])
+    raw = raw.iloc[-61:]
     with pytest.raises(publication.PublicationError, match="missing internal exchange session"):
         publication.fetch_live_market("jp", now=now)
 

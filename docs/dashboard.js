@@ -515,6 +515,8 @@ function behaviorOptions(market){
 }
 
 function freshRank(row,id){
+  if(row && Object.hasOwn(row,"provisional") &&
+     (row.provisional!=="yahoo" || !["term","convexity"].includes(id)))return false;
   if(!Number.isInteger(row?.percentile) || row.percentile<0 || row.percentile>99 ||
     !/^\d{4}-\d{2}-\d{2}$/.test(row.period) ||
     !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/.test(row.checked))return false;
@@ -538,6 +540,7 @@ function showReading(id,description,row){
     scale.className="rank-scale";
     scale.style.setProperty("--rank",row.percentile+"%");
     box.append(level,scale);
+    if(row.provisional)box.append(make("small",t("Provisional Yahoo quote, awaiting Cboe","Yahoo 暫列，待 Cboe 核對")));
   }else if(!["tension","paths"].includes(id)){
     box.append(make("span",t("Current reading unavailable","本期讀數暫缺")));
   }

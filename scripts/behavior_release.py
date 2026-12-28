@@ -11,6 +11,7 @@ import math
 import os
 from pathlib import Path
 
+from src import option_receipts
 from src.behavior import LABELS, LIMITS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -159,6 +160,8 @@ def project(ledger, health):
         ref = mini_reference() if key == "tw-mini" else refs[key]
         public[key] = dict(period=period, checked=checked.isoformat(timespec="seconds"),
                            percentile=bisect_left(ref["cutoffs"], value))
+        if key in option_receipts.SYMBOLS and option_receipts.is_provisional(key, item, status):
+            public[key]["provisional"] = item["provisional"]
     payload = dict(study=STUDY, observations=public)
     if "tw-mini" in public:
         payload["mini_reference"] = MINI_REFERENCE
@@ -180,7 +183,10 @@ def validate(payload):
         raise ValueError("unexpected mini reference")
     now = datetime.now(timezone.utc)
     for key, row in data.items():
-        if not isinstance(row, dict) or set(row) != {"checked", "period", "percentile"}:
+        fields = {"checked", "period", "percentile"}
+        if key in option_receipts.SYMBOLS and isinstance(row, dict) and row.get("provisional") == option_receipts.PROVISIONAL:
+            fields.add("provisional")
+        if not isinstance(row, dict) or set(row) != fields:
             raise ValueError("non-public fields")
         stamp, day = _time(row["checked"]), _key_day(row["period"])
         rank = row["percentile"]

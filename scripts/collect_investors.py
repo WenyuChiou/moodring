@@ -16,7 +16,7 @@ from threading import Lock
 
 import requests
 
-from src import behavior
+from src import behavior, option_receipts
 from src import investor_sources as src
 from src import news_sources as news
 from src import local_media as local
@@ -268,7 +268,7 @@ def series(key, asof, get):
     return src.bok(get(BOK+url), kind)
 
 
-def read_one(key, asof, fetch=download):
+def read_one(key, asof, fetch=download, now=None, pending=None, confirm=None):
     receipts = []
 
     def get(url):
@@ -276,6 +276,8 @@ def read_one(key, asof, fetch=download):
         receipts.append({"url":url, "sha256":sha256(raw).hexdigest()})
         return raw
 
+    if key in option_receipts.SYMBOLS and now is not None:
+        return option_receipts.collect(key, asof, now, pending, confirm, get, receipts)
     if key == "tw-press":
         end = asof.replace(day=1)-timedelta(days=1)
         counts = local.taiwan(get(local.taiwan_url(end)), end)
@@ -304,8 +306,10 @@ def retain(ledger, key, row, now):
     if bucket and row["period"] < max(bucket):
         return "regressed"
     existing = bucket.setdefault(row["period"], [])
+    if existing and "provisional" in row and "provisional" not in existing[-1]:
+        return "regressed"
     if existing and all(existing[-1].get(k) == row.get(k) for k in
-                        ("value", "n", "negative", "positive", "other")):
+                        ("value", "n", "negative", "positive", "other", "provisional")):
         return "unchanged"
     existing.append({**row, "received_at": now.isoformat(), "series":SOURCE[key]})
     return "revision" if len(existing) > 1 else "new"
@@ -330,13 +334,25 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
             return shared[url]
 
     def attempt(key):
+        # Confirm the previous session even when today's alternate later fails.
+        corrections = []
+
+        def confirm(item):
+            corrections.append((item, clock()))
+
         for i in range(2):
             try:
                 now = clock()
                 scheduled = key in behavior.LABELS or key in ("tw-options", "tw-position", "tw-flow")
                 asof = behavior.collection_day(key, now) if scheduled else now.date()
-                row = read_one(key, asof, retrieve)
-                return row, None, clock()
+                if key in option_receipts.SYMBOLS:
+                    history = ledger.get(key, {})
+                    last = max(history, default=None)
+                    pending = last if last and "provisional" in history[last][-1] else None
+                    row = read_one(key, asof, retrieve, now, pending, confirm)
+                else:
+                    row = read_one(key, asof, retrieve)
+                return row, None, clock(), corrections
             except Exception as error:
                 # Isolate failures across markets. Only whitelisted reasons go to CI logs.
                 problem = type(error).__name__
@@ -345,7 +361,7 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
                 if i == 0 and not key.endswith("-tone") and _transient(error):
                     sleep(4)
                     continue
-                return None, problem, clock()
+                return None, problem, clock(), corrections
 
     if set(ledger) - set(KEYS):
         raise ValueError("invalid investor ledger")
@@ -355,8 +371,16 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
         order = sorted(KEYS, key=lambda key: key.endswith("-tone"))
         pending = {key: workers.submit(attempt, key) for key in order}
         for key in KEYS:
-            row, error, now = pending[key].result()
-            event = retain(ledger, key, row, now) if row is not None else "failed"
+            row, error, now, corrections = pending[key].result()
+            event = "failed"
+            for item, received in corrections:
+                change = retain(ledger, key, item, received)
+                if change == "revision":
+                    event = change
+                elif change != "unchanged" or event != "revision":
+                    raise ValueError("missing provisional receipt")
+            if row is not None:
+                event = retain(ledger, key, row, now)
             last = max(ledger.get(key, {}), default=None)
             m, family = key.split("-")
             if key in behavior.LABELS:
@@ -370,6 +394,8 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
             fallback = None
             if row and row["receipts"]:
                 url = row["receipts"][-1]["url"]
+                if "provisional" in row:
+                    fallback = option_receipts.SOURCE
                 if "api.finmindtrade.com" in url and key not in ("tw-inverse", "tw-repay"):
                     fallback = "FinMind"
                 if "www.twse.com.tw" in url and key in ("tw-inverse", "tw-repay"):

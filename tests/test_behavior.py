@@ -709,3 +709,253 @@ def test_expired_rank_isolated_and_malformed_payload_never_published(tmp_path, m
     for broken in (b"not json", b" " * 8193, b"\xff"):
         path.write_bytes(broken)
         assert release.optional_observations() == {}
+
+
+def _lagged_quotes(monkeypatch, key="us-term", day=date(2025, 7, 9)):
+    from scripts import collect_investors as live
+    monkeypatch.setattr(live, "KEYS", (key,))
+    ix = source._days("NYSE", day + pd.Timedelta(days=1), 253)
+    bars = ix.tz_localize("America/New_York") + pd.Timedelta(hours=9, minutes=30)
+    stamp = (ix[-1] + pd.Timedelta(hours=16, minutes=15)).tz_localize("America/New_York")
+    clock = stamp.tz_convert("UTC").replace(hour=22, minute=50).to_pydatetime()
+    quotes, files = {}, {}
+    for sym, price in (("VIX9D", 15), ("VIX3M", 18), ("VVIX", 80)):
+        header = "DATE,VVIX\n" if sym == "VVIX" else "DATE,OPEN,HIGH,LOW,CLOSE\n"
+        tail = str(price) if sym == "VVIX" else f"{price},22,12,{price}"
+        files[sym] = header + "".join(f"{t:%m/%d/%Y},{tail}\n" for t in ix[:-1])
+        meta = dict(symbol="^"+sym, currency="USD", instrumentType="INDEX", dataGranularity="1d",
+                    exchangeName="WCB", exchangeTimezoneName="America/New_York", priceHint=2,
+                    range="2y", regularMarketPrice=price, regularMarketTime=int(stamp.timestamp()))
+        quotes[sym] = dict(meta=meta, timestamp=[int(t.timestamp()) for t in bars],
+                           indicators=dict(quote=[dict(low=[price-1]*253, high=[price+1]*253,
+                                                       open=[price]*253, close=[price]*253)]))
+
+    def fetch(url):
+        for sym in files:
+            if url == source.CBOE.format(sym):
+                return files[sym].encode()
+            if url == source.chart_url("%5E"+sym).replace("range=6mo", "range=2y"):
+                return json.dumps(dict(chart=dict(result=[quotes[sym]], error=None))).encode()
+        raise AssertionError(url)
+
+    def run(ledger, now=clock, wrap=lambda f: f):
+        return live.refresh(ledger, wrap(fetch), now if callable(now) else lambda: now)[key]
+    return run, files, quotes, clock
+
+
+@pytest.mark.parametrize("key,expected", [("us-term", 15/18), ("us-convexity", 80)])
+def test_verified_lag_is_only_provisional_until_identical_official_receipt(monkeypatch, key, expected):
+    from scripts import behavior_release as release
+    run, files, _, now = _lagged_quotes(monkeypatch, key)
+    ledger, day = {}, "2025-07-09"
+    check = run(ledger)
+    assert (check["status"], check["event"], check["fallback"]) == ("current", "new", "Yahoo provisional")
+    first, = ledger[key][day]
+    assert first["value"] == pytest.approx(np.log(expected))
+    assert len(first["receipts"]) == (4 if key == "us-term" else 2)
+    assert first["provisional"] == "yahoo" and first["received_at"] == now.isoformat()
+    assert run(ledger)["event"] == "unchanged"
+    health = {k: {"status": "failed"} for k in source.LABELS}
+    health[key] = check
+    rank = release.project(ledger, health)["observations"][key]
+    assert set(rank) == {"period", "checked", "percentile", "provisional"}
+    assert rank["provisional"] == "yahoo"
+    delayed = files.copy()
+    for sym in files:
+        files[sym] += files[sym].splitlines()[-1].replace("07/08", "07/09") + "\n"
+    updated = now + pd.Timedelta(minutes=5)
+    health[key] = run(ledger, updated)
+    assert health[key]["event"] == "revision" and health[key]["fallback"] is None
+    assert len(ledger[key][day]) == 2 and ledger[key][day][0] == first
+    assert ledger[key][day][-1]["received_at"] == updated.isoformat()
+    assert "provisional" not in release.project(ledger, health)["observations"][key]
+    assert run(ledger, updated)["event"] == "unchanged"
+    files.update(delayed)
+    assert run(ledger, updated)["status"] == "failed"
+    assert len(ledger[key][day]) == 2 and "provisional" not in ledger[key][day][-1]
+
+
+def test_lag_confirms_yesterday_before_appending_new_session(monkeypatch):
+    key, day = "us-convexity", "2025-07-09"
+    run, files, _, now = _lagged_quotes(monkeypatch, key)
+    ledger = {}
+    assert run(ledger)["event"] == "new"
+    files["VVIX"] += "07/09/2025,81\n07/10/2025,82\n"
+    later = now + pd.Timedelta(days=1)
+    assert run(ledger, later)["event"] == "new"
+    older, correction = ledger[key][day]
+    assert older["received_at"] == now.isoformat() and correction["received_at"] == later.isoformat()
+    assert "provisional" in older and "provisional" not in correction
+    assert correction["value"] == pytest.approx(np.log(81))
+    assert ledger[key]["2025-07-10"][0]["value"] == pytest.approx(np.log(82))
+    assert run(ledger, later)["event"] == "unchanged"
+
+
+@pytest.mark.parametrize("fault", ["exchange", "timestamp", "wrong-day", "prior", "conflict", "both-stale",
+                                   "malformed", "future", "range", "nan", "late", "gap", "cent", "preclose"])
+def test_lag_rejects_wrong_source_or_unverified_sessions(monkeypatch, fault):
+    run, files, quotes, now = _lagged_quotes(monkeypatch)
+    row = quotes["VIX9D"]
+    data = row["indicators"]["quote"][0]
+    if fault == "exchange":
+        row["meta"]["exchangeName"] = "CXI"
+    elif fault == "timestamp":
+        row["timestamp"][-1] -= 60
+    elif fault == "wrong-day":
+        row["meta"]["regularMarketTime"] -= 86400
+    elif fault == "prior":
+        data["close"][0] += 0.01
+    elif fault == "conflict":
+        files["VIX9D"] += "07/09/2025,15,20,13,16\n"
+    elif fault == "both-stale":
+        files["VIX3M"] = files["VIX3M"].rsplit("\n", 2)[0]+"\n"
+    elif fault == "malformed":
+        files["VIX9D"] += "07/09/2025,15,20,13,\n"
+    elif fault == "future":
+        files["VIX9D"] += "07/10/2025,15,20,13,15\n"
+    elif fault == "range":
+        data["high"][-1] = 14
+    elif fault == "nan":
+        data["close"][-1] = None
+    elif fault == "late":
+        now += pd.Timedelta(days=2)
+    elif fault == "gap":
+        files["VIX9D"] = files["VIX9D"].replace(files["VIX9D"].splitlines()[101]+"\n", "")
+    elif fault == "cent":
+        row["meta"]["regularMarketPrice"] = data["close"][-1] = 15.003
+    else:
+        row["meta"]["regularMarketTime"] -= 920
+    ledger = {}
+    assert run(ledger, now)["status"] == "failed" and not ledger
+
+
+def test_lag_public_marker_is_restricted_to_two_series():
+    from scripts import behavior_release as release
+    row = dict(checked="2025-07-09T22:50:00+00:00", percentile=6, period="2025-07-09", provisional="yahoo")
+    for key, item in [("us-term", row), ("us-convexity", row)]:
+        assert release.validate(dict(study=release.STUDY, observations={key: item})) == {key: item}
+    for key, item in [("us-breadth", row), ("us-term", dict(row, provisional=True)),
+                      ("us-term", dict(row, provisional=None)), ("us-term", dict(row, url="private"))]:
+        with pytest.raises(ValueError):
+            release.validate(dict(study=release.STUDY, observations={key: item}))
+
+
+def test_lag_keeps_official_correction_even_when_new_quote_is_missing(monkeypatch):
+    from scripts import behavior_release as release
+    key = "us-convexity"
+    run, files, quotes, now = _lagged_quotes(monkeypatch, key)
+    ledger = {}
+    assert run(ledger)["event"] == "new"
+    files["VVIX"] += "07/09/2025,81\n"
+    quotes["VVIX"]["meta"]["symbol"] = "^WRONG"
+    later = now + pd.Timedelta(days=1)
+    check = run(ledger, later)
+    assert check["status"] == "failed" and check["event"] == "revision" and check["error"]
+    health = {k: {"status": "failed"} for k in source.LABELS}
+    health[key] = check
+    assert release.project(ledger, health)["observations"] == {}
+    first, official = ledger[key]["2025-07-09"]
+    assert first["provisional"] == "yahoo" and first["received_at"] == now.isoformat()
+    assert official["received_at"] == later.isoformat() and official["value"] == pytest.approx(np.log(81))
+    assert "provisional" not in official and len(official["receipts"]) == 1
+    assert run(ledger, later)["event"] == "failed"
+    assert len(ledger[key]["2025-07-09"]) == 2 and "2025-07-10" not in ledger[key]
+
+
+def test_lag_receipt_must_agree_with_public_marker(monkeypatch):
+    from scripts import behavior_release as release
+    key = "us-term"
+    run, _, _, _ = _lagged_quotes(monkeypatch, key)
+    ledger = {}
+    health = {k: {"status": "failed"} for k in source.LABELS}
+    health[key] = run(ledger)
+    item = ledger[key]["2025-07-09"][0]
+    item["receipts"][0]["sha256"] = "unverified"
+    with pytest.raises(ValueError):
+        release.project(ledger, health)
+    item["receipts"][0]["sha256"] = "1"*64
+    health[key]["fallback"] = None
+    with pytest.raises(ValueError):
+        release.project(ledger, health)
+    health[key]["fallback"] = "Yahoo provisional"
+    item["receipts"].pop()
+    with pytest.raises(ValueError):
+        release.project(ledger, health)
+
+
+def test_lag_checks_do_not_block_official_close_on_older_bad_bar(monkeypatch):
+    run, files, quotes, _ = _lagged_quotes(monkeypatch)
+    files["VIX9D"] = files["VIX9D"].replace("15,22,12,15", "15,10,12,15", 1)
+    files["VIX9D"] += "07/09/2025,15,22,12,16\n"
+    files["VIX3M"] += "07/09/2025,18,22,12,19\n"
+    quotes.clear()
+    ledger = {}
+    result = run(ledger)
+    assert result["event"] == "new" and result["fallback"] is None
+    assert ledger["us-term"]["2025-07-09"][0]["value"] == pytest.approx(np.log(16/19))
+
+
+def test_lag_refuses_early_close_and_retains_official(monkeypatch):
+    key = "us-convexity"
+    run, files, _, _ = _lagged_quotes(monkeypatch, key, date(2025, 7, 3))
+    ledger = {}
+    assert run(ledger)["status"] == "failed" and not ledger
+    files["VVIX"] += "07/03/2025,80\n"
+    assert run(ledger)["status"] == "current"
+    assert "provisional" not in ledger[key]["2025-07-03"][0]
+
+
+def test_lag_correction_survives_malformed_new_day(monkeypatch):
+    key = "us-convexity"
+    run, files, _, now = _lagged_quotes(monkeypatch, key)
+    ledger = {}
+    assert run(ledger)["event"] == "new"
+    files["VVIX"] += "07/09/2025,79\n07/10/2025,invalid\n"
+    check = run(ledger, now + pd.Timedelta(days=1))
+    assert check["status"] == "failed" and check["event"] == "revision"
+    assert ledger[key]["2025-07-09"][-1]["value"] == pytest.approx(np.log(79))
+    assert "2025-07-10" not in ledger[key]
+
+
+@pytest.mark.parametrize("revision,still_late", [(False, False), (True, False), (False, True), (True, True)])
+def test_lag_preserves_first_confirmation_across_transient_retry(monkeypatch, revision, still_late):
+    from scripts import collect_investors as live
+    key = "us-convexity"
+    initial, _, _, _ = _lagged_quotes(monkeypatch, key)
+    ledger = {}
+    assert initial(ledger)["event"] == "new"
+    run, files, _, now = _lagged_quotes(monkeypatch, key, date(2025, 7, 10))
+    times = [now]
+    delays = []
+
+    def wait(seconds):
+        delays.append(seconds)
+        times[0] = now + pd.Timedelta(seconds=seconds)
+
+    monkeypatch.setattr(live, "sleep", wait)
+
+    def intercept(fetch):
+        def get(url):
+            if url == source.CBOE.format("VVIX"):
+                return fetch(url)
+            if revision:
+                files["VVIX"] = files["VVIX"].replace("07/09/2025,80", "07/09/2025,81")
+            if not still_late:
+                files["VVIX"] += "07/10/2025,82\n"
+            raise ValueError("HTTP 502")
+        return get
+
+    check = run(ledger, lambda: times[0], intercept)
+    assert delays == [4]
+    old = ledger[key]["2025-07-09"]
+    assert old[1]["received_at"] == now.isoformat() and old[1]["value"] == pytest.approx(np.log(80))
+    assert old[0]["provisional"] == "yahoo" and "provisional" not in old[1]
+    assert len(old) == 2 + int(revision)
+    if revision:
+        assert old[2]["received_at"] == times[0].isoformat() and old[2]["value"] == pytest.approx(np.log(81))
+    if still_late:
+        assert check["event"] == "revision" and check["status"] == "failed"
+        assert "2025-07-10" not in ledger[key]
+    else:
+        assert check["event"] == "new" and check["status"] == "current"
+        assert ledger[key]["2025-07-10"][0]["value"] == pytest.approx(np.log(82))

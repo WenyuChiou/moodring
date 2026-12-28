@@ -101,7 +101,8 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 #trade-view {border-top: 1px solid var(--line); padding: 10px 0 5px; margin-top: 14px; font-size: 14px}
 .trade-header, .trade-hold {justify-content: space-between}
 .trade-header {margin-bottom: 8px; min-height: 32px}
-#trade-fund {border-radius: 8px; border: 1px solid var(--rule); color: var(--ink); background: var(--paper);
+#trade-view label.trade-header {margin: 8px 0 0; font-weight: 600}
+#trade-fund, #trade-policy {border-radius: 8px; border: 1px solid var(--rule); color: var(--ink); background: var(--paper);
   font: 16px var(--sans); min-height: 44px; padding-inline: 10px}
 #trade-outcome {text-align: center; margin-top: 12px}
 #trade-outcome .lab-numbers {margin: 6px 0 9px}

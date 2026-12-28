@@ -15,7 +15,7 @@ const moodFor = score => bands.findLast(band => score >= band.start).label;
 const make = (tag, value) => {const node=document.createElement(tag); node.textContent=value; return node;};
 const num = x => typeof x==="number" && Number.isFinite(x);
 const fmt = x => num(x) ? x.toFixed(1) : "—";
-const percent = x => num(x) ? (x>0?"+":"")+x.toFixed(2)+"%" : "—";
+const percent = (x,digits=2) => num(x) ? (x>0?"+":"")+x.toFixed(digits)+"%" : "—";
 const fmtDateTime = value => new Intl.DateTimeFormat(zh?"zh-TW":"en-GB",{timeZone:"UTC",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(value))+" UTC";
 function marketTime(value, zone){
   return new Intl.DateTimeFormat(zh?"zh-TW":"en-GB", {timeZone:zone, year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"shortOffset"}).format(new Date(value));
@@ -504,17 +504,27 @@ function showReading(id,description,row){
   box.append(make("small",description));
 }
 
-function validTrade(funds,market){
+function validExecution(row,phases){
+  return phases===21 && Number.isInteger(row?.all) && Number.isInteger(row.hold) &&
+    row.all>=0 && row.all<=row.hold && row.hold<=phases && [row.control,row.model,row.windows].every(num);
+}
+
+function validTrade(study,market,hasReplay){
   const primary={tw:"0050",us:"SPY",jp:"EWJ",kr:"EWY",eu:"EZU"}[market];
   return (market==="tw"?[primary,"EWT"]:[primary]).every(symbol=>
     (symbol==="0050"?[10,30,60]:[10,30]).every(cost=>{
-      const row=funds?.[symbol]?.[cost];
-      return row?.phases===21 && [row.all,row.hold,row.missing].every(x=>Number.isInteger(x) && x>=0) &&
-        row.all<=row.hold && row.hold<=row.phases && [row.control,row.model,row.windows].every(num);
+      const row=study.etf?.[symbol]?.[cost];
+      if(!validExecution(row,row?.phases) || !Number.isInteger(row.missing) || row.missing<0)return false;
+      if(!hasReplay || symbol!=="0050")return true;
+      const audit=study.replay, pair=audit?.rates?.[cost];
+      return [audit?.blocked,audit?.deferred].every(x=>Number.isInteger(x) && x>=0) &&
+        audit.blocked+audit.deferred<row.missing && row.missing<=study.n &&
+        validExecution(pair?.skip,row.phases) && validExecution(pair?.resume,row.phases);
     }));
 }
 
-function showTrading(funds,market,settings){
+function showTrading(study,market,settings){
+  const funds=study?.etf;
   const box=byId("trade-view");
   if(!box)return;
   box.hidden=!funds;
@@ -532,7 +542,7 @@ function showTrading(funds,market,settings){
     select.onchange=()=>{
       settings.fund=select.value;
       if(!funds[settings.fund][settings.cost])settings.cost=30;
-      showTrading(funds,market,settings);
+      showTrading(study,market,settings);
       byId("trade-fund").focus({preventScroll:true});
     };
     top.append(title,select);
@@ -543,20 +553,34 @@ function showTrading(funds,market,settings){
   buttons.setAttribute("aria-label",title.textContent);
   output.id="trade-outcome";
   output.setAttribute("role","status");
+  const replay=settings.fund==="0050" && study.replay;
   function update(){
     for(const button of buttons.children)button.setAttribute("aria-pressed",String(+button.value===settings.cost));
-    const row=funds[settings.fund][settings.cost];
+    const first=funds[settings.fund][settings.cost];
+    const row=replay && settings.policy!=="original" ? replay.rates[settings.cost][settings.policy] : first;
+    let note=first.missing?t(first.missing+" windows unavailable.","缺 "+first.missing+" 期。"):"";
+    if(replay){
+      const {blocked,deferred}=replay, skipped=blocked+deferred, restored=first.missing-skipped;
+      const notes={
+        skip:t(restored+" restored · "+skipped+" halted windows excluded.",
+          "補回 "+restored+" 期，略過停牌 "+skipped+" 期。"),
+        resume:t(blocked+" blocked entries · "+deferred+" exits moved to the Jun 18, 2025 close.",
+          blocked+" 期無法買入，"+deferred+" 期改用 2025/6/18 收盤價。"),
+        original:t(first.missing+" excluded · "+skipped+" due to the halt.",
+          "原版略過 "+first.missing+" 期，其中 "+skipped+" 期遇停牌。")
+      };
+      note=notes[settings.policy];
+    }
     const stats=make("div","");
     stats.className="lab-numbers";
     for(const [name,val] of [[t("Model","新模型"),row.model],[t("Control","對照模型"),row.control],
-      [t("Always in","每期進場"),row.windows]])labNumber(stats,name,percent(val));
+      [t("Always in","每期進場"),row.windows]])labNumber(stats,name,percent(val,replay?3:2));
     const wins=make("div","");
     wins.className="trade-hold";
     wins.append(make("span",t("Start dates beating buy & hold","贏過一路持有的起點")),
-      make("b",row.hold+" / "+row.phases));
+      make("b",row.hold+" / "+first.phases));
     output.replaceChildren(make("small",t("Average net return per window","每期平均淨報酬")),stats,wins,
-      make("small",t("Staggered starts share data.", "各起點共用行情，不能當作獨立交易。")+
-        (row.missing?t(" "+row.missing+" windows unavailable."," 缺 "+row.missing+" 個區間。"):"")));
+      make("small",[note,t("Staggered starts share data.","不同起點共用行情。")].filter(Boolean).join(" ")));
   }
   for(const bps of settings.fund==="0050"?[10,30,60]:[10,30]){
     const button=make("button",(bps/100).toFixed(2)+"%");
@@ -566,8 +590,23 @@ function showTrading(funds,market,settings){
     button.onclick=()=>{settings.cost=bps;update();};
     buttons.append(button);
   }
+  box.append(top,buttons);
+  if(replay){
+    const label=make("label",t("Trading halt","停牌處理"));
+    label.className="trade-header";
+    const policy=make("select","");
+    policy.id="trade-policy";
+    policy.setAttribute("aria-controls","trade-outcome");
+    policy.add(new Option(t("Skip halts","略過停牌"),"skip"));
+    policy.add(new Option(t("Delay sale","復牌再賣"),"resume"));
+    policy.add(new Option(t("Original data","原始資料"),"original"));
+    policy.value=settings.policy;
+    policy.onchange=()=>{settings.policy=policy.value;update();};
+    label.append(policy);
+    box.append(label);
+  }
   update();
-  box.append(top,buttons,output);
+  box.append(output);
 }
 
 function renderNewsStudy(previous,stress,signals,market,behavior,observations){
@@ -609,9 +648,11 @@ function renderNewsStudy(previous,stress,signals,market,behavior,observations){
   if(group)group.hidden=group.disabled=!extended;
   if(extended)selection.value="crowd";
   const choices=behaviorOptions(market), extra=byId("behavior-options");
-  const settings={fund:{tw:"0050",us:"SPY",jp:"EWJ",kr:"EWY",eu:"EZU"}[market],cost:30};
+  const settings={fund:{tw:"0050",us:"SPY",jp:"EWJ",kr:"EWY",eu:"EZU"}[market],cost:30,policy:"skip"};
+  const hasReplay=market==="tw" && Object.keys(choices).some(k=>
+    Object.values(behavior?.[k] || {}).some(s=>s && Object.hasOwn(s,"replay")));
   const added=extended && extra && Object.keys(choices).every(k=>comparable(behavior?.[k]) &&
-    Object.values(behavior[k]).every(s=>num(s.naive) && validTrade(s.etf,market)));
+    Object.values(behavior[k]).every(s=>num(s?.naive) && validTrade(s,market,hasReplay)));
   function reading(){
     const id=selection.value;
     const source=id==="credit"?"world-credit":market+"-"+id;
@@ -687,7 +728,7 @@ function renderNewsStudy(previous,stress,signals,market,behavior,observations){
       study.nonoverlap+" non-overlapping drop windows", "去除重疊後，有 "+study.nonoverlap+" 個下跌區間")));
     if(isRisk && id!=="levels")result.append(renderAlerts(study,labels[id]));
     result.append(make("small",t("Historical tests · ","歷史檢驗 · ")+study.start.slice(0,7)+" – "+study.end.slice(0,7)));
-    showTrading(experiment && study.etf,market,settings);
+    showTrading(experiment && study,market,settings);
   }
   if(ready){
     selection.hidden=false;

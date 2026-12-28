@@ -417,25 +417,65 @@ function labNumber(parent,label,value){
   cell.append(make("span",label),make("b",value));
   parent.append(cell);
 }
-function renderAlerts(study,labels){
-  const table=make("table","");
-  table.createCaption().textContent=t("Alert when estimated risk ≥ ","預估下跌機率 ≥ ")+
-    String(100*study.threshold)+t("% · historical windows","% 即發警報 · 歷史區間數");
+function renderAlerts(study,labels,drop,settings){
+  const panel=make("div",""), toggle=make("div",""), table=make("table","");
+  toggle.className="lab-choices";
+  toggle.setAttribute("role","group");
+  toggle.setAttribute("aria-label",t("Historical alerts","歷史警報"));
+  table.id="alert-outcomes";
+  const caption=table.createCaption();
   const header=table.createTHead().insertRow();
   for(const text of [t("Outcome","警報結果"),...labels]){
     const cell=make("th",text);
     cell.scope="col";
     header.append(cell);
   }
-  const rows=table.createTBody();
-  for(const [key,text] of [["alerts",t("Alerts","警報")],["hits",t("Hits","命中")],
-    ["false_alarms",t("False alarms","誤報")],["missed",t("Misses","漏報")]]){
+  const rows=table.createTBody(), note=make("small",t(
+    "The two models may flag different dates.","兩組發出警報的日期可能不同。"));
+  function addRow(text){
     const row=rows.insertRow(), label=make("th",text);
     label.scope="row";
     row.append(label);
-    for(const item of study.alerts)row.insertCell().textContent=String(item[key]);
+    return row;
   }
-  return table;
+  function display(view){
+    settings.alertView=view;
+    for(const button of toggle.children)button.setAttribute("aria-pressed",String(button.value===view));
+    rows.replaceChildren();
+    const counts=view==="counts";
+    note.hidden=counts;
+    caption.textContent=t("Alert at ","預估機率達 ")+Math.round(100*study.threshold)+
+      t("% · ","% 即警報 · ")+(counts?t("Historical windows","歷史區間數"):
+        t("Share that fell ≥"+drop+"%","跌幅達 "+drop+"% 的比例"));
+    if(counts){
+      for(const [key,text] of [["alerts",t("Alerts","警報")],["hits",t("Hits","命中")],
+        ["false_alarms",t("False alarms","誤報")],["missed",t("Misses","漏報")]]){
+        const row=addRow(text);
+        for(const item of study.alerts)row.insertCell().textContent=String(item[key]);
+      }
+      return;
+    }
+    for(const flagged of [true,false]){
+      const row=addRow(flagged?t("Alert","有警報"):t("No alert","無警報"));
+      for(const a of study.alerts){
+        const n=flagged?a.alerts:study.n-a.alerts, hits=flagged?a.hits:a.missed;
+        const cell=row.insertCell();
+        if(n)cell.append(make("strong",(Math.round(1000*hits/n)/10).toFixed(1)+"%"),make("br",""),hits+" / "+n);
+        else cell.textContent=t("No sample","無樣本");
+      }
+    }
+  }
+  for(const [id,text] of [["counts",t("Counts","警報次數")],["rates",t("Drop rates","下跌比例")]]){
+    const button=make("button",text);
+    button.type="button";
+    button.value=id;
+    button.setAttribute("aria-controls",table.id);
+    button.onclick=()=>display(id);
+    toggle.append(button);
+  }
+  display(settings.alertView);
+  panel.append(toggle,table,note);
+  return panel;
 }
 
 function behaviorOptions(market){
@@ -648,7 +688,7 @@ function renderNewsStudy(previous,stress,signals,market,behavior,observations){
   if(group)group.hidden=group.disabled=!extended;
   if(extended)selection.value="crowd";
   const choices=behaviorOptions(market), extra=byId("behavior-options");
-  const settings={fund:{tw:"0050",us:"SPY",jp:"EWJ",kr:"EWY",eu:"EZU"}[market],cost:30,policy:"skip"};
+  const settings={fund:{tw:"0050",us:"SPY",jp:"EWJ",kr:"EWY",eu:"EZU"}[market],cost:30,policy:"skip",alertView:"counts"};
   const hasReplay=market==="tw" && Object.keys(choices).some(k=>
     Object.values(behavior?.[k] || {}).some(s=>s && Object.hasOwn(s,"replay")));
   const added=extended && extra && Object.keys(choices).every(k=>comparable(behavior?.[k]) &&
@@ -689,7 +729,7 @@ function renderNewsStudy(previous,stress,signals,market,behavior,observations){
     const numbers=make("div","");
     numbers.className="lab-numbers";
     if(experiment){
-      labNumber(numbers,isRisk?t("Base rate","歷史發生率"):t("Median","歷史中位數"),study.naive.toFixed(digits));
+      labNumber(numbers,isRisk?t("Base model","歷史基準"):t("Median","歷史中位數"),study.naive.toFixed(digits));
       numbers.classList.add("with-reference");
     }
     labNumber(numbers,labels[id][0],pair.control.toFixed(digits));
@@ -726,7 +766,7 @@ function renderNewsStudy(previous,stress,signals,market,behavior,observations){
     }
     if(recent && isRisk)result.append(make("small",t(
       study.nonoverlap+" non-overlapping drop windows", "去除重疊後，有 "+study.nonoverlap+" 個下跌區間")));
-    if(isRisk && id!=="levels")result.append(renderAlerts(study,labels[id]));
+    if(isRisk && id!=="levels")result.append(renderAlerts(study,labels[id],drop,settings));
     result.append(make("small",t("Historical tests · ","歷史檢驗 · ")+study.start.slice(0,7)+" – "+study.end.slice(0,7)));
     showTrading(experiment && study,market,settings);
   }

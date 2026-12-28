@@ -10,49 +10,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.329656,
+              "control": 2.325777,
               "hold": 0,
-              "model": 2.211972,
-              "windows": 2.599871
+              "model": 2.208093,
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.329007,
+              "control": 2.325096,
               "hold": 0,
-              "model": 2.210567,
-              "windows": 2.602408
+              "model": 2.206657,
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.137772,
+              "control": 2.133893,
               "hold": 0,
-              "model": 2.022355,
-              "windows": 2.400824
+              "model": 2.018476,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.136237,
+              "control": 2.132327,
               "hold": 0,
-              "model": 2.020089,
-              "windows": 2.402408
+              "model": 2.016178,
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.849946,
+              "control": 1.846067,
               "hold": 0,
-              "model": 1.73793,
-              "windows": 2.102252
+              "model": 1.73405,
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 1.847083,
+              "control": 1.843172,
               "hold": 0,
-              "model": 1.73437,
-              "windows": 2.102408
+              "model": 1.73046,
+              "windows": 2.098498
             }
           }
         }
@@ -66,49 +66,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.599871,
+              "control": 2.595992,
               "hold": 2,
-              "model": 2.558283,
-              "windows": 2.599871
+              "model": 2.554404,
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.602408,
+              "control": 2.598498,
               "hold": 2,
-              "model": 2.560581,
-              "windows": 2.602408
+              "model": 2.55667,
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.400824,
+              "control": 2.396945,
               "hold": 0,
-              "model": 2.360173,
-              "windows": 2.400824
+              "model": 2.356294,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.402408,
+              "control": 2.398498,
               "hold": 0,
-              "model": 2.361526,
-              "windows": 2.402408
+              "model": 2.357615,
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 2.102252,
+              "control": 2.098373,
               "hold": 0,
-              "model": 2.063008,
-              "windows": 2.102252
+              "model": 2.059129,
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 2.102408,
+              "control": 2.098498,
               "hold": 0,
-              "model": 2.062943,
-              "windows": 2.102408
+              "model": 2.059033,
+              "windows": 2.098498
             }
           }
         }
@@ -122,49 +122,49 @@
           "10": {
             "resume": {
               "all": 1,
-              "control": 2.507934,
+              "control": 2.504055,
               "hold": 1,
-              "model": 2.502776,
-              "windows": 2.599871
+              "model": 2.498897,
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.509425,
+              "control": 2.505514,
               "hold": 0,
-              "model": 2.504216,
-              "windows": 2.602408
+              "model": 2.500306,
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.222999,
+              "control": 2.21912,
               "hold": 0,
-              "model": 2.171224,
-              "windows": 2.400824
+              "model": 2.167345,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.223357,
+              "control": 2.219446,
               "hold": 0,
-              "model": 2.171466,
-              "windows": 2.402408
+              "model": 2.167555,
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.544968,
+              "control": 1.541089,
               "hold": 0,
-              "model": 1.522867,
-              "windows": 2.102252
+              "model": 1.518987,
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 1.541054,
+              "control": 1.537143,
               "hold": 0,
-              "model": 1.518632,
-              "windows": 2.102408
+              "model": 1.514721,
+              "windows": 2.098498
             }
           }
         }
@@ -180,49 +180,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.329656,
+              "control": 2.325777,
               "hold": 0,
-              "model": 2.068533,
-              "windows": 2.599871
+              "model": 2.064654,
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.329007,
+              "control": 2.325096,
               "hold": 0,
-              "model": 2.064612,
-              "windows": 2.602408
+              "model": 2.060701,
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.137772,
+              "control": 2.133893,
               "hold": 0,
-              "model": 1.880238,
-              "windows": 2.400824
+              "model": 1.876359,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.136237,
+              "control": 2.132327,
               "hold": 0,
-              "model": 1.875463,
-              "windows": 2.402408
+              "model": 1.871552,
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.849946,
+              "control": 1.846067,
               "hold": 0,
-              "model": 1.597795,
-              "windows": 2.102252
+              "model": 1.593916,
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 1.847083,
+              "control": 1.843172,
               "hold": 0,
-              "model": 1.591739,
-              "windows": 2.102408
+              "model": 1.587829,
+              "windows": 2.098498
             }
           }
         }
@@ -236,49 +236,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.599871,
+              "control": 2.595992,
               "hold": 2,
-              "model": 2.58934,
-              "windows": 2.599871
+              "model": 2.585461,
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.602408,
+              "control": 2.598498,
               "hold": 2,
-              "model": 2.591877,
-              "windows": 2.602408
+              "model": 2.587966,
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.400824,
+              "control": 2.396945,
               "hold": 0,
-              "model": 2.390483,
-              "windows": 2.400824
+              "model": 2.386604,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.402408,
+              "control": 2.398498,
               "hold": 0,
-              "model": 2.392067,
-              "windows": 2.402408
+              "model": 2.388157,
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 2.102252,
+              "control": 2.098373,
               "hold": 0,
-              "model": 2.092197,
-              "windows": 2.102252
+              "model": 2.088318,
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 2.102408,
+              "control": 2.098498,
               "hold": 0,
-              "model": 2.092353,
-              "windows": 2.102408
+              "model": 2.088442,
+              "windows": 2.098498
             }
           }
         }
@@ -292,49 +292,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.507934,
+              "control": 2.504055,
               "hold": 0,
-              "model": 2.450785,
-              "windows": 2.599871
+              "model": 2.446906,
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.509425,
+              "control": 2.505514,
               "hold": 0,
-              "model": 2.451324,
-              "windows": 2.602408
+              "model": 2.447413,
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.222999,
+              "control": 2.21912,
               "hold": 0,
-              "model": 2.092399,
-              "windows": 2.400824
+              "model": 2.08852,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.223357,
+              "control": 2.219446,
               "hold": 0,
-              "model": 2.091064,
-              "windows": 2.402408
+              "model": 2.087153,
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.544968,
+              "control": 1.541089,
               "hold": 0,
-              "model": 1.51457,
-              "windows": 2.102252
+              "model": 1.510691,
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 1.541054,
+              "control": 1.537143,
               "hold": 0,
-              "model": 1.510075,
-              "windows": 2.102408
+              "model": 1.506164,
+              "windows": 2.098498
             }
           }
         }
@@ -350,49 +350,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.17872,
+              "control": 2.174762,
               "hold": 0,
-              "model": 1.438017,
-              "windows": 2.446293
+              "model": 1.437251,
+              "windows": 2.442334
             },
             "skip": {
               "all": 0,
-              "control": 2.177,
+              "control": 2.173009,
               "hold": 0,
-              "model": 1.426297,
-              "windows": 2.447908
+              "model": 1.425515,
+              "windows": 2.443918
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 1.987595,
+              "control": 1.983636,
               "hold": 0,
-              "model": 1.288462,
-              "windows": 2.247253
+              "model": 1.287696,
+              "windows": 2.243294
             },
             "skip": {
               "all": 0,
-              "control": 1.984987,
+              "control": 1.980996,
               "hold": 0,
-              "model": 1.27628,
-              "windows": 2.247908
+              "model": 1.275498,
+              "windows": 2.243918
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.700907,
+              "control": 1.696948,
               "hold": 0,
-              "model": 1.06413,
-              "windows": 1.948693
+              "model": 1.063363,
+              "windows": 1.944734
             },
             "skip": {
               "all": 0,
-              "control": 1.696967,
+              "control": 1.692977,
               "hold": 0,
-              "model": 1.051255,
-              "windows": 1.947908
+              "model": 1.050473,
+              "windows": 1.943918
             }
           }
         }
@@ -406,49 +406,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.429644,
+              "control": 2.425686,
               "hold": 0,
-              "model": 2.239404,
-              "windows": 2.446293
+              "model": 2.235446,
+              "windows": 2.442334
             },
             "skip": {
               "all": 0,
-              "control": 2.430633,
+              "control": 2.426643,
               "hold": 0,
-              "model": 2.235823,
-              "windows": 2.447908
+              "model": 2.231832,
+              "windows": 2.443918
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.230989,
+              "control": 2.227031,
               "hold": 0,
-              "model": 2.045756,
-              "windows": 2.247253
+              "model": 2.041797,
+              "windows": 2.243294
             },
             "skip": {
               "all": 0,
-              "control": 2.23103,
+              "control": 2.22704,
               "hold": 0,
-              "model": 2.041311,
-              "windows": 2.247908
+              "model": 2.03732,
+              "windows": 2.243918
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.933007,
+              "control": 1.929048,
               "hold": 0,
-              "model": 1.755284,
-              "windows": 1.948693
+              "model": 1.751325,
+              "windows": 1.944734
             },
             "skip": {
               "all": 0,
-              "control": 1.931626,
+              "control": 1.927635,
               "hold": 0,
-              "model": 1.749543,
-              "windows": 1.947908
+              "model": 1.745552,
+              "windows": 1.943918
             }
           }
         }
@@ -462,49 +462,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.381976,
+              "control": 2.378018,
               "hold": 0,
-              "model": 2.3016,
-              "windows": 2.446293
+              "model": 2.297642,
+              "windows": 2.442334
             },
             "skip": {
               "all": 0,
-              "control": 2.382517,
+              "control": 2.378526,
               "hold": 0,
-              "model": 2.301582,
-              "windows": 2.447908
+              "model": 2.297591,
+              "windows": 2.443918
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.077127,
+              "control": 2.073168,
               "hold": 0,
-              "model": 1.970997,
-              "windows": 2.247253
+              "model": 1.967038,
+              "windows": 2.243294
             },
             "skip": {
               "all": 0,
-              "control": 2.076535,
+              "control": 2.072545,
               "hold": 0,
-              "model": 1.969884,
-              "windows": 2.247908
+              "model": 1.965893,
+              "windows": 2.243918
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.406166,
+              "control": 1.402207,
               "hold": 0,
-              "model": 1.182424,
-              "windows": 1.948693
+              "model": 1.178465,
+              "windows": 1.944734
             },
             "skip": {
               "all": 0,
-              "control": 1.401518,
+              "control": 1.397527,
               "hold": 0,
-              "model": 1.17551,
-              "windows": 1.947908
+              "model": 1.171519,
+              "windows": 1.943918
             }
           }
         }
@@ -520,49 +520,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 1.729916,
+              "control": 1.726025,
               "hold": 0,
-              "model": 1.881824,
-              "windows": 2.607429
+              "model": 1.878129,
+              "windows": 2.603538
             },
             "skip": {
               "all": 0,
-              "control": 1.718904,
+              "control": 1.714982,
               "hold": 0,
-              "model": 1.87604,
-              "windows": 2.610287
+              "model": 1.872314,
+              "windows": 2.606365
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 1.558708,
+              "control": 1.554817,
               "hold": 0,
-              "model": 1.719137,
-              "windows": 2.408385
+              "model": 1.715443,
+              "windows": 2.404494
             },
             "skip": {
               "all": 0,
-              "control": 1.547039,
+              "control": 1.543117,
               "hold": 0,
-              "model": 1.712739,
-              "windows": 2.410287
+              "model": 1.709013,
+              "windows": 2.406365
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.301897,
+              "control": 1.298006,
               "hold": 0,
-              "model": 1.475107,
-              "windows": 2.10982
+              "model": 1.471412,
+              "windows": 2.105929
             },
             "skip": {
               "all": 0,
-              "control": 1.289242,
+              "control": 1.285319,
               "hold": 0,
-              "model": 1.467788,
-              "windows": 2.110287
+              "model": 1.464061,
+              "windows": 2.106365
             }
           }
         }
@@ -576,49 +576,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.586022,
+              "control": 2.582132,
               "hold": 2,
-              "model": 2.562872,
-              "windows": 2.607429
+              "model": 2.558981,
+              "windows": 2.603538
             },
             "skip": {
               "all": 0,
-              "control": 2.588279,
+              "control": 2.584357,
               "hold": 1,
-              "model": 2.565129,
-              "windows": 2.610287
+              "model": 2.561206,
+              "windows": 2.606365
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.387543,
+              "control": 2.383652,
               "hold": 0,
-              "model": 2.365341,
-              "windows": 2.408385
+              "model": 2.36145,
+              "windows": 2.404494
             },
             "skip": {
               "all": 0,
-              "control": 2.388855,
+              "control": 2.384933,
               "hold": 0,
-              "model": 2.366654,
-              "windows": 2.410287
+              "model": 2.362731,
+              "windows": 2.406365
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 2.089823,
+              "control": 2.085932,
               "hold": 0,
-              "model": 2.069045,
-              "windows": 2.10982
+              "model": 2.065154,
+              "windows": 2.105929
             },
             "skip": {
               "all": 0,
-              "control": 2.089719,
+              "control": 2.085796,
               "hold": 0,
-              "model": 2.06894,
-              "windows": 2.110287
+              "model": 2.065018,
+              "windows": 2.106365
             }
           }
         }
@@ -632,49 +632,49 @@
           "10": {
             "resume": {
               "all": 1,
-              "control": 2.334948,
+              "control": 2.331057,
               "hold": 1,
-              "model": 2.262657,
-              "windows": 2.607429
+              "model": 2.258766,
+              "windows": 2.603538
             },
             "skip": {
               "all": 1,
-              "control": 2.334459,
+              "control": 2.330536,
               "hold": 1,
-              "model": 2.261016,
-              "windows": 2.610287
+              "model": 2.257094,
+              "windows": 2.606365
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.030391,
+              "control": 2.0265,
               "hold": 0,
-              "model": 1.787019,
-              "windows": 2.408385
+              "model": 1.783128,
+              "windows": 2.404494
             },
             "skip": {
               "all": 0,
-              "control": 2.02742,
+              "control": 2.023498,
               "hold": 0,
-              "model": 1.783576,
-              "windows": 2.410287
+              "model": 1.779653,
+              "windows": 2.406365
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.491188,
+              "control": 1.487297,
               "hold": 0,
-              "model": 1.27117,
-              "windows": 2.10982
+              "model": 1.267279,
+              "windows": 2.105929
             },
             "skip": {
               "all": 0,
-              "control": 1.485061,
+              "control": 1.481138,
               "hold": 0,
-              "model": 1.26366,
-              "windows": 2.110287
+              "model": 1.259738,
+              "windows": 2.106365
             }
           }
         }
@@ -690,49 +690,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.329656,
+              "control": 2.325777,
               "hold": 0,
               "model": 1.173659,
-              "windows": 2.599871
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.329007,
+              "control": 2.325096,
               "hold": 0,
               "model": 1.186041,
-              "windows": 2.602408
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.137772,
+              "control": 2.133893,
               "hold": 0,
               "model": 1.079511,
-              "windows": 2.400824
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.136237,
+              "control": 2.132327,
               "hold": 0,
               "model": 1.091004,
-              "windows": 2.402408
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.849946,
+              "control": 1.846067,
               "hold": 0,
               "model": 0.93829,
-              "windows": 2.102252
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 1.847083,
+              "control": 1.843172,
               "hold": 0,
               "model": 0.948449,
-              "windows": 2.102408
+              "windows": 2.098498
             }
           }
         }
@@ -746,49 +746,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.599871,
+              "control": 2.595992,
               "hold": 0,
               "model": 0.848467,
-              "windows": 2.599871
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.602408,
+              "control": 2.598498,
               "hold": 0,
               "model": 0.859014,
-              "windows": 2.602408
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.400824,
+              "control": 2.396945,
               "hold": 0,
-              "model": 0.721505,
-              "windows": 2.400824
+              "model": 0.721506,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.402408,
+              "control": 2.398498,
               "hold": 0,
               "model": 0.730852,
-              "windows": 2.402408
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 2.102252,
+              "control": 2.098373,
               "hold": 0,
               "model": 0.531063,
-              "windows": 2.102252
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 2.102408,
+              "control": 2.098498,
               "hold": 0,
               "model": 0.538609,
-              "windows": 2.102408
+              "windows": 2.098498
             }
           }
         }
@@ -802,49 +802,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.507934,
+              "control": 2.504055,
               "hold": 2,
-              "model": 2.599871,
-              "windows": 2.599871
+              "model": 2.595992,
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.509425,
+              "control": 2.505514,
               "hold": 2,
-              "model": 2.602408,
-              "windows": 2.602408
+              "model": 2.598498,
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.222999,
+              "control": 2.21912,
               "hold": 0,
-              "model": 2.400824,
-              "windows": 2.400824
+              "model": 2.396945,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.223357,
+              "control": 2.219446,
               "hold": 0,
-              "model": 2.402408,
-              "windows": 2.402408
+              "model": 2.398498,
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.544968,
+              "control": 1.541089,
               "hold": 0,
-              "model": 2.102252,
-              "windows": 2.102252
+              "model": 2.098373,
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 1.541054,
+              "control": 1.537143,
               "hold": 0,
-              "model": 2.102408,
-              "windows": 2.102408
+              "model": 2.098498,
+              "windows": 2.098498
             }
           }
         }
@@ -860,49 +860,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.276284,
+              "control": 2.272393,
               "hold": 0,
-              "model": 2.04876,
-              "windows": 2.607429
+              "model": 2.044869,
+              "windows": 2.603538
             },
             "skip": {
               "all": 0,
-              "control": 2.27492,
+              "control": 2.270997,
               "hold": 0,
-              "model": 2.045049,
-              "windows": 2.610287
+              "model": 2.041127,
+              "windows": 2.606365
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.085204,
+              "control": 2.081314,
               "hold": 0,
-              "model": 1.863164,
-              "windows": 2.408385
+              "model": 1.859274,
+              "windows": 2.404494
             },
             "skip": {
               "all": 0,
-              "control": 2.082964,
+              "control": 2.079041,
               "hold": 0,
-              "model": 1.858612,
-              "windows": 2.410287
+              "model": 1.854689,
+              "windows": 2.406365
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.798585,
+              "control": 1.794694,
               "hold": 0,
-              "model": 1.58477,
-              "windows": 2.10982
+              "model": 1.58088,
+              "windows": 2.105929
             },
             "skip": {
               "all": 0,
-              "control": 1.795029,
+              "control": 1.791107,
               "hold": 0,
-              "model": 1.578955,
-              "windows": 2.110287
+              "model": 1.575033,
+              "windows": 2.106365
             }
           }
         }
@@ -916,49 +916,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.607429,
+              "control": 2.603538,
               "hold": 2,
-              "model": 2.586914,
-              "windows": 2.607429
+              "model": 2.583023,
+              "windows": 2.603538
             },
             "skip": {
               "all": 0,
-              "control": 2.610287,
+              "control": 2.606365,
               "hold": 1,
-              "model": 2.58917,
-              "windows": 2.610287
+              "model": 2.585248,
+              "windows": 2.606365
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.408385,
+              "control": 2.404494,
               "hold": 0,
-              "model": 2.388438,
-              "windows": 2.408385
+              "model": 2.384547,
+              "windows": 2.404494
             },
             "skip": {
               "all": 0,
-              "control": 2.410287,
+              "control": 2.406365,
               "hold": 0,
-              "model": 2.389753,
-              "windows": 2.410287
+              "model": 2.385831,
+              "windows": 2.406365
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 2.10982,
+              "control": 2.105929,
               "hold": 0,
-              "model": 2.090724,
-              "windows": 2.10982
+              "model": 2.086833,
+              "windows": 2.105929
             },
             "skip": {
               "all": 0,
-              "control": 2.110287,
+              "control": 2.106365,
               "hold": 0,
-              "model": 2.090628,
-              "windows": 2.110287
+              "model": 2.086706,
+              "windows": 2.106365
             }
           }
         }
@@ -972,49 +972,49 @@
           "10": {
             "resume": {
               "all": 2,
-              "control": 2.541134,
+              "control": 2.537243,
               "hold": 2,
-              "model": 2.512802,
-              "windows": 2.607429
+              "model": 2.508911,
+              "windows": 2.603538
             },
             "skip": {
               "all": 2,
-              "control": 2.54279,
+              "control": 2.538868,
               "hold": 2,
-              "model": 2.514405,
-              "windows": 2.610287
+              "model": 2.510483,
+              "windows": 2.606365
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.249198,
+              "control": 2.245307,
               "hold": 0,
-              "model": 2.217407,
-              "windows": 2.408385
+              "model": 2.213516,
+              "windows": 2.404494
             },
             "skip": {
               "all": 0,
-              "control": 2.24985,
+              "control": 2.245928,
               "hold": 0,
-              "model": 2.217967,
-              "windows": 2.410287
+              "model": 2.214044,
+              "windows": 2.406365
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.491455,
+              "control": 1.487564,
               "hold": 0,
-              "model": 1.635274,
-              "windows": 2.10982
+              "model": 1.631383,
+              "windows": 2.105929
             },
             "skip": {
               "all": 0,
-              "control": 1.487457,
+              "control": 1.483534,
               "hold": 0,
-              "model": 1.636376,
-              "windows": 2.110287
+              "model": 1.632454,
+              "windows": 2.106365
             }
           }
         }
@@ -1030,49 +1030,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.312129,
+              "control": 2.308238,
               "hold": 0,
-              "model": 2.255969,
-              "windows": 2.607429
+              "model": 2.252078,
+              "windows": 2.603538
             },
             "skip": {
               "all": 0,
-              "control": 2.31115,
+              "control": 2.307228,
               "hold": 0,
-              "model": 2.254338,
-              "windows": 2.610287
+              "model": 2.250416,
+              "windows": 2.606365
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.122368,
+              "control": 2.118477,
               "hold": 0,
-              "model": 2.068121,
-              "windows": 2.408385
+              "model": 2.06423,
+              "windows": 2.404494
             },
             "skip": {
               "all": 0,
-              "control": 2.120516,
+              "control": 2.116593,
               "hold": 0,
-              "model": 2.065625,
-              "windows": 2.410287
+              "model": 2.061703,
+              "windows": 2.406365
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.837726,
+              "control": 1.833835,
               "hold": 0,
-              "model": 1.786348,
-              "windows": 2.10982
+              "model": 1.782457,
+              "windows": 2.105929
             },
             "skip": {
               "all": 0,
-              "control": 1.834565,
+              "control": 1.830642,
               "hold": 0,
-              "model": 1.782556,
-              "windows": 2.110287
+              "model": 1.778633,
+              "windows": 2.106365
             }
           }
         }
@@ -1086,49 +1086,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.607429,
+              "control": 2.603538,
               "hold": 2,
-              "model": 2.607429,
-              "windows": 2.607429
+              "model": 2.603538,
+              "windows": 2.603538
             },
             "skip": {
               "all": 0,
-              "control": 2.610287,
+              "control": 2.606365,
               "hold": 1,
-              "model": 2.610287,
-              "windows": 2.610287
+              "model": 2.606365,
+              "windows": 2.606365
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.408385,
+              "control": 2.404494,
               "hold": 0,
-              "model": 2.408385,
-              "windows": 2.408385
+              "model": 2.404494,
+              "windows": 2.404494
             },
             "skip": {
               "all": 0,
-              "control": 2.410287,
+              "control": 2.406365,
               "hold": 0,
-              "model": 2.410287,
-              "windows": 2.410287
+              "model": 2.406365,
+              "windows": 2.406365
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 2.10982,
+              "control": 2.105929,
               "hold": 0,
-              "model": 2.10982,
-              "windows": 2.10982
+              "model": 2.105929,
+              "windows": 2.105929
             },
             "skip": {
               "all": 0,
-              "control": 2.110287,
+              "control": 2.106365,
               "hold": 0,
-              "model": 2.110287,
-              "windows": 2.110287
+              "model": 2.106365,
+              "windows": 2.106365
             }
           }
         }
@@ -1142,49 +1142,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.541097,
+              "control": 2.537206,
               "hold": 0,
-              "model": 2.549919,
-              "windows": 2.607429
+              "model": 2.546028,
+              "windows": 2.603538
             },
             "skip": {
               "all": 0,
-              "control": 2.543122,
+              "control": 2.539199,
               "hold": 0,
-              "model": 2.551944,
-              "windows": 2.610287
+              "model": 2.548021,
+              "windows": 2.606365
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.251751,
+              "control": 2.24786,
               "hold": 0,
-              "model": 2.248396,
-              "windows": 2.408385
+              "model": 2.244505,
+              "windows": 2.404494
             },
             "skip": {
               "all": 0,
-              "control": 2.252515,
+              "control": 2.248592,
               "hold": 0,
-              "model": 2.249159,
-              "windows": 2.410287
+              "model": 2.245236,
+              "windows": 2.406365
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.58714,
+              "control": 1.583249,
               "hold": 0,
-              "model": 1.543442,
-              "windows": 2.10982
+              "model": 1.539551,
+              "windows": 2.105929
             },
             "skip": {
               "all": 0,
-              "control": 1.58371,
+              "control": 1.579787,
               "hold": 0,
-              "model": 1.540145,
-              "windows": 2.110287
+              "model": 1.536223,
+              "windows": 2.106365
             }
           }
         }
@@ -1200,49 +1200,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.067619,
+              "control": 2.063739,
               "hold": 0,
-              "model": 2.067619,
-              "windows": 2.599871
+              "model": 2.063739,
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.065889,
+              "control": 2.061978,
               "hold": 0,
-              "model": 2.065889,
-              "windows": 2.602408
+              "model": 2.061978,
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 1.880261,
+              "control": 1.876382,
               "hold": 0,
-              "model": 1.880261,
-              "windows": 2.400824
+              "model": 1.876382,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 1.877669,
+              "control": 1.873758,
               "hold": 0,
-              "model": 1.877669,
-              "windows": 2.402408
+              "model": 1.873758,
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.599224,
+              "control": 1.595345,
               "hold": 0,
-              "model": 1.599224,
-              "windows": 2.102252
+              "model": 1.595345,
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 1.595339,
+              "control": 1.591429,
               "hold": 0,
-              "model": 1.595339,
-              "windows": 2.102408
+              "model": 1.591429,
+              "windows": 2.098498
             }
           }
         }
@@ -1256,49 +1256,49 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.558283,
+              "control": 2.554404,
               "hold": 2,
-              "model": 2.558283,
-              "windows": 2.599871
+              "model": 2.554404,
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.560581,
+              "control": 2.55667,
               "hold": 2,
-              "model": 2.560581,
-              "windows": 2.602408
+              "model": 2.55667,
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.360173,
+              "control": 2.356294,
               "hold": 0,
-              "model": 2.360173,
-              "windows": 2.400824
+              "model": 2.356294,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.361526,
+              "control": 2.357615,
               "hold": 0,
-              "model": 2.361526,
-              "windows": 2.402408
+              "model": 2.357615,
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 2.063008,
+              "control": 2.059129,
               "hold": 0,
-              "model": 2.063008,
-              "windows": 2.102252
+              "model": 2.059129,
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 2.062943,
+              "control": 2.059033,
               "hold": 0,
-              "model": 2.062943,
-              "windows": 2.102408
+              "model": 2.059033,
+              "windows": 2.098498
             }
           }
         }
@@ -1312,55 +1312,56 @@
           "10": {
             "resume": {
               "all": 0,
-              "control": 2.42601,
+              "control": 2.422131,
               "hold": 0,
-              "model": 2.42601,
-              "windows": 2.599871
+              "model": 2.422131,
+              "windows": 2.595992
             },
             "skip": {
               "all": 0,
-              "control": 2.426734,
+              "control": 2.422824,
               "hold": 0,
-              "model": 2.426734,
-              "windows": 2.602408
+              "model": 2.422824,
+              "windows": 2.598498
             }
           },
           "30": {
             "resume": {
               "all": 0,
-              "control": 2.126604,
+              "control": 2.122725,
               "hold": 0,
-              "model": 2.125044,
-              "windows": 2.400824
+              "model": 2.121165,
+              "windows": 2.396945
             },
             "skip": {
               "all": 0,
-              "control": 2.126084,
+              "control": 2.122173,
               "hold": 0,
-              "model": 2.124492,
-              "windows": 2.402408
+              "model": 2.120582,
+              "windows": 2.398498
             }
           },
           "60": {
             "resume": {
               "all": 0,
-              "control": 1.49116,
+              "control": 1.487281,
               "hold": 0,
-              "model": 1.491827,
-              "windows": 2.102252
+              "model": 1.487948,
+              "windows": 2.098373
             },
             "skip": {
               "all": 0,
-              "control": 1.485727,
+              "control": 1.481816,
               "hold": 0,
-              "model": 1.486394,
-              "windows": 2.102408
+              "model": 1.482483,
+              "windows": 2.098498
             }
           }
         }
       }
     }
   },
+  "distributions": "a9f95757b2f58379065f9fba58b2fb05806f218a78a4a642777a1f4fc17ee680",
   "prices": "1bdab8ba610782a0099d7e64d6195b20f83dc065b0982edfe69be4df01a9c2ca",
   "study": "e5149c52398185cb18f390e83169786d1be513ee6f74c22dae887d2d29ea64f9"
 }

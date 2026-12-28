@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.behavior_inputs import TW_EXTRAS, sessions
-from scripts.behavior_release import ROOT, STUDY, load_study
+from scripts.behavior_release import DISTRIBUTIONS, ROOT, STUDY, distributions, load_study
 from scripts.study_signals import TARGETS
 
 HALT = pd.bdate_range("2025-06-11", "2025-06-17")
@@ -21,6 +22,42 @@ CONFLICTS = pd.to_datetime(["2022-08-22", "2024-03-29"])
 
 def digest(path):
     return sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def distribution_adjusted(close, payments):
+    """Recreate the reference-price series without carrying vendor adjustment factors."""
+    if (close.empty or not close.index.is_monotonic_increasing or not close.index.is_unique
+            or close.index.hasnans or not close.index[close.isna()].equals(close.index.intersection(HALT))):
+        raise ValueError("invalid 0050 closing calendar")
+    available = close.dropna()
+    if available.empty or not set(payments).issubset(available.index.strftime("%Y-%m-%d")):
+        raise ValueError("0050 payment without an execution price")
+    values = []
+    previous = None
+    level = Decimal(100)
+    for day, raw in available.items():
+        units = 4 if day < REOPEN else 1
+        key = day.strftime("%Y-%m-%d")
+        try:
+            price = Decimal(str(raw))
+            cash = Decimal(payments[key]) if key in payments else Decimal(0)
+            if not price.is_finite() or not cash.is_finite():
+                raise ValueError("non-finite 0050 price or payment")
+            cents = price.quantize(Decimal("0.01"))
+        except (InvalidOperation, TypeError) as exc:
+            raise ValueError("invalid 0050 price or payment") from exc
+        if cents <= 0 or abs(price - cents) > Decimal("1e-8"):
+            raise ValueError("invalid 0050 closing price")
+        if key in payments and (cash <= 0 or previous is None or cash / units >= previous):
+            raise ValueError("invalid 0050 ex-date or distribution")
+        # Before the 2025 split, four current units correspond to one old unit.
+        # Compare the new close with the previous close less the ex-date payment.
+        current = cents / units
+        if previous is not None:
+            level *= current / (previous - cash / units)
+        values.append(float(level))
+        previous = current
+    return pd.Series(values, index=available.index).reindex(close.index)
 
 
 def quotes(path):
@@ -40,7 +77,10 @@ def quotes(path):
     changed = tape.adjusted.ne(tape.initial_adjusted) & tape.adjusted.notna()
     if not tape.index[changed].equals(CONFLICTS):
         raise ValueError("unexpected 0050 price revision")
-    return tape.initial_adjusted.mask(tape.index.isin(RESTORED)), tape.adjusted
+    if "close" not in tape:
+        raise ValueError("missing 0050 unadjusted closing prices")
+    first = tape.initial_adjusted.mask(tape.index.isin(RESTORED))
+    return first, distribution_adjusted(tape["close"], distributions())
 
 
 def orders(path, expected, dates, target):
@@ -107,7 +147,7 @@ def summarize(phases, fee, cutoff):
 
 def replay(path, audit):
     first, checked = quotes(path)
-    out = dict(study=STUDY, prices=digest(path), cases={})
+    out = dict(study=STUDY, prices=digest(path), distributions=DISTRIBUTIONS, cases={})
     for kind, targets in load_study()["markets"]["tw"].items():
         cases = out["cases"][kind] = {}
         for target, expected in targets.items():

@@ -15,7 +15,8 @@ from src.behavior import LABELS, LIMITS
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = "e5149c52398185cb18f390e83169786d1be513ee6f74c22dae887d2d29ea64f9"
-REPLAY = "c5379b5b2c1d407014159d3d3055adc863cae67415f530c0f618695c4cde1c88"
+REPLAY = "70aa165fd82cb6b776b69beb7aabf2d11766b83b31848c5693c0704dca80f8e4"
+DISTRIBUTIONS = "a9f95757b2f58379065f9fba58b2fb05806f218a78a4a642777a1f4fc17ee680"
 LOG = logging.getLogger(__name__)
 
 
@@ -26,12 +27,22 @@ def load_study():
     return json.loads(raw)
 
 
+def distributions():
+    """TWSE payments are expressed in the original holder's units on each ex-date."""
+    raw = (ROOT / "reports/0050-distributions.json").read_bytes().replace(b"\r\n", b"\n")
+    if sha256(raw).hexdigest() != DISTRIBUTIONS:
+        raise ValueError("unverified 0050 distribution record")
+    return json.loads(raw)["cash"]
+
+
 def _replay_0050(study):
     """Expose only cost summaries. Original study and percentile inputs remain independent."""
     raw = (ROOT / "reports/behavior-0050.json").read_bytes().replace(b"\r\n", b"\n")
     if sha256(raw).hexdigest() != REPLAY:
         raise ValueError("unverified 0050 report")
     data = json.loads(raw)
+    if data.get("distributions") != DISTRIBUTIONS or not distributions():
+        raise ValueError("unmatched 0050 distributions")
     if data["study"] != STUDY or data["cases"].keys() != study.keys():
         raise ValueError("unmatched 0050 study")
     out = {}

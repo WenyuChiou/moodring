@@ -362,8 +362,8 @@ def test_0050_repairs_only_execution_and_keeps_first_release():
     assert seen == 24
     mini = evidence()["tw"]["mini"]["terminal"]
     assert mini["etf"]["0050"]["30"]["model"] == 1.788001
-    assert mini["replay"]["rates"]["30"]["skip"]["model"] == 1.783576
-    assert mini["replay"]["rates"]["30"]["resume"]["model"] == 1.787019
+    assert mini["replay"]["rates"]["30"]["skip"]["model"] == 1.779653
+    assert mini["replay"]["rates"]["30"]["resume"]["model"] == 1.783128
 
 
 def test_corrupt_0050_summary_blocks_publication_but_keeps_rank_source(tmp_path, monkeypatch):
@@ -371,7 +371,7 @@ def test_corrupt_0050_summary_blocks_publication_but_keeps_rank_source(tmp_path,
 
     reports = tmp_path / "reports"
     reports.mkdir()
-    for name in ("behavior-study.json", "behavior-0050.json"):
+    for name in ("behavior-study.json", "behavior-0050.json", "0050-distributions.json"):
         raw = (release.ROOT / "reports" / name).read_bytes()
         (reports / name).write_bytes(raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
     original = release.evidence()
@@ -410,6 +410,71 @@ def test_replay_rejects_misplaced_or_mislabeled_0050_results(monkeypatch):
                 release.evidence()
 
 
+def test_0050_uses_verified_cash_events_and_unadjusted_quotes():
+    from scripts.replay_0050 import distribution_adjusted, distributions
+
+    payments = distributions()
+    assert len(payments) == 21 and "2022-08-02" not in payments
+    assert payments["2022-07-18"] == "1.8"
+    days = pd.to_datetime(["2022-07-15", "2022-07-18", "2022-08-01", "2022-08-02"])
+    raw = pd.Series([115.50, 114.20, 117.65, 115.55], index=days)
+    adjusted = distribution_adjusted(raw, {"2022-07-18": "1.8"})
+    assert adjusted.iloc[1] / adjusted.iloc[0] == pytest.approx(114.20 / (115.50 - 1.80))
+    assert adjusted.iloc[3] / adjusted.iloc[2] == pytest.approx(115.55 / 117.65)
+    # The archived adjusted feed had implied an extra TWD 0.23 payment here.
+    assert abs(adjusted.iloc[3] / adjusted.iloc[2] - 25.988922119140625 / 26.409511566162109) > .0019
+
+
+def test_0050_distribution_scale_around_split_preserves_closed_sessions():
+    from scripts.replay_0050 import HALT, REOPEN, distribution_adjusted
+
+    grid = pd.DatetimeIndex(["2025-06-10", *HALT, REOPEN, "2025-07-21"])
+    raw = pd.Series([200., *([np.nan] * 5), 50., 49.64], index=grid)
+    adjusted = distribution_adjusted(raw, {"2025-07-21": "0.36"})
+    assert adjusted[adjusted.isna()].index.equals(HALT)
+    assert adjusted.dropna().nunique() == 1
+    assert distribution_adjusted(raw.iloc[:-1], {}).equals(adjusted.iloc[:-1])
+
+
+@pytest.mark.parametrize("error", ["halt", "missing", "too_big", "early", "off_grid", "nonfinite", "half_tick"])
+def test_0050_rejects_invalid_distribution_or_missing_unadjusted_close(error):
+    from scripts.replay_0050 import HALT, REOPEN, distribution_adjusted
+
+    dates = pd.DatetimeIndex(["2025-06-10", *HALT, REOPEN, "2025-07-21"])
+    raw = pd.Series([200., *([np.nan] * 5), 50., 49.64], index=dates)
+    events = {"2025-07-21": "0.36"}
+    if error == "halt":
+        events["2025-06-11"] = "0.50"
+    if error == "missing":
+        raw.iloc[-2] = np.nan
+    if error == "too_big":
+        events["2025-07-21"] = "50"
+    if error == "early":
+        events["2025-06-10"] = "1"
+    if error == "off_grid":
+        events["2025-07-20"] = "0.30"
+    if error == "nonfinite":
+        events["2025-07-21"] = "NaN"
+    if error == "half_tick":
+        raw.iloc[-1] = 49.635
+    with pytest.raises(ValueError, match="0050"):
+        distribution_adjusted(raw, events)
+
+
+def test_0050_cash_record_tampering_blocks_release(tmp_path, monkeypatch):
+    from scripts import behavior_release as release
+
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    for name in ("behavior-study.json", "behavior-0050.json"):
+        (reports / name).write_bytes((release.ROOT / "reports" / name).read_bytes())
+    (reports / "0050-distributions.json").write_bytes(b"{}")
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    with pytest.raises(ValueError, match="0050"):
+        release.evidence()
+    assert release.load_study()["references"]
+
+
 def test_0050_halt_retains_cash_and_defers_only_the_exit():
     from scripts.replay_0050 import HALT, REOPEN, settle, summarize
 
@@ -437,13 +502,14 @@ def test_0050_halt_retains_cash_and_defers_only_the_exit():
 def test_0050_calendar_keeps_halt_gaps_and_rejects_other_missing_quotes(tmp_path, monkeypatch):
     from scripts import replay_0050 as replay
 
-    grid = pd.date_range("2016-01-01", "2025-06-18")
+    grid = pd.date_range("2016-01-01", "2026-09-10")
     monkeypatch.setattr(replay, "sessions", lambda _: grid)
     path = tmp_path / "daily.csv"
     tape = pd.DataFrame(dict(adjusted=100., initial_adjusted=100., source="original"), index=grid)
     tape.loc[replay.HALT] = [np.nan, np.nan, "suspended"]
     tape.loc[replay.RESTORED, "source"] = "TWSE_FinMind_adjusted"
     tape.loc[replay.CONFLICTS, ["adjusted", "source"]] = [101., "official_close_reconciled"]
+    tape["close"] = tape.adjusted
     tape.to_csv(path, index_label="date")
     prior, corrected = replay.quotes(path)
     assert prior.isna().sum() == 16

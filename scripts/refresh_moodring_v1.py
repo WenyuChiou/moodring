@@ -360,7 +360,7 @@ def _market_receipt(data_dir: Path, market: str, previous_attempt: Any, status: 
     result = results.get(market) if isinstance(results, dict) else None
     if not isinstance(result, dict):
         return {}
-    return {"result": result, "receipt": f"data/attempts/{attempt_id}.json"}
+    return {"result": result, "receipt": f"data/attempts/{attempt_id}.json", "document": latest}
 
 
 def _source_failure(data_dir: Path, market: str, previous_attempt: Any) -> dict[str, str]:
@@ -369,6 +369,55 @@ def _source_failure(data_dir: Path, market: str, previous_attempt: Any) -> dict[
     if row.get("status") != "failed" or not isinstance(row.get("error"), str):
         return {}
     return {"reason": row["error"][:500], "receipt": terminal["receipt"]}
+
+
+def _stoxx_issuer(observation: Mapping[str, Any]) -> bool:
+    source = observation.get("source")
+    return isinstance(source, dict) and source.get("provider") == "STOXX"
+
+
+def _late_stoxx_close(data_dir: Path, reason: str, now: datetime) -> bool:
+    """Only retry a missing successor to a verified issuer close during its publication window."""
+    from src.publication import PUBLICATION_ALLOWANCE, PublicationError, calendar_session
+
+    day = now.astimezone(timezone.utc).date().isoformat()
+    if reason != f"PublicationError: eu: STOXX source omitted the last completed session {day}":
+        return False
+    previous = read_observations(data_dir)["eu"]
+    if previous.get("status") not in {"verified", "closed"} or not _stoxx_issuer(previous):
+        return False
+    try:
+        _, due = calendar_session("eu", previous.get("observed_date", ""))
+    except (ValueError, TypeError, PublicationError):
+        return False
+    close = _parse_time(due) - PUBLICATION_ALLOWANCE
+    return (previous.get("next_due_at") == due and close.date().isoformat() == day
+            and close <= now < _parse_time(due))
+
+
+def _stoxx_retry_matches(
+    data_dir: Path, previous_attempt: Any, previous_pointer: bytes, expected: str,
+) -> bool:
+    """Bind the retry to this immutable release, its predecessor, and the new terminal receipt."""
+    current = read_observations(data_dir)["eu"]
+    if current.get("status") != "verified" or current.get("observed_date") != expected or not _stoxx_issuer(current):
+        return False
+    terminal = _market_receipt(data_dir, "eu", previous_attempt, "published")
+    if not terminal:
+        return False
+    receipt = terminal["document"]
+    pointer = _attempt_document(data_dir / "current.json")
+    version = pointer.get("version")
+    base = json.loads(previous_pointer).get("version")
+    return (
+        isinstance(version, str) and bool(version) and pointer.get("attempt_id") == receipt["attempt_id"]
+        and bool(base) and receipt.get("base_version") == receipt.get("previous_version") == base
+        and receipt.get("published_version") == version
+        and pointer.get("dashboard") == f"releases/{version}/dashboard.json"
+        and pointer.get("scores") == f"releases/{version}/scores.csv"
+        and all(current.get(key) and terminal["result"].get(key) == current[key]
+                for key in ("status", "observed_date", "available_at", "next_due_at"))
+    )
 
 
 def _run_market(
@@ -381,6 +430,7 @@ def _run_market(
     *,
     check_transient: bool = False,
     is_retry: bool = False,
+    expected_session: str | None = None,
 ) -> dict[str, Any]:
     if waiting_for_index(market, now):
         return {"attempted_at": _iso(now), "last_attempt_at": _iso(now), "finished_at": _iso(now),
@@ -441,9 +491,19 @@ def _run_market(
         reason = row.get("confirmed_backup")
         if row.get("status") == "verified" and reason in ("transport", "latest_missing"):
             result["confirmed_backup"] = reason
+    if outcome == "succeeded" and expected_session:
+        # An exit code alone cannot authorize replacing yesterday's verified series.
+        try:
+            if not _stoxx_retry_matches(data_dir, prior_attempt, prior_pointer, expected_session):
+                outcome, error = "failed", f"{market}: retry did not verify the STOXX close {expected_session}"
+        except (OSError, ValueError) as exc:
+            outcome, error = "failed", f"{market}: invalid retry publication: {exc}"
+        result["outcome"] = outcome
     if error:
         result["error"] = error[:500]
-    pointer_changed = outcome == "failed" and pointer_path.read_bytes() != prior_pointer
+    pointer_changed = outcome == "failed" and (
+        not pointer_path.exists() or pointer_path.read_bytes() != prior_pointer
+    )
     if pointer_changed:
         from scripts.moodring_release import write_atomic
 
@@ -474,7 +534,10 @@ def _run_market(
             r"missing internal exchange session\(s\): \d{4}-\d{2}-\d{2}(?:, \d{4}-\d{2}-\d{2}){0,2})",
             failure["reason"],
         )
-        if incomplete or (failure and re.match(
+        if market == "eu" and failure and _late_stoxx_close(data_dir, failure["reason"], now):
+            result["transient_failure"] = failure
+            result["expected_session"] = now.astimezone(timezone.utc).date().isoformat()
+        elif incomplete or (failure and re.match(
             r"^(?:(?:ReadTimeout|ConnectTimeout|Timeout|ConnectionError|DNSError|YFRateLimitError):"
             r"|HTTPError: (?:408|429|5\d\d) (?:Client|Server) Error:)",
             failure["reason"],
@@ -581,6 +644,7 @@ def refresh(
             candidate_state.mkdir()
         seed_publication(seed_data_dir, candidate_state / "data")
 
+        started = time.monotonic()
         attempts = {
             market: _run_market(
                 root, candidate_state, market, timeout, runner, clock_override or _utc_now(),
@@ -590,13 +654,19 @@ def refresh(
         }
         for market, first_attempt in attempts.items():
             if first_attempt.get("transient_failure"):
-                # Other markets can make progress during the one-minute provider cooldown.
+                # Count time spent on other markets. A tardy STOXX file can take
+                # several minutes. Limit the extra wait to the first 12 minutes
+                # of the refresh, leaving room for validation in the 25-minute job.
                 if clock_override is None:
-                    elapsed = (_utc_now() - _parse_time(first_attempt["finished_at"])).total_seconds()
-                    if elapsed < 60:
-                        time.sleep(60 - max(0, elapsed))
+                    elapsed = max(0, (_utc_now() - _parse_time(first_attempt["finished_at"])).total_seconds())
+                    wait = 60 - elapsed
+                    if first_attempt.get("expected_session"):
+                        remaining = 12 * 60 - (time.monotonic() - started)
+                        wait = max(wait, min(10 * 60 - elapsed, remaining))
+                    if wait > 0:
+                        time.sleep(wait)
                 retry = _run_market(root, candidate_state, market, timeout, runner, clock_override or _utc_now(),
-                                    is_retry=True)
+                                    is_retry=True, expected_session=first_attempt.get("expected_session"))
                 retry["first_attempt"] = first_attempt
                 attempts[market] = retry
         observations = read_observations(candidate_state / "data")

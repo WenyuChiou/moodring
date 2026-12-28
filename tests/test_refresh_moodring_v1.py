@@ -4,7 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -553,6 +553,167 @@ def test_final_source_error_survives_retry_and_uses_backoff(tmp_path, monkeypatc
     assert final["source_failure"]["reason"] == "ValueError: wrong source date"
     assert final["first_attempt"]["source_failure"]["reason"] == "ReadTimeout: initial"
     assert final["status"] == "failed" and "transient_failure" not in final
+
+
+_EU_MISSING = "PublicationError: eu: STOXX source omitted the last completed session 2026-12-28"
+
+
+def _stoxx_previous():
+    rows = {m: _record(m, status="verified") for m in MARKETS}
+    rows["eu"].update(observed_date="2026-12-24", available_at="2026-12-24T18:41:00Z",
+                      next_due_at="2026-12-28T19:00:00Z", source={"provider": "STOXX"})
+    return rows
+
+
+@pytest.mark.parametrize("second", [
+    "ready", "missing", "conflict", "unchanged", "wrong_day", "wrong_source", "lost_pointer",
+    "no_success_receipt", "other_attempt", "other_publication", "other_base", "other_timestamp", "no_archive",
+])
+def test_stoxx_late_close_refetches_once_and_requires_the_expected_session(tmp_path, monkeypatch, second):
+    root, state, site = tmp_path / "repo", tmp_path / "state", tmp_path / "site"
+    root.mkdir()
+    original = _stoxx_previous()
+    _publication(state / "data", original)
+    start = datetime(2026, 12, 28, 18, 26, tzinfo=timezone.utc)
+    pauses = []
+    calls = []
+    monkeypatch.setattr(refresh, "_utc_now", lambda: start + timedelta(seconds=sum(pauses)))
+    monkeypatch.setattr(refresh.time, "sleep", pauses.append)
+
+    def runner(command, **kwargs):
+        data = Path(command[command.index("--data-dir") + 1])
+        if "--us" in command:
+            calls.append("us")
+            return subprocess.CompletedProcess(command, 0)
+        assert "--eu" in command
+        calls.append("eu")
+        if calls.count("eu") == 1 or second in ("missing", "conflict"):
+            reason = _EU_MISSING
+            if calls.count("eu") == 2 and second == "conflict":
+                reason = "PublicationError: eu: STOXX source fetch or reconciliation failed: prices disagree"
+            _source_failure(data, reason, market="eu", attempt_id=str(len(calls)) * 32)
+            return subprocess.CompletedProcess(command, 1, "", "source validation failed for: eu")
+        if second == "lost_pointer":
+            (data / "current.json").rename(data / "interrupted.json")
+        if second not in ("unchanged", "lost_pointer"):
+            rows = refresh.read_observations(data)
+            rows["eu"].update(observed_date="2026-12-28", available_at="2026-12-28T18:36:00Z",
+                              next_due_at="2026-12-29T19:00:00Z", score=67.8)
+            if second == "wrong_day":
+                rows["eu"]["observed_date"] = "2026-12-23"
+            if second == "wrong_source":
+                rows["eu"]["source"]["provider"] = "Yahoo Finance"
+            _publication(data, rows, "eod")
+            attempt = "c" * 32
+            pointer = json.loads((data / "current.json").read_bytes())
+            pointer.update(attempt_id="b" * 32 if second == "other_attempt" else attempt, schema_version=1)
+            (data / "current.json").write_text(json.dumps(pointer), encoding="utf-8")
+            if second != "no_success_receipt":
+                result = {k: rows["eu"][k] for k in ("status", "observed_date", "available_at", "next_due_at")}
+                if second == "other_timestamp":
+                    result["available_at"] = "2026-12-28T18:28:00Z"
+                write_attempt_status(data, {
+                    "attempt_id": attempt, "status": "published", "requested_markets": ["eu"],
+                    "started_at": "2026-12-28T18:36:00Z", "previous_version": "seed",
+                    "base_version": "outdated" if second == "other_base" else "seed",
+                    "published_version": "different" if second == "other_publication" else "eod",
+                    "market_results": {"eu": result},
+                })
+                if second == "no_archive":
+                    (data / "attempts" / f"{attempt}.json").write_text("{}", encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0)
+
+    result = refresh.refresh(root, state, site, markets=("eu", "us"), runner=runner, retry_transient=True,
+                             context_collector=lambda *a, **kw: {}, site_builder=_builder)
+    assert calls == ["us", "eu", "eu"] and pauses == [600]
+    final = result["attempts"]["eu"]
+    initial = final["first_attempt"]
+    assert initial["transient_failure"]["reason"] == _EU_MISSING
+    assert (state / initial["source_failure"]["receipt"]).is_file()
+    assert initial["log"] != final["log"] and "transient_failure" not in final
+    assert result["attempts"]["us"]["status"] == "verified"
+    saved = refresh.read_observations(state / "data")
+    health = json.loads((state / "health.json").read_bytes())["markets"]["eu"]
+    if second == "ready":
+        assert final["status"] == "verified" and saved["eu"]["score"] == 67.8
+        assert health["receipts"]["2026-12-28"]["available_at"] == "2026-12-28T18:36:00Z"
+    else:
+        assert final["status"] == "failed" and saved == original
+        assert "2026-12-28" not in health["receipts"]
+        if second == "lost_pointer":
+            assert final["pointer_restored"] and "invalid retry publication" in final["error"]
+        if second not in ("lost_pointer", "missing", "conflict", "unchanged"):
+            assert final["pointer_restored"] and len(final["rejected_releases"]) == 1
+        if second == "conflict":
+            assert "disagree" in final["source_failure"]["reason"]
+
+
+@pytest.mark.parametrize("case", [
+    "stale", "unverified", "previous_gap", "prior_series", "before_close", "wrong_day",
+    "conflict", "other_market", "opt_out", "no_receipt", "pointer_changed",
+    "expired", "bad_due", "no_date",
+])
+def test_stoxx_missing_close_retry_is_narrowly_scoped(tmp_path, case):
+    rows = _stoxx_previous()
+    if case == "bad_due":
+        rows["eu"]["next_due_at"] = "2026-12-28T19:10:00Z"
+    if case == "no_date":
+        del rows["eu"]["observed_date"]
+    if case == "unverified":
+        rows["eu"]["status"] = "unverified"
+    if case == "previous_gap":
+        rows["eu"].update(observed_date="2026-12-23", next_due_at="2026-12-24T19:00:00Z")
+    if case == "prior_series":
+        rows["eu"]["source"]["provider"] = "Yahoo Finance"
+    data = tmp_path / "data"
+    _publication(data, rows)
+    if case == "stale":
+        _source_failure(data, _EU_MISSING, market="eu")
+    now = datetime(2026, 12, 28, 16 if case == "before_close" else 18, 26, tzinfo=timezone.utc)
+    if case == "expired":
+        now = now.replace(hour=19)
+
+    def runner(command, **kwargs):
+        reason = _EU_MISSING
+        if case == "wrong_day":
+            reason = reason.replace("2026-12-28", "2026-12-24")
+        if case == "conflict":
+            reason = "PublicationError: eu: STOXX source fetch or reconciliation failed: " + reason
+        if case not in ("no_receipt", "stale"):
+            _source_failure(data, reason, market="eu")
+        if case == "pointer_changed":
+            _publication(data, rows, "partial")
+        return subprocess.CompletedProcess(command, 1, "", _EU_MISSING)
+
+    result = refresh._run_market(tmp_path, tmp_path, "us" if case == "other_market" else "eu", 24,
+                                 runner, now, check_transient=case != "opt_out")
+    assert result["outcome"] == "failed" and "transient_failure" not in result
+    assert json.loads((data / "current.json").read_bytes())["version"] == "seed"
+
+
+@pytest.mark.parametrize("spent, wait", [(0, 600), (350, 370), (710, 60), (800, 60)])
+def test_stoxx_retry_limits_extra_time_when_another_market_is_slow(tmp_path, monkeypatch, spent, wait):
+    root, state, site = tmp_path / "repo", tmp_path / "state", tmp_path / "site"
+    root.mkdir()
+    _publication(state / "data", _stoxx_previous())
+    now = datetime(2026, 12, 28, 18, 26, tzinfo=timezone.utc)
+    calls, sleeps = [], []
+    monkeypatch.setattr(refresh, "_utc_now", lambda: now)
+    monkeypatch.setattr(refresh.time, "monotonic", lambda: spent if calls else 0)
+    monkeypatch.setattr(refresh.time, "sleep", sleeps.append)
+
+    def runner(command, **kwargs):
+        calls.append(command)
+        if "--us" in command:
+            return subprocess.CompletedProcess(command, 0)
+        data = Path(command[command.index("--data-dir") + 1])
+        _source_failure(data, _EU_MISSING, market="eu", attempt_id=str(len(calls)) * 32)
+        return subprocess.CompletedProcess(command, 1)
+
+    result = refresh.refresh(root, state, site, markets=("us", "eu"), runner=runner, retry_transient=True,
+                             context_collector=lambda *a, **kw: {}, site_builder=_builder)
+    assert len(calls) == 3 and sleeps == [wait]
+    assert result["attempts"]["eu"]["status"] == "failed"
 
 
 def test_path_validation_rejects_source_and_overlapping_targets(tmp_path: Path) -> None:

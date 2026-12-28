@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STUDY = "e5149c52398185cb18f390e83169786d1be513ee6f74c22dae887d2d29ea64f9"
 REPLAY = "70aa165fd82cb6b776b69beb7aabf2d11766b83b31848c5693c0704dca80f8e4"
 DISTRIBUTIONS = "a9f95757b2f58379065f9fba58b2fb05806f218a78a4a642777a1f4fc17ee680"
+MINI_REFERENCE = "26d52a4de22ca0fea5f2a56121b742ca3c440bea5b646ef599c5725737ab6112"
 LOG = logging.getLogger(__name__)
 
 
@@ -25,6 +26,21 @@ def load_study():
     if sha256(raw).hexdigest() != STUDY:
         raise ValueError("unverified behavior report")
     return json.loads(raw)
+
+
+def mini_reference():
+    """MTX ranks use the full period. The historical forecast study stays pinned."""
+    raw = (ROOT / "reports/mini-reference.json").read_bytes().replace(b"\r\n", b"\n")
+    if sha256(raw).hexdigest() != MINI_REFERENCE:
+        raise ValueError("unverified mini reference")
+    item = json.loads(raw)
+    cutoffs = item["cutoffs"]
+    if (item["study"] != STUDY or (item["n"], item["start"], item["end"])
+            != (2605, "2016-01-04", "2026-09-10") or len(item["inputs"]) != 8
+            or len(cutoffs) != 99 or not all(math.isfinite(x) for x in cutoffs)
+            or cutoffs != sorted(cutoffs)):
+        raise ValueError("invalid mini reference")
+    return item
 
 
 def distributions():
@@ -140,20 +156,28 @@ def project(ledger, health):
                 or not day <= received.date() <= checked.date() or not item["receipts"]
                 or type(value) not in (int, float) or not math.isfinite(value)):
             raise ValueError("invalid behavioral observation")
+        ref = mini_reference() if key == "tw-mini" else refs[key]
         public[key] = dict(period=period, checked=checked.isoformat(timespec="seconds"),
-                           percentile=bisect_left(refs[key]["cutoffs"], value))
+                           percentile=bisect_left(ref["cutoffs"], value))
     payload = dict(study=STUDY, observations=public)
+    if "tw-mini" in public:
+        payload["mini_reference"] = MINI_REFERENCE
     validate(payload)
     return payload
 
 
 def validate(payload):
     """Reject surprise fields, foreign study versions, future dates and stale source periods."""
-    if not isinstance(payload, dict) or set(payload) != {"study", "observations"} or payload["study"] != STUDY:
+    # Untagged observations from the previous collector remain valid until expiry.
+    base = {"study", "observations"}
+    if (not isinstance(payload, dict) or set(payload) not in (base, base | {"mini_reference"})
+            or payload["study"] != STUDY):
         raise ValueError("unexpected observation envelope")
     data = payload["observations"]
     if not isinstance(data, dict) or set(data)-set(LABELS):
         raise ValueError("unexpected series")
+    if "mini_reference" in payload and ("tw-mini" not in data or payload["mini_reference"] != MINI_REFERENCE):
+        raise ValueError("unexpected mini reference")
     now = datetime.now(timezone.utc)
     for key, row in data.items():
         if not isinstance(row, dict) or set(row) != {"checked", "period", "percentile"}:

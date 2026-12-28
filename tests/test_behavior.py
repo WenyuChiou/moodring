@@ -27,6 +27,118 @@ def test_mini_uses_outrights_only_and_net_short_is_positive():
             source.mini_positions(missing, invalid, official=True)
 
 
+def _mini_books(day, delta=0):
+    return [dict(date=day, futures_id="MTX", institutional_investors=group,
+                 long_open_interest_balance_volume=10+delta, short_open_interest_balance_volume=20)
+            for group in ("外資", "自營商", "投信")]
+
+
+def test_mini_overlapping_windows_reconcile_once():
+    from scripts.behavior_inputs import merge_mini_books
+    grid = pd.to_datetime(["2018-01-02", "2018-01-03", "2018-01-04"])
+    first, middle, last = [_mini_books(x.date().isoformat()) for x in grid]
+    rows = merge_mini_books([(grid[:2], first+middle), (grid[1:], middle+last)], grid)
+    assert len(rows) == 9
+    assert {r["date"] for r in rows} == {x.date().isoformat() for x in grid}
+
+
+@pytest.mark.parametrize("fault", ["truncated", "interior", "duplicate", "conflict", "foreign",
+                                   "extra", "absent", "wrong_cell", "wrong_group",
+                                   "equal_net", "wrong_type", "both_truncated"])
+def test_mini_history_rejects_unreliable_coverage(fault):
+    from scripts.behavior_inputs import merge_mini_books
+    grid = pd.to_datetime(["2018-01-02", "2018-01-03", "2018-01-04", "2018-01-05"])
+    a, b, c, d = [_mini_books(x.date().isoformat()) for x in grid]
+    left, right = a+b+c, c+d
+    if fault == "truncated":
+        left = b+c
+    if fault == "interior":
+        left = a+c
+    if fault == "duplicate":
+        left += a[:1]
+    if fault == "conflict":
+        right = _mini_books("2018-01-04", 1)+d
+    if fault == "equal_net":
+        right[0] = dict(right[0], long_open_interest_balance_volume=11, short_open_interest_balance_volume=21)
+    if fault == "wrong_type":
+        left[0] = dict(left[0], short_open_interest_balance_volume=True)
+    if fault == "both_truncated":
+        with pytest.raises(ValueError):
+            merge_mini_books([(grid[1:3], b+c), (grid[2:], right)], grid)
+        return
+    if fault == "foreign":
+        right[-1] = dict(right[-1], futures_id="TX")
+    if fault == "extra":
+        left += d
+    if fault == "absent":
+        right = d
+    if fault == "wrong_cell":
+        left[0] = dict(left[0], long_open_interest_balance_volume=-1)
+    if fault == "wrong_group":
+        right[-1] = dict(right[-1], institutional_investors="未知")
+    with pytest.raises(ValueError):
+        merge_mini_books([(grid[:3], left), (grid[2:], right)], grid)
+
+
+@pytest.mark.parametrize("days", [["2018-01-02"], ["2018-01-02", "2018-01-03", "2018-01-04"]])
+def test_mini_history_rejects_wrong_denominator_dates(monkeypatch, days):
+    from scripts import behavior_inputs as inputs
+    grid = pd.to_datetime(["2018-01-02", "2018-01-03"])
+    ranges = (("2018-01-01", "2018-01-03"),)
+    monkeypatch.setattr(inputs, "BOOK_RANGES", ranges)
+    monkeypatch.setattr(inputs, "FUTURE_RANGES", ranges)
+
+    def raw(key):
+        if "Daily" in key:
+            rows = [dict(date=d) for d in days]
+        else:
+            rows = _mini_books("2018-01-02") + _mini_books("2018-01-03")
+        return json.dumps(dict(status=200, data=rows))
+
+    with pytest.raises(ValueError, match="futures dates"):
+        inputs.mini_history(raw, grid)
+
+
+def test_mini_rank_references_all_sessions_but_does_not_rewrite_original():
+    from scripts import behavior_release as release
+    day, stamp = "2024-06-05", "2024-06-05T20:09:11+00:00"
+    key = "tw-mini"
+    raw = dict(period=day, series=source.LABELS[key], value=21.43,
+               received_at=stamp, receipts=[{"sha256": "e"*64}])
+    health = {k: {"status": "failed"} for k in source.LABELS}
+    health[key] = dict(status="current", event="new", period=day, checked_at=stamp)
+    output = release.project({key: {day: [raw]}}, health)
+    assert output["observations"][key]["percentile"] == 87
+    assert output["mini_reference"] == release.MINI_REFERENCE
+    assert set(output["observations"][key]) == {"percentile", "period", "checked"}
+    assert release.load_study()["references"][key]["n"] == 2015
+    reference = release.mini_reference()
+    assert (reference["n"], reference["start"], reference["end"]) == (2605, "2016-01-04", "2026-09-10")
+    with pytest.raises(ValueError):
+        release.validate(dict(output, mini_reference="x"*64))
+    with pytest.raises(ValueError):
+        release.validate(dict(output, observations={}))
+    with pytest.raises(ValueError):
+        release.validate(dict(output, mini_reference=None))
+    with pytest.raises(ValueError):
+        release.validate(dict(output, new_field=True))
+    assert release.validate({k: output[k] for k in ("study", "observations")}) == output["observations"]
+
+
+def test_mini_reference_tampering_blocks_projection(tmp_path, monkeypatch):
+    from scripts import behavior_release as release
+    reports = tmp_path/"reports"
+    reports.mkdir()
+    blob = (release.ROOT/"reports/mini-reference.json").read_bytes().replace(b"\r\n", b"\n")
+    path = reports/"mini-reference.json"
+    path.write_bytes(blob.replace(b"\n", b"\r\n"))
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    assert release.mini_reference()["n"] == 2605
+    path.write_bytes(blob.replace(b"2605", b"2604"))
+    with pytest.raises(ValueError, match="mini"):
+        release.mini_reference()
+
+
 def test_put_volume_and_open_interest_are_independently_reconciled():
     row = dict(Date="20230103", PutVolume=100, CallVolume=100, PutOI=25, CallOI=75,
                **{"PutCallVolumeRatio%": 100, "PutCallOIRatio%": 33.33})

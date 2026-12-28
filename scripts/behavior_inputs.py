@@ -82,18 +82,62 @@ def audited(path):
     return path.read_bytes()
 
 
+# A single request can succeed with only the tail of the requested history.
+# Overlap the institutional books. Each interval must be complete in isolation.
+BOOK_RANGES = (("2016-01-01", "2018-12-31"), ("2018-12-01", "2021-12-31"),
+               ("2021-12-01", "2024-12-31"), ("2024-12-01", "2026-09-10"))
+FUTURE_RANGES = (("2016-01-01", "2018-12-31"), ("2019-01-01", "2021-12-31"),
+                 ("2022-01-01", "2024-12-31"), ("2025-01-01", "2026-09-10"))
+
+
+def merge_mini_books(parts, grid):
+    """Reconcile both sides of every institutional book, including overlaps."""
+    def pairs(days):
+        return {(d.isoformat(), group) for d in days.date for group in ("自營商", "投信", "外資")}
+
+    merged, balances = {}, {}
+    for days, rows in parts:
+        expected = pairs(days)
+        for row in rows:
+            key = row["date"], row["institutional_investors"]
+            if row["futures_id"] != "MTX" or key not in expected:
+                raise ValueError("unexpected or duplicate MTX book")
+            expected.remove(key)
+            sides = tuple(b._count(row[side + "_open_interest_balance_volume"])
+                          for side in ("long", "short"))
+            if balances.setdefault(key, sides) != sides:
+                raise ValueError("conflicting MTX books")
+            merged[key] = row
+        if expected:
+            raise ValueError("incomplete MTX book segment")
+    if not merged or merged.keys() != pairs(grid):
+        raise ValueError("incomplete MTX history")
+    return list(merged.values())
+
+
+def mini_history(raw, grid):
+    parts = []
+    for start, end in BOOK_RANGES:
+        days = grid[(grid >= start) & (grid <= end)]
+        rows = b.finmind_rows(raw(f"TaiwanFuturesInstitutionalInvestors-{start}-{end}"))
+        parts.append((days, rows))
+    books = merge_mini_books(parts, grid)
+    frames = []
+    for start, end in FUTURE_RANGES:
+        rows = b.finmind_rows(raw(f"TaiwanFuturesDaily-{start}-{end}"))
+        if {r["date"] for r in rows} != {d.isoformat() for d in grid[(grid >= start) & (grid <= end)].date}:
+            raise ValueError("unexpected MTX futures dates")
+        frames.extend(rows)
+    return b.mini_positions(books, frames, official=False)
+
+
 def taiwan_inputs(sources, archive):
     """FinMind snapshots + TAIFEX TXO monthly pages from the investor study."""
     def raw(key):
         return audited(sources/(key+".json"))
 
     grid = sessions("tw")
-    frames = []
-    for n in (2016, 2019, 2022, 2025):
-        end = min("2026-09-10", f"{n+2}-12-31")
-        frames.extend(b.finmind_rows(raw(f"TaiwanFuturesDaily-{n}-01-01-{end}")))
-    books = b.finmind_rows(raw("TaiwanFuturesInstitutionalInvestors-2016-01-01-2026-09-10"))
-    mini = b.mini_positions(books, frames, official=False)
+    mini = mini_history(raw, grid)
     puts = {}
     for month in pd.period_range(START, END, freq="M"):
         rows = b.put_gap(audited(archive/"archives"/f"twp-{month}"), html=True)

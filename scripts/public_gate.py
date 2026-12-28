@@ -12,7 +12,7 @@ from scripts.heat_scenarios import fingerprint, load_report
 from scripts.behavior_release import STUDY, evidence as behavior_evidence, validate as validate_ranks
 from scripts.public_evidence import _timestamp, get_calendar, MARKET_CALENDARS
 from scripts.volatility_outlook import check_entry, reading, summary
-from src.publication import DELAYED_INDEXES, provisional_index, validate_index_quote
+from src.publication import confirmation_delay, provisional_index, validate_index_quote
 
 
 def check_forward(market, entries, snapshots, first_session, model_hash):
@@ -117,7 +117,7 @@ def verify_public(site):
         last = metadata["trends"][market]["rows"][-1]
         if last["date"] != day or last["score"] != record["score"] or last["score_status"] != "verified":
             raise ValueError(f"{market} chart and observation differ")
-        if market in DELAYED_INDEXES:
+        if confirmation_delay(market, day):
             validate_index_quote(market, record, published_close=last["index_close"])
         check_exclusions(market, evidence["excluded_forward"][market], metadata["snapshots"][market],
                          record, scores, observations)

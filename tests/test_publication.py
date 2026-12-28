@@ -53,6 +53,8 @@ def market_record(score=50.0, *, status="verified", observed="2026-11-30"):
         "fetched_at": available,
         "price_window": price_window,
     }
+    if observed >= "2026-12-28":
+        source.update(market_time=close.isoformat(), market_price=rows[-1]["adjusted_close"])
     inputs = publication._price_window_inputs("us", source)
     detail = components(inputs, "SPY", params)
     record = {
@@ -1028,3 +1030,167 @@ def test_verified_replay_on_non_session_is_rejected(tmp_path):
     record["trend"][-1]["date"] = "2026-11-29"
     with pytest.raises(publication.PublicationError, match="not a NYSE trading session"):
         publication.publish_release(tmp_path, {"us": record}, CSV, base_version=None)
+
+
+@pytest.mark.parametrize("day,hour", [
+    ("2026-12-28", 21),       # winter
+    ("2027-03-15", 20),       # daylight saving
+    ("2027-11-26", 18),       # day after Thanksgiving
+])
+def test_spy_confirmation_uses_actual_auction(day, hour):
+    close = datetime.fromisoformat(day + f"T{hour}:00:00+00:00")
+    last_early = close + timedelta(minutes=45, microseconds=-1)
+    assert not publication.waiting_for_index("us", close - timedelta(seconds=1))
+    assert publication.waiting_for_index("us", close)
+    assert publication.waiting_for_index("us", last_early)
+    assert publication.provisional_index("us", day, last_early.isoformat())
+    assert not publication.waiting_for_index("us", close + timedelta(minutes=45))
+    assert not publication.provisional_index("us", day, (close + timedelta(minutes=45)).isoformat())
+
+
+def test_spy_preserves_earlier_sessions_and_rejects_early_daily_bar(monkeypatch):
+    previous = market_record(observed="2026-12-24")
+    assert not publication.provisional_index("us", "2026-12-24", "2026-12-24T18:24:00Z")
+    publication.validate_index_quote("us", previous)
+    monkeypatch.setattr(publication, "_fetch_yahoo_history", lambda *a, **kw: pytest.fail("early fetch"))
+    with pytest.raises(publication.PublicationError, match="confirmation"):
+        publication.fetch_live_market("us", now=datetime.fromisoformat("2026-12-28T21:28:45+00:00"))
+
+
+@pytest.mark.parametrize("fault", [
+    None, "before", "future", "mismatch", "no_time", "no_price", "wrong_ticker", "unknown",
+    "currency", "exchangeTimezoneName", "dataGranularity",
+])
+def test_spy_checks_only_the_metadata_from_this_daily_response(fault, monkeypatch):
+    from types import SimpleNamespace
+    import yfinance as yf
+
+    day = "2026-12-28"
+    now = datetime.fromisoformat("2026-12-28T22:20:00+00:00")
+    close, _ = publication.calendar_session("us", day)
+    sample = market_record(observed=day)
+    rows = sample["source"]["price_window"]["rows"]
+    last = rows[-1]["adjusted_close"]
+    frame = pd.DataFrame({"Close": [r["adjusted_close"] for r in rows]},
+                         index=pd.to_datetime([r["session_date"] for r in rows]))
+    meta = {"symbol": "SPY", "regularMarketTime": int(close.timestamp()), "regularMarketPrice": last,
+            "currency": "USD", "exchangeTimezoneName": "America/New_York", "dataGranularity": "1d"}
+    if fault in ("currency", "exchangeTimezoneName", "dataGranularity"):
+        meta[fault] = "unexpected"
+    if fault == "before":
+        meta["regularMarketTime"] -= 1
+    if fault == "future":
+        meta["regularMarketTime"] = int(now.timestamp()) + 1
+    if fault == "mismatch":
+        meta["regularMarketPrice"] += .06
+    if fault == "no_time":
+        del meta["regularMarketTime"]
+    if fault == "no_price":
+        del meta["regularMarketPrice"]
+    if fault == "wrong_ticker":
+        meta["symbol"] = "QQQ"
+
+    def history(ticker, **kwargs):
+        assert ticker.ticker == "SPY" and kwargs["auto_adjust"] and kwargs["interval"] == "1d"
+        ticker._price_history = SimpleNamespace(_history_metadata=None if fault == "unknown" else meta)
+        return frame.copy()
+
+    monkeypatch.setattr(yf.Ticker, "history", history)
+    monkeypatch.setattr(yf.Ticker, "history_metadata", property(lambda _: pytest.fail("second response")))
+    if fault is not None:
+        with pytest.raises(publication.PublicationError, match="provider"):
+            publication.fetch_live_market("us", now=now)
+        return
+    _, rec = publication.fetch_live_market("us", now=now)
+    assert rec["source"]["market_price"] == last
+    assert datetime.fromisoformat(rec["source"]["market_time"].replace("Z", "+00:00")) == close
+    publication.validate_index_quote("us", rec, published_close=last)
+    with pytest.raises(publication.PublicationError, match="provider"):
+        publication.validate_index_quote("us", rec, published_close=last + .01)
+
+
+def test_spy_early_record_is_retained_once_with_the_real_replacement_time():
+    from scripts.public_evidence import advance_market, forward_views
+    from scripts.volatility_outlook import check_entry
+
+    day = "2026-12-28"
+    record = market_record(observed=day)
+    first = copy.deepcopy(record)
+    first["available_at"] = "2026-12-28T21:28:45Z"
+    src = first["source"]
+    src["fetched_at"] = first["available_at"]
+    src.pop("market_time", None)
+    src.pop("market_price", None)
+    rows = src["price_window"]["rows"]
+    rows[-1]["adjusted_close"] += .06
+    src["price_window"] = publication.build_price_window("SPY", "NYSE", "America/New_York", src["fetched_at"], rows)
+    assert publication.calendar_carry_record("us", first, now=datetime.fromisoformat("2026-12-29T06:40:00+00:00")) is None
+    entries = {}
+    stamp = datetime.fromisoformat("2026-12-28T21:29:13+00:00")
+    advance_market(entries, "us", first, stamp, successful=True)
+    assert not entries
+    original = dict(score=first["score"], formula=first["calibration"]["sha256"],
+                    available_at=first["available_at"], recorded_at=stamp.isoformat(),
+                    symbol="SPY", adjusted=True, window=src["price_window"]["sha256"])
+    from scripts.volatility_outlook import from_record
+    original["volatility"] = from_record("us", first)
+    entries[day] = copy.deepcopy(original)
+    assert publication._confirms_provisional("us", first, record)
+    changed = copy.deepcopy(record)
+    changed["source"]["price_window"]["rows"][0]["adjusted_close"] += .01
+    assert not publication._confirms_provisional("us", first, changed)
+    late = copy.deepcopy(entries)
+    advance_market(late, "us", record, datetime.fromisoformat("2026-12-29T14:30:00+00:00"), successful=True)
+    assert late == entries
+    assert not forward_views({"us": late})[0]["us"]
+    actual = datetime.fromisoformat("2026-12-29T01:00:00+00:00")
+    advance_market(entries, "us", record, actual, successful=True)
+    active, excluded = forward_views({"us": entries})
+    assert excluded["us"][day] == original == entries[day]["superseded"]
+    assert active["us"][day]["recorded_at"] == actual.isoformat()
+    assert active["us"][day]["available_at"] == record["available_at"]
+    assert active["us"][day]["window"] != original["window"]
+    check_entry("us", day, active["us"][day])
+    saved = copy.deepcopy(entries)
+    advance_market(entries, "us", record, actual + timedelta(minutes=1), successful=True)
+    assert entries == saved
+    assert publication.calendar_carry_record("us", record, now=actual) == record
+
+
+def test_unconfirmed_spy_cannot_supersede_or_be_settled():
+    from scripts.public_evidence import forward_views
+
+    day = "2026-12-28"
+    early = {"available_at": day + "T21:28:45Z"}
+    final = {"available_at": day + "T22:00:00Z"}
+    for bad in (dict(early, superseded=early), dict(early, return_pct=0),
+                dict(final, superseded=dict(early, return_pct=0)),
+                dict(final, superseded=dict(early, superseded=early))):
+        with pytest.raises(ValueError, match="cannot supersede|invalid excluded"):
+            forward_views({"us": {day: bad}})
+
+
+def test_spy_invalid_quote_cannot_settle_older_risk_or_return():
+    from scripts.public_evidence import advance_market
+
+    old = market_record(observed="2026-12-28")
+    entries = {}
+    advance_market(entries, "us", old, datetime.fromisoformat("2026-12-28T22:45:00+00:00"), successful=True)
+    original = copy.deepcopy(entries)
+    later = market_record(observed="2027-01-28")
+    later["source"]["market_price"] = 999.0
+    with pytest.raises(publication.PublicationError, match="provider"):
+        advance_market(entries, "us", later, datetime.fromisoformat("2027-01-28T22:30:00+00:00"), successful=True)
+    assert original == entries
+
+
+def test_spy_same_day_recheck_keeps_confirmed_quote_and_fails_on_corruption():
+    day = "2026-12-28"
+    good = market_record(observed=day)
+    now = datetime.fromisoformat("2026-12-28T23:15:00+00:00")
+    assert publication.calendar_carry_record("us", good, now=now) == good
+    for at in (now, now + timedelta(hours=12)):
+        bad = copy.deepcopy(good)
+        bad["source"]["market_price"] = 999.0
+        with pytest.raises(publication.PublicationError, match="provider"):
+            publication.calendar_carry_record("us", bad, now=at)

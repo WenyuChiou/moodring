@@ -101,11 +101,15 @@ def forward_views(ledger):
         active[market], excluded[market] = {}, {}
         for day, entry in entries.items():
             if provisional_index(market, day, entry["available_at"]):
+                if "superseded" in entry or "return_pct" in entry:
+                    raise ValueError("provisional forecast cannot supersede or settle")
                 excluded[market][day] = entry
                 continue
             row = dict(entry)
             old = row.pop("superseded", None)
             if old is not None:
+                if "superseded" in old or "return_pct" in old:
+                    raise ValueError("invalid excluded forecast")
                 if not provisional_index(market, day, old["available_at"]):
                     raise ValueError("cannot supersede a confirmed forecast")
                 excluded[market][day] = old
@@ -125,6 +129,8 @@ def advance_market(entries, market, record, now, *, successful, report=None):
     _price_window_inputs(market, source)
     if source["as_of"] != day:
         raise ValueError("source date does not match observation")
+    # Validate before the first state mutation, including settlements of older entries.
+    validate_index_quote(market, record)
     window = source["price_window"]
     prices = {r["session_date"]: r["adjusted_close"] for r in window["rows"]}
     sessions = list(prices)
@@ -151,7 +157,6 @@ def advance_market(entries, market, record, now, *, successful, report=None):
     if (len(sessions) < 2 or sessions.index[0].date().isoformat() != day
             or not sessions.iloc[0].market_close <= available <= now < sessions.iloc[1].market_open):
         return
-    validate_index_quote(market, record)
     entry = dict(score=record["score"], formula=record["calibration"]["sha256"],
                         available_at=record["available_at"], recorded_at=now.isoformat(),
                         symbol=window["ticker"], adjusted=window["auto_adjust"], window=window["sha256"])

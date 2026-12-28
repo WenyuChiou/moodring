@@ -251,6 +251,210 @@ def install_twse_month_fixture(monkeypatch, prices):
     monkeypatch.setattr(twse_prices, "fetch_month", fake_month)
 
 
+@pytest.fixture
+def twse_reports(monkeypatch):
+    """All three routes are simulated, including stale successful HTTP responses."""
+    import requests
+    from src import twse_prices
+
+    last = date(2026, 12, 28)
+    at = datetime(2026, 12, 28, 8, tzinfo=timezone.utc)
+    days = publication.get_calendar("XTAI").valid_days(publication.window_start("tw", last), last)
+    prices = {d.date(): float(31000 + 3*i + (i % 7)*15) for i, d in enumerate(days)}
+    chart = "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST"
+    summary = "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK"
+    rules, calls = {}, []
+
+    def request(url, *, params, timeout, **kwargs):
+        assert timeout == 15 and kwargs["allow_redirects"] is False
+        assert url in (twse_prices.URL, chart, summary)
+        assert params["response"] == "json"
+        m = datetime.strptime(params["date"], "%Y%m%d").date()
+        calls.append((url, m))
+        route = {twse_prices.URL: "primary", chart: "chart", summary: "summary"}[url]
+        scenario = rules.get(route)
+        if m.month == 12 and scenario == "timeout":
+            raise requests.ReadTimeout("exchange read timeout")
+        if m.month == 12 and scenario == "proxy":
+            raise requests.exceptions.ProxyError("unexpected proxy")
+        if m.month == 12 and scenario == "tls":
+            raise requests.exceptions.SSLError("invalid certificate")
+        fields = (["日期", "成交股數", "成交金額", "成交筆數", "發行量加權股價指數", "漲跌點數"]
+                  if url == summary else twse_prices.FIELDS.copy())
+        suffix = "市場成交資訊" if url == summary else " 發行量加權股價指數歷史資料"
+        rows = [[f"{d.year-1911}/{d.month:02}/{d.day:02}", "1", "2", "3", f"{v:,.2f}"]
+                + (["0"] if url == summary else [])
+                for d, v in prices.items() if d.replace(day=1) == m]
+        if m.month == 12:
+            if scenario == "stale":
+                rows.pop()
+            if scenario == "gap":
+                rows.pop(2)
+            if scenario == "duplicate":
+                rows.append(rows[-1])
+            if scenario == "schema":
+                fields[4] = "開盤指數"
+            if scenario == "corrupt":
+                rows[-1][4] = "31,00.75"
+            if scenario == "nonfinite":
+                rows[-1][4] = "NaN"
+            if scenario == "wrong":
+                rows[2][4] = "52.00"
+        if m.month == 10 and scenario == "prior_gap":
+            rows.pop()
+        if m.month == 10 and scenario == "old_conflict":
+            rows[1][4] = "51.00"
+        response = requests.Response()
+        response.status_code = int(scenario) if m.month == 12 and scenario in ("301", "403", "429", "503") else 200
+        response.url = url + ("/moved" if scenario == "redirect" else "")
+        response._content = json.dumps({"stat": "OK", "title": f"{m.year-1911}年{m.month:02}月{suffix}",
+                                        "date": params["date"], "fields": fields, "data": rows}).encode()
+        return response
+
+    monkeypatch.setattr(requests, "get", request)
+    return at, prices, rules, calls, chart, summary
+
+
+@pytest.mark.parametrize("outage", ["timeout", "429", "503", "stale"])
+def test_twse_backup_matches_all_dates_and_preserves_the_first_receipt(twse_reports, outage):
+    at, prices, rules, calls, chart, summary = twse_reports
+    primary_inputs, primary = publication.fetch_twse_market(now=at, timeout=15)
+    assert not any(url in (chart, summary) for url, _ in calls)
+    rules["primary"] = outage
+    inputs, backup = publication.fetch_twse_market(now=at + timedelta(minutes=3), timeout=15, confirm_backup=True)
+    assert inputs == primary_inputs
+    src = backup["source"]
+    assert src["url"] == chart and src["price_window"]["auto_adjust"] is False
+    assert [r["adjusted_close"] for r in src["price_window"]["rows"]] == list(prices.values())
+    months = sorted({d.replace(day=1) for d in prices})
+    for report in (summary, chart):
+        assert [m for url, m in calls if url == report] == months
+    for rec in src["provider_receipts"]:
+        assert rec["confirmation"]["url"] == summary
+        assert rec["sha256"] != rec["confirmation"]["sha256"]
+        assert rec["reason"] == ("latest_missing" if outage == "stale" else "transport")
+    assert backup["available_at"] > primary["available_at"]
+    first, second = ({**r, "status": "verified", "score": 15} for r in (primary, backup))
+    assert daily_update._same_candidate_observation(first, second)
+    assert daily_update._same_candidate_observation(second, first)
+    changed = copy.deepcopy(second)
+    changed["source"]["price_window"]["rows"][1]["adjusted_close"] += 1
+    assert not daily_update._same_candidate_observation(first, changed)
+    changed = copy.deepcopy(second)
+    changed["source"]["url"] = "https://other.example/wrong"
+    assert not daily_update._same_candidate_observation(first, changed)
+    with pytest.raises(publication.PublicationError):
+        publication._price_window_inputs("tw", changed["source"])
+
+
+@pytest.mark.parametrize("route,scenario", [
+    ("summary", "wrong"), ("summary", "schema"), ("summary", "duplicate"),
+    ("summary", "stale"), ("chart", "gap"), ("chart", "nonfinite"),
+    ("chart", "corrupt"), ("chart", "redirect"), ("chart", "timeout"),
+])
+def test_twse_backup_requires_two_trustworthy_reports(twse_reports, route, scenario):
+    import requests
+    at, _, rules, *_ = twse_reports
+    rules.update(primary="timeout")
+    rules[route] = scenario
+    with pytest.raises((publication.PublicationError, ValueError, requests.RequestException)):
+        publication.fetch_twse_market(now=at, timeout=15, confirm_backup=True)
+
+
+@pytest.mark.parametrize("failure", [
+    "gap", "prior_gap", "schema", "duplicate", "tls", "proxy", "301", "403", "corrupt", "nonfinite",
+])
+def test_twse_backup_does_not_hide_malformed_primary_data(twse_reports, failure):
+    import requests
+    at, _, rules, calls, chart, summary = twse_reports
+    rules["primary"] = failure
+    with pytest.raises((publication.PublicationError, ValueError, requests.RequestException)):
+        publication.fetch_twse_market(now=at, timeout=15, confirm_backup=True)
+    assert not any(url in (chart, summary) for url, _ in calls)
+
+
+def test_twse_backup_refuses_conflict_with_previous_primary_month(twse_reports):
+    at, _, rules, *_ = twse_reports
+    rules.update(primary="timeout", chart="old_conflict", summary="old_conflict")
+    with pytest.raises(publication.PublicationError, match="disagree"):
+        publication.fetch_twse_market(now=at, timeout=15, confirm_backup=True)
+
+
+@pytest.mark.parametrize("damage", ["removed", "date", "digest", "route", "clock", "reason"])
+def test_twse_backup_validates_confirmation_provenance(twse_reports, damage):
+    at, _, rules, *_ = twse_reports
+    rules["primary"] = "timeout"
+    _, receipt = publication.fetch_twse_market(now=at, timeout=15, confirm_backup=True)
+    src = receipt["source"]
+    rec = src["provider_receipts"][-1]
+    if damage == "removed":
+        rec.pop("confirmation")
+    elif damage == "date":
+        rec["month"] = "2024-12-01"
+    elif damage == "digest":
+        rec["confirmation"]["sha256"] = rec["sha256"]
+    elif damage == "route":
+        rec["confirmation"]["url"] = src["url"]
+    elif damage == "reason":
+        rec["reason"] = "unverified"
+    else:
+        rec["confirmation"]["received_at"] = "2026-12-29T17:00:00Z"
+    with pytest.raises(publication.PublicationError, match="TWSE"):
+        publication._price_window_inputs("tw", src)
+
+
+@pytest.mark.parametrize("enable", [True, False])
+def test_twse_backup_only_when_explicit_and_preserve_real_receipt(tmp_path, monkeypatch, twse_reports, enable):
+    from types import SimpleNamespace
+    import publication as live
+
+    at, _, rules, calls, chart, summary = twse_reports
+    monkeypatch.setattr(live, "_utc_now", lambda: at)
+    data_dir = tmp_path / "data"
+    us_seed = market_record(observed="2026-11-27")
+    seed = live.publish_release(data_dir, {"us": us_seed}, CSV.replace("2026-11-30", "2026-11-27"),
+                                published_at="2026-11-28T00:00:00Z")
+    params = tmp_path / "params.json"
+    params.write_text(json.dumps({"tw": us_seed["calibration"]["params"]}))
+    args = SimpleNamespace(us=False, tw=True, jp=False, kr=False, eu=False, input=None, twse=True,
+                           twse_confirm_backup=enable, data_dir=data_dir, timeout=15, calibration=params)
+    rules["primary"] = "timeout"
+    if not enable:
+        with pytest.raises(live.PublicationError, match="source validation failed for: tw"):
+            daily_update._run_transactional_update(args)
+        assert not any(url in (chart, summary) for url, _ in calls)
+        assert live.read_pointer(data_dir)["version"] == seed["version"]
+        return
+    daily_update._run_transactional_update(args)
+    status = json.loads((data_dir / "update_status.json").read_bytes())
+    assert status["market_results"]["tw"]["confirmed_backup"] == "transport"
+    saved = live.read_dashboard(data_dir)["markets"]["tw"]
+    assert saved["source"]["url"] == chart
+    assert status["market_results"]["tw"]["backup_receipts"] == saved["source"]["provider_receipts"]
+    for key in ("url", "provider_receipts", "both"):
+        stripped = copy.deepcopy(saved)
+        if key in ("provider_receipts", "both"):
+            stripped["source"].pop("provider_receipts")
+        if key in ("url", "both"):
+            stripped["source"].pop("url")
+        with pytest.raises(live.PublicationError, match="TWSE provenance"):
+            live._validate_market("tw", stripped, allow_unverified=False, unchanged_unverified=False)
+        with pytest.raises(live.PublicationError, match="TWSE provenance"):
+            live._validate_market("tw", dict(stripped, status="closed", closed_date="2026-12-29"),
+                                  allow_unverified=False)
+    rules.clear()
+    at += timedelta(minutes=12)
+    daily_update._run_transactional_update(args)
+    assert live.read_dashboard(data_dir)["markets"]["tw"] == saved
+    status = json.loads((data_dir / "update_status.json").read_bytes())
+    assert status["market_results"]["tw"]["unchanged"] and "confirmed_backup" not in status["market_results"]["tw"]
+    rules.update(primary="timeout", summary="wrong")
+    prior = live.read_pointer(data_dir)
+    with pytest.raises(live.PublicationError, match="source validation failed for: tw"):
+        daily_update._run_transactional_update(args)
+    assert live.read_pointer(data_dir) == prior
+
+
 def test_official_twse_window_skips_confirmed_closure_and_refuses_missing_session(monkeypatch):
     from src.market_sessions import get_calendar
 

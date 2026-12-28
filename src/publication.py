@@ -14,6 +14,7 @@ import io
 import json
 import math
 import os
+import re
 import shutil
 import tempfile
 import time
@@ -28,8 +29,10 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 if __package__:
+    from . import twse_prices
     from .market_sessions import CLOSURES, get_calendar
 else:
+    import twse_prices
     from market_sessions import CLOSURES, get_calendar
 
 
@@ -126,6 +129,48 @@ def _price_number(value: Any) -> bool:
     return isinstance(value, Real) and not isinstance(value, bool) and math.isfinite(value) and value > 0
 
 
+def _validate_twse_receipts(source: Mapping[str, Any], dates: list[date]) -> None:
+    """Preserve the full confirmation chain when reading a published TWSE backup."""
+    receipts = source.get("provider_receipts")
+    months = sorted({day.replace(day=1).isoformat() for day in dates})
+    if not isinstance(receipts, list) or len(receipts) != len(months):
+        raise PublicationError("TWSE monthly receipts are incomplete")
+    backup = source.get("url") == twse_prices.CHART
+    if not backup and source.get("url") != twse_prices.URL:
+        raise PublicationError("TWSE route is not recognized")
+    prior = None
+    reason = None
+    for month, item in zip(months, receipts):
+        if not isinstance(item, dict) or item.get("month") != month:
+            raise PublicationError("TWSE monthly receipt date mismatch")
+        reports = [item]
+        if backup:
+            other = item.get("confirmation")
+            if (not isinstance(other, dict) or other.get("url") != twse_prices.SUMMARY
+                    or other.get("sha256") == item.get("sha256")
+                    or item.get("reason") not in ("latest_missing", "transport")
+                    or (reason and item["reason"] != reason)):
+                raise PublicationError("TWSE confirmation is missing or inconsistent")
+            reason = item["reason"]
+            reports.insert(0, other)
+        elif "confirmation" in item or "reason" in item:
+            raise PublicationError("TWSE primary receipt cannot represent a backup")
+        for report in reports:
+            digest = report.get("sha256")
+            if not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest):
+                raise PublicationError("TWSE receipt digest is invalid")
+            stamp = _parse_time(report.get("received_at"), "TWSE receipt")
+            if prior and stamp < prior:
+                raise PublicationError("TWSE receipts out of order")
+            prior = stamp
+    if receipts[-1]["received_at"] != source["fetched_at"]:
+        raise PublicationError("TWSE final receipt mismatch")
+    if backup:
+        close, _ = calendar_session("tw", dates[-1].isoformat())
+        if _parse_time(receipts[-1]["confirmation"]["received_at"], "TWSE receipt") < close:
+            raise PublicationError("TWSE confirmation predates the close")
+
+
 def _price_window_inputs(name: str, source: Mapping[str, Any]) -> dict[str, float]:
     """Verify evidence bytes and independently reconstruct the three raw inputs."""
     import pandas as pd
@@ -183,6 +228,10 @@ def _price_window_inputs(name: str, source: Mapping[str, Any]) -> dict[str, floa
     expected_dates = [stamp.date() for stamp in schedule.index]
     if dates != expected_dates:
         raise PublicationError(f"{name}.source.price_window has missing or non-session rows")
+    # Historical chart inputs can be bare windows. Check any attached provenance
+    # and require it for official verified records at the publication boundary.
+    if official_taiwan and ("url" in source or "provider_receipts" in source):
+        _validate_twse_receipts(source, dates)
     min_periods = 50 if name == "tw" else 60
     required_rows = min_periods if name in {"us", "tw"} else 61
     if len(rows) < required_rows:
@@ -366,6 +415,9 @@ def _validate_market(
     for key in ("calendar", "timezone"):
         if not source.get(key):
             raise PublicationError(f"{name}.source.{key} is required")
+    if (status in {"verified", "closed"} and name == "tw" and source["provider"] == "Taiwan Stock Exchange"
+            and not (source.get("url") and source.get("provider_receipts"))):
+        raise PublicationError("TWSE provenance is required for publication")
     if status == "verified":
         if source.get("as_of") != observed.isoformat():
             raise PublicationError(f"{name}.source.as_of must equal observed_date")
@@ -437,6 +489,8 @@ def _validate_market(
             raise PublicationError(f"{name}.closed_date is required") from exc
         if closed_day < observed:
             raise PublicationError(f"{name}.closed_date predates its observation")
+        if name == "tw" and source["provider"] == "Taiwan Stock Exchange":
+            _price_window_inputs(name, source)
     trend = result.get("trend")
     if not isinstance(trend, list):
         raise PublicationError(f"{name}.trend must be a list")
@@ -1040,12 +1094,8 @@ def fetch_stoxx_market(
     }
 
 
-def fetch_twse_market(*, now: datetime | None = None, timeout: float = 20.0):
-    """Obtain a full TAIEX price-index window from the exchange's monthly endpoint."""
-    try:
-        from . import twse_prices
-    except ImportError:  # direct daily_update.py invocation
-        import twse_prices
+def fetch_twse_market(*, now: datetime | None = None, timeout: float = 20.0, confirm_backup: bool = False):
+    """Obtain the TAIEX index. Only public refreshes opt into a two-report backup."""
 
     cutoff = (now or _utc_now()).astimezone(timezone.utc)
     calendar_name, zone, _, _ = MARKET_CALENDARS["tw"]
@@ -1058,16 +1108,16 @@ def fetch_twse_market(*, now: datetime | None = None, timeout: float = 20.0):
     observed = completed.index[-1].date()
     start = window_start("tw", observed)
     expected = [stamp.date() for stamp in calendar.valid_days(start, observed)]
-    rows, receipts = {}, []
-    for month in sorted({day.replace(day=1) for day in expected}):
-        prices, body = twse_prices.fetch_month(month, timeout)
-        received = cutoff if now is not None else _utc_now()
-        receipts.append({"month": month.isoformat(), "sha256": hashlib.sha256(body).hexdigest(),
-                         "received_at": _rfc3339(received)})
-        rows.update({day: price for day, price in prices.items() if start <= day <= observed})
-    if sorted(rows) != expected:
-        missing = ", ".join(day.isoformat() for day in expected if day not in rows)
-        raise PublicationError("tw: TWSE calendar and price coverage differ" + (f": {missing}" if missing else ""))
+
+    def received_at():
+        return _rfc3339(cutoff if now is not None else _utc_now())
+
+    try:
+        rows, receipts, url = twse_prices.fetch_window(
+            start, expected, timeout, received_at, confirm_backup=confirm_backup
+        )
+    except twse_prices.CoverageError as exc:
+        raise PublicationError(str(exc)) from exc
     as_of = observed.isoformat()
     receipt_time = receipts[-1]["received_at"]
     session_close, due = calendar_session("tw", as_of)
@@ -1075,7 +1125,7 @@ def fetch_twse_market(*, now: datetime | None = None, timeout: float = 20.0):
     prices = [{"session_date": day.isoformat(), "adjusted_close": rows[day]} for day in expected]
     source = {
         "provider": "Taiwan Stock Exchange", "symbols": ["TAIEX"], "calendar": calendar_name,
-        "timezone": zone, "as_of": as_of, "fetched_at": receipt_time, "url": twse_prices.URL,
+        "timezone": zone, "as_of": as_of, "fetched_at": receipt_time, "url": url,
         "instrument_role": "benchmark", "price_convention": "published price index close",
         "provider_receipts": receipts,
         "price_window": build_price_window("TAIEX", calendar_name, zone, receipt_time, prices, auto_adjust=False),

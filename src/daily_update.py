@@ -3234,6 +3234,14 @@ def _same_candidate_observation(previous, candidate):
                   if k not in ignored_receipt_keys}
     new_source = {k: v for k, v in candidate.get('source', {}).items()
                   if k not in ignored_receipt_keys}
+    if old_source.get('provider') == new_source.get('provider') == 'Taiwan Stock Exchange':
+        if __package__:
+            from . import twse_prices
+        else:
+            import twse_prices
+        # Both routes publish the same TAIEX price index. Retain the original verified receipt.
+        if {old_source.get('url'), new_source.get('url')} == {twse_prices.URL, twse_prices.CHART}:
+            new_source['url'] = old_source['url']
     for source in (old_source, new_source):
         window = source.get('price_window')
         if isinstance(window, dict):
@@ -3296,7 +3304,9 @@ def _run_transactional_update(args):
                             attempt['market_results'][market]['closed_date'] = carry['closed_date']
                         continue
                     if market == 'tw' and getattr(args, 'twse', False):
-                        market_data, receipt = fetch_twse_market(timeout=args.timeout)
+                        market_data, receipt = fetch_twse_market(
+                            timeout=args.timeout, confirm_backup=getattr(args, 'twse_confirm_backup', False)
+                        )
                     elif market == 'eu':
                         previous_source = current_markets.get('eu', {}).get('source', {})
                         market_data, receipt = fetch_stoxx_market(
@@ -3341,6 +3351,12 @@ def _run_transactional_update(args):
                         'available_at': receipt['available_at'], 'next_due_at': receipt['next_due_at'],
                         'unchanged': unchanged,
                     }
+                    if market == 'tw' and receipt['source'].get('provider') == 'Taiwan Stock Exchange':
+                        reports = receipt['source']['provider_receipts']
+                        if 'confirmation' in reports[-1]:
+                            attempt['market_results'][market].update(
+                                confirmed_backup=reports[-1]['reason'], backup_receipts=reports
+                            )
                 except Exception as exc:
                     attempt['market_results'][market] = {
                         'status': 'failed', 'error': f'{type(exc).__name__}: {exc}'
@@ -3376,6 +3392,8 @@ def main():
                         help='Replay prepared provider records offline; validation and publication still apply')
     parser.add_argument('--twse', action='store_true',
                         help='Use the full official TAIEX price window for the Taiwan market')
+    parser.add_argument('--twse-confirm-backup', action='store_true',
+                        help='Allow two matching TWSE reports on a public TAIEX refresh')
     parser.add_argument('--data-dir', default=os.path.join(os.path.dirname(__file__), '..', 'docs', 'data'),
                         help='Publication root containing current.json and releases/')
     parser.add_argument('--timeout', type=float, default=20.0,

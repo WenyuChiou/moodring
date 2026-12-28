@@ -345,25 +345,30 @@ def _attempt_document(path: Path) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _source_failure(data_dir: Path, market: str, previous_attempt: Any) -> dict[str, str]:
-    """Identify only a newly recorded, terminal failure for this market."""
+def _market_receipt(data_dir: Path, market: str, previous_attempt: Any, status: str) -> dict[str, Any]:
+    """Read only the new, matching terminal receipt of this market's process."""
     latest = _attempt_document(data_dir / "update_status.json")
     attempt_id = latest.get("attempt_id")
     if (not isinstance(attempt_id, str) or not re.fullmatch(r"[0-9a-f]{32}", attempt_id)
             or attempt_id == previous_attempt or latest.get("schema_version") != 1
-            or latest.get("status") != "failed" or latest.get("requested_markets") != [market]):
+            or latest.get("status") != status or latest.get("requested_markets") != [market]):
         return {}
     receipt_path = data_dir / "attempts" / f"{attempt_id}.json"
     if _attempt_document(receipt_path) != latest:
         return {}
     results = latest.get("market_results")
     result = results.get(market) if isinstance(results, dict) else None
-    if not isinstance(result, dict) or result.get("status") != "failed":
+    if not isinstance(result, dict):
         return {}
-    error = result.get("error")
-    if not isinstance(error, str):
+    return {"result": result, "receipt": f"data/attempts/{attempt_id}.json"}
+
+
+def _source_failure(data_dir: Path, market: str, previous_attempt: Any) -> dict[str, str]:
+    terminal = _market_receipt(data_dir, market, previous_attempt, "failed")
+    row = terminal.get("result", {})
+    if row.get("status") != "failed" or not isinstance(row.get("error"), str):
         return {}
-    return {"reason": error[:500], "receipt": f"data/attempts/{attempt_id}.json"}
+    return {"reason": row["error"][:500], "receipt": terminal["receipt"]}
 
 
 def _run_market(
@@ -397,7 +402,11 @@ def _run_market(
         str(timeout),
     ]
     if market == "tw":
+        from scripts.moodring_release import PUBLIC_SWITCH
+
         command.append("--twse")
+        if (state_dir / PUBLIC_SWITCH).is_file():
+            command.append("--twse-confirm-backup")
     timed_out = False
     try:
         completed = runner(command, cwd=root, timeout=max(30.0, timeout * 8))
@@ -426,6 +435,12 @@ def _run_market(
         "elapsed_seconds": round(time.monotonic() - started, 3),
         "log": str(log_path.relative_to(state_dir)).replace("\\", "/"),
     }
+    if outcome == "succeeded" and "--twse-confirm-backup" in command:
+        terminal = _market_receipt(data_dir, market, prior_attempt, "published")
+        row = terminal.get("result", {})
+        reason = row.get("confirmed_backup")
+        if row.get("status") == "verified" and reason in ("transport", "latest_missing"):
+            result["confirmed_backup"] = reason
     if error:
         result["error"] = error[:500]
     pointer_changed = outcome == "failed" and pointer_path.read_bytes() != prior_pointer

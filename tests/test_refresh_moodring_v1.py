@@ -62,6 +62,33 @@ def _builder(state_dir: Path, output_dir: Path, history_csv=None) -> None:
     )
 
 
+@pytest.mark.parametrize("public", [False, True])
+def test_twse_backup_is_limited_to_public_refresh(tmp_path, public):
+    from scripts.moodring_release import PUBLIC_SWITCH, LOCAL_RESEARCH_SWITCH
+
+    _publication(tmp_path / "data", {"tw": _record("tw")})
+    (tmp_path / (PUBLIC_SWITCH if public else LOCAL_RESEARCH_SWITCH)).touch()
+    commands = []
+
+    def runner(command, **kwargs):
+        commands.append(command)
+        if len(commands) == 1:
+            write_attempt_status(tmp_path / "data", {
+                "attempt_id": "a" * 32, "status": "published", "requested_markets": ["tw"],
+                "started_at": "2026-12-02T12:00:00Z", "base_version": "seed", "previous_version": "seed",
+                "market_results": {"tw": {"status": "verified", "confirmed_backup": "transport"}},
+            })
+        return subprocess.CompletedProcess(command, 0, "fixture")
+
+    result = refresh._run_market(tmp_path, tmp_path, "tw", 15, runner, NOW)
+    refresh._run_market(tmp_path, tmp_path, "us", 15, runner, NOW)
+    assert "--twse" in commands[0] and ("--twse-confirm-backup" in commands[0]) is public
+    assert "--twse-confirm-backup" not in commands[1]
+    assert result.get("confirmed_backup") == ("transport" if public else None)
+    repeated = refresh._run_market(tmp_path, tmp_path, "tw", 15, runner, NOW)
+    assert "confirmed_backup" not in repeated
+
+
 def _source_failure(data_dir, reason, *, market="tw", attempt_id="a" * 32):
     write_attempt_status(data_dir, {
         "attempt_id": attempt_id,

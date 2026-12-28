@@ -4,13 +4,14 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from hashlib import sha256
 import json
 import math
 import os
 from pathlib import Path
 import re
-from time import sleep
+from time import monotonic, sleep
 from threading import Lock
 
 import requests
@@ -72,9 +73,80 @@ US = {
 }
 
 
+NEWS_FEEDS = frozenset(local.feed_url(m) for m in MARKETS)
+FEED_GAP = 5
+FEED_BACKOFF_BUDGET = 120
+
+
+class _Throttled(ValueError):
+    def __init__(self, header, status=429):
+        super().__init__(f"HTTP {status}")
+        self.header = header
+
+    def delay(self, now):
+        if self.header is None:
+            return 60
+        value = self.header.strip()
+        if re.fullmatch("[0-9]{1,6}", value):
+            return max(FEED_GAP, int(value))
+        if len(value) > 128:
+            return None
+        try:
+            deadline = parsedate_to_datetime(value)
+            return max(FEED_GAP, math.ceil((deadline-now).total_seconds()))
+        except (ValueError, TypeError, OverflowError, IndexError):
+            return None
+
+
+class FeedDeferred(Exception):
+    """No request was made during an active host-wide rate limit."""
+
+
+def _transient(exc):
+    return (isinstance(exc, requests.RequestException)
+            or (type(exc) is ValueError and str(exc) in ("HTTP 502", "HTTP 503", "HTTP 504")))
+
+
+class _FeedReader:
+    """Pace all regional queries to one host. Keep the shared cooldown across workers."""
+    def __init__(self, fetch, clock):
+        self.fetch, self.clock = fetch, clock
+        self.lock = Lock()
+        self.ready = 0
+        self.remaining = FEED_BACKOFF_BUDGET
+
+    def __call__(self, url):
+        with self.lock:
+            if self.ready is None:
+                raise FeedDeferred
+            for attempt in range(2):
+                gap = self.ready - monotonic()
+                if gap > 0:
+                    sleep(gap)
+                delay = FEED_GAP
+                try:
+                    return self.fetch(url)
+                except _Throttled as error:
+                    delay = error.delay(self.clock())
+                    if attempt or delay is None or delay > self.remaining:
+                        self.ready = None
+                        raise ValueError(str(error)) from error
+                    self.remaining -= delay
+                except (requests.RequestException, ValueError) as error:
+                    if attempt or not _transient(error):
+                        raise
+                finally:
+                    if self.ready is not None:
+                        self.ready = monotonic() + delay
+
+
 def download(url):
     headers = {"User-Agent": "Mozilla/5.0 (compatible; MoodRing historical research; https://github.com/WenyuChiou/moodring)"}
     with requests.get(url, headers=headers, timeout=(6, 25), allow_redirects=False, stream=True) as response:
+        if url in NEWS_FEEDS and response.status_code in (429, 503):
+            wait = response.headers.get("Retry-After")
+            if response.status_code == 429 or wait is not None:
+                raise _Throttled(wait, response.status_code)
         if response.status_code != 200:
             raise ValueError(f"HTTP {response.status_code}")
         body = bytearray()
@@ -242,11 +314,14 @@ def retain(ledger, key, row, now):
 def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
     # Reuse an identical response for related measurements in this run.
     shared = {}
+    feeds = _FeedReader(fetch, clock)
     lock = Lock()
     reusable = {news.MONTHLY, local.EPU, behavior.PC, behavior.OPTION_MARKET, behavior.PC_EXCEL,
                 *(behavior.chart_url(ticker) for ticker in ETFS.values())}
 
     def retrieve(url):
+        if url in NEWS_FEEDS:
+            return feeds(url)
         if url not in reusable and "dataset=TaiwanOptionDaily&data_id=TXO&" not in url:
             return fetch(url)
         with lock:
@@ -267,7 +342,7 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
                 problem = type(error).__name__
                 if type(error) is ValueError and re.fullmatch("HTTP [0-9]{3}", str(error)):
                     problem = str(error)
-                if i == 0 and (isinstance(error, requests.RequestException) or problem in ("HTTP 502","HTTP 503","HTTP 504")):
+                if i == 0 and not key.endswith("-tone") and _transient(error):
                     sleep(4)
                     continue
                 return None, problem, clock()
@@ -276,7 +351,11 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
         raise ValueError("invalid investor ledger")
     checks = {}
     with ThreadPoolExecutor(max_workers=4) as workers:
-        for key, (row, error, now) in zip(KEYS, workers.map(attempt, KEYS), strict=True):
+        # Queue other hosts first so their work cannot sit behind a shared RSS cooldown.
+        order = sorted(KEYS, key=lambda key: key.endswith("-tone"))
+        pending = {key: workers.submit(attempt, key) for key in order}
+        for key in KEYS:
+            row, error, now = pending[key].result()
             event = retain(ledger, key, row, now) if row is not None else "failed"
             last = max(ledger.get(key, {}), default=None)
             m, family = key.split("-")

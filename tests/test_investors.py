@@ -11,6 +11,154 @@ from scripts import study_investors as study
 from src import investor_sources as sources
 
 
+def _stub_feeds(monkeypatch, responses, keys=("us-tone", "tw-tone")):
+    from datetime import timedelta
+
+    started = datetime(2026, 12, 28, 22, 1, tzinfo=timezone.utc)
+    elapsed, calls = [0.0], []
+    monkeypatch.setattr(live, "KEYS", keys)
+    monkeypatch.setattr(live, "monotonic", lambda: elapsed[0], raising=False)
+    monkeypatch.setattr(live, "sleep", lambda seconds: elapsed.__setitem__(0, elapsed[0]+seconds))
+
+    def respond(url, **kwargs):
+        calls.append((elapsed[0], url))
+        status, wait = next(responses)
+        response = live.requests.Response()
+        response.status_code = status
+        if wait is not None:
+            response.headers["Retry-After"] = str(wait)
+        response._content = b"feed"
+        response._content_consumed = True
+        return response
+
+    def digest(raw, market, asof):
+        assert raw == b"feed"
+        return dict(n=10, negative=1, positive=2, other=7, value=-0.1)
+
+    monkeypatch.setattr(live.requests, "get", respond)
+    monkeypatch.setattr(live.local, "daily_titles", digest)
+    return calls, lambda: started + timedelta(seconds=elapsed[0])
+
+
+def test_feeds_serialize_without_reusing_another_market(monkeypatch):
+    keys = tuple(k for k in live.KEYS if k.endswith("-tone"))
+    calls, clock = _stub_feeds(monkeypatch, iter([(200, None)]*len(keys)), keys)
+    ledger = {}
+    checks = live.refresh(ledger, clock=clock)
+    assert len(calls) == len(checks) == len(ledger) == 5
+    assert all(t2-t1 >= 5 for (t1, _), (t2, _) in zip(calls, calls[1:]))
+    for key in keys:
+        row, = ledger[key]["2026-12-27"]
+        assert row["receipts"][0]["url"] == live.local.feed_url(key.split("-")[0])
+        assert row["received_at"] == checks[key]["checked_at"]
+
+
+@pytest.mark.parametrize("wait,seconds", [
+    ("35", 35), ("0", 5), (None, 60), ("Mon, 28 Dec 2026 22:01:45 GMT", 45),
+])
+def test_feed_throttle_waits_before_one_retry(monkeypatch, wait, seconds):
+    calls, clock = _stub_feeds(monkeypatch, iter([(429, wait), (200, None)]), ("tw-tone",))
+    ledger = {}
+    result = live.refresh(ledger, clock=clock)
+    assert [t for t, _ in calls] == [0, seconds]
+    assert result["tw-tone"]["event"] == "new"
+    row, = ledger["tw-tone"]["2026-12-27"]
+    assert row["received_at"] == clock().isoformat() and len(row["receipts"]) == 1
+
+
+@pytest.mark.parametrize("wait", ["300", "invalid", "-2", "2.5", pytest.param("9"*5000, id="oversize")])
+def test_feed_backoff_skips_host_without_faking_freshness(monkeypatch, wait):
+    calls, clock = _stub_feeds(monkeypatch, iter([(429, wait), (200, None)]))
+    original = {"2026-12-26": [{"value": 3, "received_at": "2026-12-27T22:50:00+00:00"}]}
+    ledger = {"us-tone": json.loads(json.dumps(original))}
+    checks = live.refresh(ledger, clock=clock)
+    assert len(calls) == 1
+    assert all(r["status"] == "failed" for r in checks.values())
+    assert ledger == {"us-tone": original}
+    assert any(r["error"] == "HTTP 429" for r in checks.values())
+
+
+def test_feed_repeated_throttle_does_not_consume_unrelated_jobs(monkeypatch):
+    keys = ("us-tone", "eu-tone", "us-options")
+    calls, clock = _stub_feeds(monkeypatch, iter([(429, 8), (429, 12)]), keys)
+    before = live.read_one
+
+    def read(key, asof, fetch):
+        if key == "us-options":
+            return dict(period="2026-12-28", value=16.0, receipts=[])
+        return before(key, asof, fetch)
+
+    monkeypatch.setattr(live, "read_one", read)
+    ledger = {}
+    checks = live.refresh(ledger, clock=clock)
+    assert {k for k, r in checks.items() if r["status"] == "current"} == {"us-options"}
+    assert set(ledger) == {"us-options"} and len(calls) == 2
+    assert calls[0][1] == calls[1][1] and calls[1][0] >= 8
+
+
+@pytest.mark.parametrize("first,last", [(429, 502), (503, 429), (502, 502), (503, 200)])
+def test_feed_has_one_retry_across_error_types(monkeypatch, first, last):
+    calls, clock = _stub_feeds(monkeypatch, iter([(first, 7), (last, 8), (200, None)]), ("us-tone",))
+    ledger = {}
+    result = live.refresh(ledger, clock=clock)["us-tone"]
+    assert len(calls) == 2 and calls[1][0] >= (7 if first == 429 else 5)
+    assert result["status"] == ("current" if last == 200 else "failed")
+    assert bool(ledger) == (last == 200)
+    if last != 200:
+        assert result["error"] == f"HTTP {last}"
+
+
+def test_feed_holds_are_cumulative_per_refresh(monkeypatch):
+    replies = iter([(429, 75), (200, None), (429, 75), (200, None)])
+    calls, clock = _stub_feeds(monkeypatch, replies, ("us-tone", "tw-tone", "jp-tone"))
+    ledger = {}
+    result = live.refresh(ledger, clock=clock)
+    assert [time for time, _ in calls] == [0, 75, 80]
+    assert len(ledger) == 1
+    assert {r["error"] for r in result.values()} == {None, "HTTP 429", "FeedDeferred"}
+
+
+@pytest.mark.parametrize("wait", ["23", "Mon, 28 Dec 2026 22:01:23 GMT"])
+def test_feed_service_retry_after_observes_requested_wait(monkeypatch, wait):
+    calls, clock = _stub_feeds(monkeypatch, iter([(503, wait), (200, None)]), ("tw-tone",))
+    result = live.refresh({}, clock=clock)
+    assert [t for t, _ in calls] == [0, 23]
+    assert result["tw-tone"]["status"] == "current"
+
+
+def test_feed_service_retry_after_too_long_defers_siblings(monkeypatch):
+    calls, clock = _stub_feeds(monkeypatch, iter([(503, 300), (200, None)]))
+    ledger = {}
+    result = live.refresh(ledger, clock=clock)
+    assert len(calls) == 1 and not ledger
+    assert {v["error"] for v in result.values()} == {"HTTP 503", "FeedDeferred"}
+    assert all(v["status"] == "failed" for v in result.values())
+
+
+def test_feed_wait_does_not_queue_ahead_of_other_series(monkeypatch):
+    keys = tuple(k for k in live.KEYS if k.endswith("-tone")) + ("us-options",)
+    calls, clock = _stub_feeds(monkeypatch, iter([(200, None)]*5), keys)
+    sequence = []
+    previous = live.read_one
+
+    class Recorder(live.ThreadPoolExecutor):
+        def submit(self, fn, key):
+            sequence.append(key)
+            return super().submit(fn, key)
+
+    def read(key, asof, fetch):
+        if key == "us-options":
+            return dict(period="2026-12-28", value=16.0, receipts=[])
+        return previous(key, asof, fetch)
+
+    monkeypatch.setattr(live, "ThreadPoolExecutor", Recorder)
+    monkeypatch.setattr(live, "read_one", read)
+    checks = live.refresh({}, clock=clock)
+    assert sequence == ["us-options", *keys[:-1]]
+    assert list(checks) == list(keys) and len(calls) == 5
+    assert all(v["status"] == "current" for v in checks.values())
+
+
 def test_pressure_contrasts_momentum_and_requires_all_four_inputs():
     fields = np.array([[0, -1, 0, 2, 1, 1, 0], [0, 4, 0, -4, -1, 0, -2],
                        [0, 1, 0, 1, -1, 2, -2], [0, 0, 0, 1, np.nan, 2, 2]])

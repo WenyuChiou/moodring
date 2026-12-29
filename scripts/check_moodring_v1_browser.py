@@ -95,7 +95,24 @@ def exercise_taiex_cursor(page, site, evidence, *, mobile, engine):
         if mobile:
             page.locator("#history-title").tap()
             expect(tooltip).to_be_hidden()
+    archived = next((row for row in reversed(timeline)
+                     if row["score_status"] == "archived" and row["date"] in dates), None)
+    archive_key = page.locator('#trend-legend [data-style="archive"]')
+    if archived:
+        label = "舊檔" if mobile else "Archive"
+        expect(archive_key).to_be_visible()
+        expect(archive_key).to_have_text(label)
+        select.select_option(archived["date"])
+        expect(tooltip).to_have_attribute("data-score-status", "archived")
+        expect(page.locator("#history-tooltip-score")).to_contain_text(label)
+        expect(page.locator("#history-announced-date")).to_contain_text(label)
+        expect(page.locator("#snapshot-detail")).to_contain_text("算法" if mobile else "formula")
+        table_row = page.locator("#trend-data tr").filter(has_text=archived["date"])
+        expect(table_row).to_contain_text(label)
+    else:
+        expect(archive_key).to_be_hidden()
     select.select_option(dates[-1])
+    expect(page.locator("#history-tooltip-score")).not_to_contain_text(re.compile("舊檔|Archive"))
     page.keyboard.press("Escape")
     return mature["date"]
 

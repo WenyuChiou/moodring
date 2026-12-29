@@ -194,6 +194,7 @@ h2 {font-size: 17px}
 #trend-legend {grid-area: 2/1; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted)}
 #trend-legend li {gap: 6px}
 #trend-legend li::before {content: ""; width: 15px; border-top: 2px solid var(--heat)}
+#trend-legend li[data-style=archive]::before {border-top: 2px dotted #d4b38f}
 #trend-legend li[data-style=price]::before {border-top: 2px dashed var(--accent)}
 .date-control button, .date-control select {min-height: 44px; min-width: 44px; color: var(--ink); border: 0; font: 14px var(--sans); background: var(--surface); border-radius: 5px}
 .date-control button {justify-content: center}

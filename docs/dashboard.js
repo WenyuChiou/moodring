@@ -1115,7 +1115,7 @@ function renderThermometer(score) {
 
 const trendView={listeners:false,observer:null,choose:null,paint:null,interaction:null,rangeStart:null,rangeEnd:null,period:12};
 const trendPeriods=[[3,t("3M","近3月")],[12,t("1Y","1年")],[36,t("3Y","3年")],[0,t("All","全部")]];
-const trendColors={text:"#a6b0bd",grid:"#30363d",card:"#161b22",score:"#f2ba75",price:"#86bff1",marker:"#e6edf3"};
+const trendColors={text:"#a6b0bd",grid:"#30363d",card:"#161b22",score:"#f2ba75",archive:"#d4b38f",price:"#86bff1",marker:"#e6edf3"};
 const trendStatuses=new Set(["verified","original","archived","recomputed","conflict","missing"]);
 const isTrendScore=value=>num(value) && value>=0 && value<=100;
 const isMissingTrendScore=status=>status==="missing" || status==="conflict";
@@ -1192,20 +1192,36 @@ function trendPeriodRows(rows, months){
   const first=cutoff.toISOString().slice(0,10);
   return rows.filter(row=>row.date>=first);
 }
-function renderTrendLegend(official){
+const archiveLabel=t("Archive","舊檔");
+const archiveNote=t("Archived scores may use a different formula or observation time.","舊檔分數的算法或採計時間可能不同。");
+function trendScoreText(point){
+  const score=fmt(point.score);
+  switch(point.status){
+    case "archived":return score+" · "+archiveLabel;
+    case "original":return score+t(" · Original"," · 原值");
+    case "recomputed":return score+t(" · Recalculated"," · 重算");
+    case "conflict":return t("Disputed","有爭議");
+    default:return score;
+  }
+}
+function renderTrendLegend(official,hasArchive){
   let legend=byId("trend-legend");
   if(!official){if(legend)legend.hidden=true;return;}
   if(!legend){
     legend=make("ul","");
     legend.id="trend-legend";
     byId("history-controls").append(legend);
-    for(const [style,label] of [["score",t("Heat","熱度")],["price",key==="us"?t("Adj. close","調整後收盤"):t("Close","收盤")]]){
-      const item=make("li",label);
-      item.dataset.style=style;
-      legend.append(item);
-    }
   }
-  legend.lastElementChild.title=official.closeLabel;
+  legend.replaceChildren();
+  function item(style,label,description){
+    const entry=make("li",label);
+    entry.dataset.style=style;
+    if(description)entry.title=description;
+    legend.append(entry);
+  }
+  item("score",t("Heat","熱度"));
+  if(hasArchive)item("archive",archiveLabel,archiveNote);
+  item("price",key==="us"?t("Adj. close","調整後收盤"):t("Close","收盤"),official.closeLabel);
   legend.hidden=false;
 }
 function actualReturnText(point,value=point.returnPct){
@@ -1221,7 +1237,11 @@ function renderTrendDetail(point, official){
   }else{
     box.replaceChildren();delete box.dataset.evidence;
     box.append(make("strong",point.date));
-    if(point.status==="recomputed"){
+    if(point.status==="archived"){
+      box.append(make("p",archiveNote));
+    }else if(point.status==="conflict"){
+      box.append(make("p",t("Saved scores disagree. This date is left blank.","當天的分數紀錄互相衝突，保留空白。")));
+    }else if(point.status==="recomputed"){
       box.append(make("p",t("This score was calculated later from historical data.","這筆分數由歷史資料補算。")));
     }else if(isMissingTrendScore(point.status)){
       box.append(make("p",t("No score is available for this date.","暫無當天的價格熱度分數。")));
@@ -1229,7 +1249,8 @@ function renderTrendDetail(point, official){
   }
   box.append(make("p",actualReturnLabel+" · "+actualReturnText(point)+(point.returnEnd?" · "+point.returnEnd:"")));
   if(official.hasPeak)box.append(make("p",peakReturnLabel+" · "+actualReturnText(point,point.peakPct)+(point.peakDate?" · "+point.peakDate:"")));
-  box.append(make("p",t("Returns use the selected date’s closing price as the starting point.","報酬以所選日期的收盤價為起點。")));
+  box.append(make("p",t("These returns start at the selected close. Forward tests start at the next session’s close.",
+    "這裡從所選日期收盤起算。前瞻檢驗從下一個交易日收盤起算。")));
 }
 function renderTrend(points, releaseDate, marketTrend) {
   const fallback=points.filter(p=>num(p.score) && p.score>=0 && p.score<=100 && Number.isFinite(Date.parse(p.date)))
@@ -1253,7 +1274,8 @@ function renderTrend(points, releaseDate, marketTrend) {
     canvas.removeAttribute("aria-describedby");
   }
   updateTrendPeriods(official,points,releaseDate,marketTrend);
-  renderTrendLegend(official);
+  const archived=data.filter(point=>point.status==="archived").length;
+  renderTrendLegend(official,archived>0);
   if(!data.length){
     caption.textContent=t("No dated observations.","沒有可核對日期的觀測。");
     byId("trend-data").parentElement.hidden=true;return;
@@ -1279,6 +1301,7 @@ function renderTrend(points, releaseDate, marketTrend) {
     byId("history-tooltip-peak").hidden=!official.hasPeak;
   }
   caption.textContent=(official && coverage.length>1?coverage.slice(1):coverage).join(" · ");
+  if(archived)coverage.push(count.format(archived)+t(" archived scores. "," 天舊檔。")+archiveNote);
   const accessibleCaption=data[0].date+" – "+data.at(-1).date+" · "+coverage.join(" · ");
   const expandedCoverage=byId("trend-coverage");
   expandedCoverage.hidden=!official;
@@ -1323,23 +1346,32 @@ function renderTrend(points, releaseDate, marketTrend) {
     for(const n of [0,50,100]){
       ctx.strokeStyle=trendColors.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y(n));ctx.lineTo(right,y(n));ctx.stroke();ctx.fillText(n,0,y(n));
     }
-    const joinsScore=point=>num(point?.score) && point.status!=="recomputed";
-    ctx.strokeStyle=trendColors.score;ctx.lineWidth=2;ctx.beginPath();let priorScore=false;
-    data.forEach((point,i)=>{
-      const present=joinsScore(point);
-      if(present){
-        if(priorScore && (official || times[i]-times[i-1]<=7*86400000))ctx.lineTo(x(i),y(point.score));
-        else ctx.moveTo(x(i),y(point.score));
-      }
-      priorScore=present;
-    });
-    ctx.stroke();
+    // Never join a legacy series to a current score, even on adjacent dates.
     const dense=official && data.length>(right-left)/5;
-    data.forEach((point,i)=>{
-      if(!num(point.score))return;
-      if(dense && joinsScore(point) && (joinsScore(data[i-1]) || joinsScore(data[i+1])))return;
-      ctx.fillStyle=trendColors.score;ctx.beginPath();ctx.arc(x(i),y(point.score),2,0,2*Math.PI);ctx.fill();
-    });
+    function plotHeat(legacy){
+      const belongs=p=>num(p?.score) && (p.status==="archived")===legacy;
+      const connected=i=>belongs(data[i-1]) && belongs(data[i]) &&
+        data[i-1].status!=="recomputed" && data[i].status!=="recomputed" &&
+        (official || times[i]-times[i-1]<=7*86400000);
+      ctx.strokeStyle=ctx.fillStyle=legacy?trendColors.archive:trendColors.score;
+      ctx.lineWidth=2;
+      ctx.setLineDash(legacy?[2,3]:[]);
+      ctx.beginPath();
+      data.forEach((point,i)=>{
+        if(!belongs(point))return;
+        if(connected(i))ctx.lineTo(x(i),y(point.score));
+        else ctx.moveTo(x(i),y(point.score));
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+      data.forEach((point,i)=>{
+        if(!belongs(point))return;
+        if((dense || legacy) && (connected(i) || connected(i+1)))return;
+        ctx.beginPath();ctx.arc(x(i),y(point.score),2,0,2*Math.PI);ctx.fill();
+      });
+    }
+    if(archived)plotHeat(true);
+    plotHeat(false);
     if(official && prices.length){
       ctx.strokeStyle=trendColors.price;ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();let prior=false;
       data.forEach((point,i)=>{const present=num(point.indexClose);if(present){if(prior)ctx.lineTo(x(i),priceY(point.indexClose));else ctx.moveTo(x(i),priceY(point.indexClose));}prior=present;});ctx.stroke();ctx.setLineDash([]);
@@ -1370,7 +1402,7 @@ function renderTrend(points, releaseDate, marketTrend) {
     const point=data[i], dateLabel=byId("history-tooltip-date");
     dateLabel.dateTime=point.date;
     dateLabel.textContent=point.date;
-    byId("history-tooltip-score").textContent=fmt(point.score)+(point.status==="recomputed"?t(" (recalculated)","（重算）"):"");
+    byId("history-tooltip-score").textContent=trendScoreText(point);
     byId("history-tooltip-price").textContent=priceText(point.indexClose);
     byId("history-tooltip-return").textContent=actualReturnText(point);
     byId("history-tooltip-peak").textContent=actualReturnText(point,point.peakPct);
@@ -1406,7 +1438,7 @@ function renderTrend(points, releaseDate, marketTrend) {
       const realized=official?actualReturnLabel+" "+actualReturnText(point):"";
       const peak=official?.hasPeak?peakReturnLabel+" "+actualReturnText(point,point.peakPct):"";
       byId("history-announced-date").textContent=[
-        point.date, t("Price heat ","價格熱度 ")+fmt(point.score),close,realized,peak
+        point.date, t("Price heat ","價格熱度 ")+trendScoreText(point),close,realized,peak
       ].filter(Boolean).join(" · ");
     }
     if(official){
@@ -1465,7 +1497,7 @@ function renderTrend(points, releaseDate, marketTrend) {
   details.hidden=false;
   function renderTable(){
     if(target.childElementCount)return;
-    if(official)table(target,[t("Date","日期"),t("Price heat","價格熱度"),official.closeLabel],data.slice().reverse().map(p=>[p.date,fmt(p.score),priceText(p.indexClose)]));
+    if(official)table(target,[t("Date","日期"),t("Price heat","價格熱度"),official.closeLabel],data.slice().reverse().map(p=>[p.date,trendScoreText(p),priceText(p.indexClose)]));
     else table(target,[t("Date","日期"),t("Base score","基礎分數")],data.slice().reverse().map(p=>[p.date,fmt(p.score)]));
   }
   details.ontoggle=()=>{if(details.open)renderTable();};

@@ -341,6 +341,55 @@ def test_blocked_primary_uses_only_a_dated_identifiable_aaii_table():
         sources.aaii_table(table.replace(b"January 6", b"January 5"))
 
 
+@pytest.mark.parametrize("day,hour,dates", [
+    (28, 21, ["20261224"]),
+    (28, 22, ["20261228", "20261224"]),
+    (29, 1, ["20261228", "20261224"]),
+])
+def test_occ_refresh_reserves_both_attempts_for_completed_sessions(monkeypatch, day, hour, dates):
+    now = datetime(2026, 12, day, hour, 59, tzinfo=timezone.utc)
+    symbols = {"jp-options": "EWJ", "kr-options": "EWY"}
+    monkeypatch.setattr(live, "KEYS", tuple(symbols))
+
+    def fetch(url):
+        if "reportDate=20261224" not in url:
+            return b"Report date cannot be greater than 12/24/2026"
+        symbol = url.split("&symbol=")[1].split("&")[0]
+        return ("quantity,underlying,symbol,actype,porc,exchange,actdate\n"
+                f"30,{symbol},{symbol},C,P,X,12/24/2026\n10,{symbol},{symbol},C,C,X,12/24/2026\n").encode()
+
+    ledger = {}
+    checks = live.refresh(ledger, fetch, lambda: now)
+    for key, symbol in symbols.items():
+        assert checks[key]["status"] == "current"
+        item, = ledger[key]["2026-12-24"]
+        assert item["value"] == 75 and item["received_at"] == now.isoformat()
+        assert all(f"&symbol={symbol}&" in r["url"] for r in item["receipts"])
+        assert [r["url"].split("reportDate=")[1][:8] for r in item["receipts"]] == dates
+
+
+def test_occ_rejects_unfinished_session_even_in_monthly_response(monkeypatch):
+    now = datetime(2026, 12, 29, 1, tzinfo=timezone.utc)
+    monkeypatch.setattr(live, "KEYS", ("kr-options",))
+    response = (b"quantity,underlying,symbol,actype,porc,exchange,actdate\n"
+                b"30,EWY,EWY,C,P,X,12/29/2026\n10,EWY,EWY,C,C,X,12/29/2026\n")
+    ledger = {}
+    checks = live.refresh(ledger, lambda _: response, lambda: now)
+    assert checks["kr-options"]["status"] == "failed" and not ledger
+
+
+@pytest.mark.parametrize("day,delayed", [(25, False), (28, True)])
+def test_occ_rejects_holiday_or_dates_beyond_requested_report(day, delayed):
+    def fetch(url):
+        if delayed and "reportDate=20261228" in url:
+            return b"Report date cannot be greater than 12/24/2026"
+        return ("quantity,underlying,symbol,actype,porc,exchange,actdate\n"
+                f"30,EWJ,EWJ,C,P,X,12/{day}/2026\n").encode()
+
+    with pytest.raises(ValueError, match="OCC report date"):
+        live.read_one("jp-options", date(2026, 12, 28), fetch)
+
+
 def test_occ_query_uses_last_nyse_session_on_weekend():
     def fetch(url):
         assert "reportDate=20261218" in url

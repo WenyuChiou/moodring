@@ -232,7 +232,9 @@ def series(key, asof, get):
     if kind == "options":
         symbol = {"jp":"EWJ", "kr":"EWY"}[market]
         from src.market_sessions import get_calendar
-        sessions = get_calendar("NYSE").valid_days(asof-timedelta(days=14), asof)
+        # The OCC report includes earlier dates in the requested calendar month.
+        start = (asof - timedelta(days=14)).replace(day=1)
+        sessions = get_calendar("NYSE").valid_days(start, asof)
         for stamp in reversed(sessions[-2:]):
             day = stamp.date()
             url = (f"https://marketdata.theocc.com/volume-query?reportDate={day:%Y%m%d}&format=csv"
@@ -241,6 +243,8 @@ def series(key, asof, get):
             if raw.startswith(b"Report date cannot be") or not raw.strip():
                 continue
             data = src.occ(raw, symbol, day.strftime("%Y-%m"))
+            if not data.keys() <= set(sessions[sessions <= stamp].date):
+                raise ValueError("unexpected OCC report date")
             if data:
                 return data
         raise ValueError("no usable OCC customer volume")
@@ -343,7 +347,11 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
         for i in range(2):
             try:
                 now = clock()
-                scheduled = key in behavior.LABELS or key in ("tw-options", "tw-position", "tw-flow")
+                # EWJ and EWY options trade in the US. Before the US close the
+                # UTC date would waste the first of two queries on an open day.
+                scheduled = key in behavior.LABELS or key in (
+                    "tw-options", "tw-position", "tw-flow", "jp-options", "kr-options",
+                )
                 asof = behavior.collection_day(key, now) if scheduled else now.date()
                 if key in option_receipts.SYMBOLS:
                     history = ledger.get(key, {})

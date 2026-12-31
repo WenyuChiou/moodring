@@ -286,7 +286,107 @@ def test_early_monthly_release_has_distinct_period_and_receipt(monkeypatch):
         live.read_one("eu-survey", date(2026, 11, 30))
     monkeypatch.undo()
     with pytest.raises(ValueError, match="future NCU"):
-        live.read_one("tw-survey", asof, lambda _: b'href="cci/cci_1151222.pdf"')
+        live.read_one("tw-survey", asof, lambda _: _ncu_link("1151222", "115年12"))
+
+
+def _ncu_link(stamp, month):
+    return (f'<a href="cci/cci_{stamp}.pdf" target="_blank">'
+            f'{month}月份消費者信心指數調查報告</a>').encode()
+
+
+_NCU_EMPTY = ('<form><select name="cci_year"></select>'
+              '<table><thead><tr><th>消費者信心指數調查報告</th></tr></thead>'
+              '<tbody> </tbody></table></form>').encode()
+
+
+@pytest.mark.parametrize("now", [date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 26)])
+def test_ncu_empty_new_year_index_reads_previous_december(monkeypatch, now):
+    index = live.TAIWAN + "cci.asp"
+    pages = {index: _NCU_EMPTY, index + "?cci_year=115": _ncu_link("1151228", "115年12"),
+             live.TAIWAN + "cci/cci_1151228.pdf": b"December"}
+    monkeypatch.setattr(sources, "ncu", lambda body: {date(2026, 12, 31): 25.0} if body == b"December" else {})
+    row = live.read_one("tw-survey", now, pages.__getitem__)
+    assert row["period"] == "2026-12-31" and row["value"] == 25
+    assert [item["url"] for item in row["receipts"]] == list(pages)
+
+
+@pytest.mark.parametrize("stamp, label, period", [
+    ("1150302", "115年02", date(2026, 2, 28)),
+    ("1150327", "115年3", date(2026, 3, 31)),
+    ("1160104", "115年12", date(2026, 12, 31)),
+])
+def test_ncu_release_date_differs_from_reference_month(monkeypatch, stamp, label, period):
+    issued = date(int(stamp[:3]) + 1911, int(stamp[3:5]), int(stamp[5:]))
+    page = _ncu_link(stamp, label) + _ncu_link("1150127", "115年01")
+    docs = {live.TAIWAN + "cci.asp": page, live.TAIWAN + f"cci/cci_{stamp}.pdf": b"report"}
+    monkeypatch.setattr(sources, "ncu", lambda _: {period: 42.})
+    row = live.read_one("tw-survey", issued, docs.__getitem__)
+    assert row["period"] == period.isoformat() and row["value"] == 42.
+    assert len(row["receipts"]) == 2
+
+
+@pytest.mark.parametrize("page", [
+    _ncu_link("1150327", "115年02"),  # The last PDF row is March.
+    _ncu_link("1150327", "115年04"),
+    _ncu_link("1150327", "114年12"),
+    _ncu_link("1150327", "錯誤"),
+    _ncu_link("1150327", "115年03") + _ncu_link("1150327", "115年02"),
+    _ncu_link("1150327", "115年03") + _ncu_link("bad", "115年04"),
+])
+def test_ncu_conflict_does_not_select_a_different_issue(monkeypatch, page):
+    monkeypatch.setattr(sources, "ncu", lambda _: {date(2026, 3, 31): 42.})
+    with pytest.raises(ValueError):
+        live.read_one("tw-survey", date(2026, 3, 31), lambda _: page)
+
+
+@pytest.mark.parametrize("day, listing, archive", [
+    (date(2027, 1, 1), b"<html></html>", None),
+    (date(2027, 1, 1), _NCU_EMPTY.replace(b"<tbody> ", b"<tbody><tr></tr>"), None),
+    (date(2027, 2, 1), _NCU_EMPTY, None),
+    (date(2027, 1, 1), _NCU_EMPTY, _NCU_EMPTY),
+    (date(2027, 1, 1), _NCU_EMPTY, _ncu_link("1151127", "115年11")),
+])
+def test_ncu_archive_is_only_for_verified_year_rollover(monkeypatch, day, listing, archive):
+    pages = {live.TAIWAN + "cci.asp": listing}
+    if archive is not None:
+        pages[live.TAIWAN + "cci.asp?cci_year=115"] = archive
+    with pytest.raises(ValueError):
+        live.read_one("tw-survey", day, pages.__getitem__)
+
+
+def test_ncu_mixed_link_quoting_cannot_hide_a_newer_issue(monkeypatch):
+    older = _ncu_link("1150302", "115年02")
+    newer = _ncu_link("1150327", "115年03").replace(b'"', b"")
+    files = {live.TAIWAN + "cci.asp": older + newer,
+             live.TAIWAN + "cci/cci_1150302.pdf": b"February",
+             live.TAIWAN + "cci/cci_1150327.pdf": b"March"}
+    periods = {b"February": date(2026, 2, 28), b"March": date(2026, 3, 31)}
+    monkeypatch.setattr(sources, "ncu", lambda body: {periods[body]: 42.})
+    row = live.read_one("tw-survey", date(2026, 3, 27), files.__getitem__)
+    assert row["period"] == "2026-03-31"
+    assert row["receipts"][-1]["url"].endswith("cci_1150327.pdf")
+    with pytest.raises(ValueError, match="future NCU"):
+        live.read_one("tw-survey", date(2026, 3, 26), files.__getitem__)
+
+
+def test_ncu_keeps_first_receipt_and_flags_disagreement(monkeypatch):
+    monkeypatch.setattr(live, "KEYS", ("tw-survey",))
+    stamp = datetime(2026, 3, 2, 22, 47, tzinfo=timezone.utc)
+    ledger = {}
+    link = _ncu_link("1150302", "115年02")
+    response = {date(2026, 2, 28): 42.}
+    monkeypatch.setattr(sources, "ncu", lambda _: response)
+
+    def refresh(now):
+        return live.refresh(ledger, lambda _: link, lambda: now)["tw-survey"]
+
+    assert refresh(stamp)["event"] == "new"
+    assert refresh(stamp.replace(day=3))["event"] == "unchanged"
+    response[date(2026, 3, 31)] = 25.
+    assert refresh(stamp.replace(day=4))["status"] == "failed"
+    history = ledger["tw-survey"]["2026-02-28"]
+    assert len(history) == 1 and history[0]["received_at"] == stamp.isoformat()
+    assert list(ledger["tw-survey"]) == ["2026-02-28"]
 
 
 def test_etf_net_uses_cash_and_no_overlapping_holdings():

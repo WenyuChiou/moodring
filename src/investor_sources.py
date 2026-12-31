@@ -386,6 +386,46 @@ def japan_confidence(raw):
     return out
 
 
+def ncu_release(raw, asof):
+    """Return the latest report link and reference month, or None for a blank yearly table."""
+    page = BeautifulSoup(raw, "html.parser", from_encoding="utf-8")
+    reports = {}
+    for anchor in page.find_all("a"):
+        link = anchor.get("href", "")
+        label = "".join(anchor.stripped_strings)
+        if "消費者信心指數調查報告" not in label and not re.fullmatch(r"cci/cci_[0-9].*", link):
+            continue
+        stamp = re.fullmatch(r"cci/cci_([0-9]{3})([0-9]{2})([0-9]{2})\.pdf", link)
+        if not stamp:
+            raise ValueError("unexpected NCU report link")
+        published = date(1911 + int(stamp[1]), int(stamp[2]), int(stamp[3]))
+        if published > asof:
+            raise ValueError("future NCU publication")
+        if published in reports:
+            raise ValueError("duplicate NCU report")
+        reports[published] = link, label
+
+    if not reports:
+        header = page.find("th", string=re.compile("消費者信心指數調查報告"))
+        table = header.find_parent("table") if header else None
+        if (page.select_one('select[name="cci_year"]') and table and table.tbody
+                and not table.tbody.find() and not table.tbody.get_text(strip=True)):
+            return None
+        raise ValueError("missing monthly NCU release")
+
+    # A February report can be issued in March. Validate the reference
+    # month separately against the latest populated national table row.
+    published = max(reports)
+    link, label = reports[published]
+    title = re.fullmatch(r"([0-9]{3})年([0-9]{1,2})月份消費者信心指數調查報告", label)
+    if not title:
+        raise ValueError("ambiguous NCU report title")
+    period = month_end(1911 + int(title[1]), int(title[2]))
+    if period not in (month_end(published.year, published.month), published.replace(day=1) - timedelta(days=1)):
+        raise ValueError("NCU reference month outside release window")
+    return link, period
+
+
 def ncu(raw):
     """Read the national stock timing column, aligned by coordinates across layouts."""
     import pymupdf

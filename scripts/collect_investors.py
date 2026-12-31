@@ -186,17 +186,21 @@ def series(key, asof, get):
         return src.eurostat(get(EU+route), kind)
     if market == "tw":
         if kind == "survey":
-            links = re.findall(rb'(?i)href=["\x27](cci/cci_\d{7}\.pdf)["\x27]', get(TAIWAN+"cci.asp"))
-            if not links:
-                raise ValueError("missing monthly NCU release")
-            link = max(links).decode("ascii")
-            issued = link.split("_")[-1][:7]
-            published = date(1911 + int(issued[:3]), int(issued[3:5]), int(issued[5:]))
-            if published > asof:
-                raise ValueError("future NCU publication")
-            data = src.ncu(get(TAIWAN+link))
-            if max(data) != src.month_end(published.year, published.month):
-                raise ValueError("NCU survey and publication month disagree")
+            index = TAIWAN + "cci.asp"
+            report = src.ncu_release(get(index), asof)
+            if report is None:
+                # The site can switch years before midnight UTC. Only an
+                # explicitly empty annual listing allows a December lookup.
+                if asof.month != 1 and (asof.month, asof.day) != (12, 31):
+                    raise ValueError("missing monthly NCU release")
+                year = asof.year - 1 if asof.month == 1 else asof.year
+                report = src.ncu_release(get(f"{index}?cci_year={year - 1911}"), asof)
+                if report is None or report[1] != date(year, 12, 31):
+                    raise ValueError("missing December NCU release")
+            link, period = report
+            data = src.ncu(get(TAIWAN + link))
+            if max(data) != period:
+                raise ValueError("NCU survey and report title disagree")
             return data
         from src.market_sessions import get_calendar
         days = get_calendar("XTAI").valid_days(asof-timedelta(days=15), asof)

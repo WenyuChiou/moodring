@@ -120,6 +120,104 @@ def test_jpx_workbook_requires_cash_value_in_yen_and_reconciles_balance(unit_hea
     assert retail_evidence._jpx_individual_cash_net(raw.getvalue()) == expected
 
 
+@pytest.mark.parametrize("leader", [
+    "The", "Results from the", "The bank released the",
+])
+@pytest.mark.parametrize("ending", [
+    "remained unchanged at 42.3%.",
+    "remained stable in October at 42.3%, compared with 41.0% in September.",
+    "rose from 41.0% in September to 42.3% in October.",
+    "decreased by 0.7 percentage point to 42.3%, from 43.0% in September.",
+    "fell from its September level of 43.0% to 42.3%.",
+])
+def test_sce_parse_current_probability_only(leader, ending):
+    text = (f"<p>{leader} October 2026 Survey of Consumer Expectations.</p>"
+            "<li>The mean reported probability that U.S. stock prices will be higher "
+            f"12 months from now (than they are today) {ending}</li>")
+    period, value = retail_evidence.parse_nyfed_sce_release(text)
+    assert period.isoformat() == "2026-10-01" and value == 42.3
+
+
+@pytest.mark.parametrize("ending", [
+    "increased. The probability of job loss fell to 10.2%.",
+    "declined from 39.4%. Credit expectations deteriorated to 12.1%.",
+    "rose while the trailing average fell to 11.2%.",
+    "declined to 101.0%.",
+    "decreased to 39.0% in September.",
+    "remained stable in September at 39.0%.",
+    "rose from 41.0% in September to 42.3% to 43.0%.",
+    "rose to 42.0%-43.0%.",
+    "declined to 38.9% among older respondents.",
+    "declined to 38.9%, among older respondents.",
+    "rose to 42.3%, or 37.5%.",
+    "rose to 43.0% from 39.5% in Europe.",
+    "increased from 39.5% in Canada to 43.0%.",
+    "rose to 42.3%, then fell to 39.0% in October.",
+    "rose to 42.3%, but only among respondents aged 50 or older.",
+    "rose to 42.3%, from 41.0% in September, then fell to 39.0%.",
+    "rose to 42.3%, up from 41.0% in September for households with low income.",
+    "rose to 42.3%; it then dropped to 35.0%.",
+    "rose to 42.3%, a figure limited to older households.",
+    "rose to 42.3% from 40.1% in May, with a revised estimate of 39.0%.",
+    "rose to 42.3% to 43.0%.",
+    "</p><p>rose to 43.0%.",
+    "rose to 39.0% in October 2025.",
+    "rose to 42.0%. The mean perceived probability that U.S. stock prices "
+    "will be higher 12 months from now fell to 39.0%.",
+    "rose to 42.0%. The September 2026 Survey of Consumer Expectations.",
+])
+def test_sce_rejects_unrelated_or_conflicting_percentages(ending):
+    article = SCE_HTML.split("decreased by")[0] + ending + "</p>"
+    assert retail_evidence.parse_nyfed_sce_release(article) is None
+
+
+@pytest.mark.parametrize("published,reference,accepted", [
+    ("November 9, 2026", "October 2026", True),
+    ("November 19, 2026", "October 2026", False),
+    ("not a date", "October 2026", False),
+    ("November 9, 2026", "November 2026", False),
+    ("November 9, 2026", "December 2026", False),
+])
+def test_sce_release_and_survey_dates_must_agree(published, reference, accepted):
+    article = f'<div class="ts-contact-info">{published}</div>' + SCE_HTML.replace("October 2026", reference)
+
+    def response(url, **_kwargs):
+        index = '<a href="/newsevents/news/research/2026/20261109">Release</a>'
+        return SimpleNamespace(status_code=200, text=index if url == retail_evidence.NYFED_SCE_URL else article)
+
+    stamp = datetime(2026, 11, 10, tzinfo=timezone.utc)
+    row = retail_evidence.fetch_nyfed_sce(stamp.date(), collected_at=stamp, timeout=1, http_get=response)
+    assert (row is not None) is accepted
+    if row:
+        assert row["facts"]["release_date"] == "2026-11-09"
+        assert row["source_date"] == "2026-10-01"
+        assert row["collected_at"] == "2026-11-10T00:00:00Z"
+
+
+@pytest.mark.parametrize("qualifier", ["Among younger respondents, the", "For low-income households, the"])
+def test_sce_refuses_subgroup_qualifier_before_the_question(qualifier):
+    text = SCE_HTML.replace("The mean", qualifier + " mean")
+    assert retail_evidence.parse_nyfed_sce_release(text) is None
+
+
+@pytest.mark.parametrize("qualifier", [
+    "The following figures cover respondents aged 60 and older.",
+    "These results refer to homeowners only.",
+])
+def test_sce_does_not_drop_a_subgroup_sentence(qualifier):
+    html = ("<p>The October 2026 Survey of Consumer Expectations.</p>"
+            f"<li>{qualifier} The mean perceived probability that U.S. stock prices "
+            "will be higher 12 months from now remained stable at 52%.</li>")
+    assert retail_evidence.parse_nyfed_sce_release(html) is None
+
+
+def test_sce_refuses_a_value_from_a_different_list_item():
+    intro, question = SCE_HTML.split("The mean")
+    question = "The mean" + question.split("decreased")[0]
+    raw = f"{intro}</p><ul><li>{question}</li><li>increased to 43.0%.</li></ul>"
+    assert retail_evidence.parse_nyfed_sce_release(raw) is None
+
+
 def test_sce_fallback_is_explicitly_household_not_retail():
     def response(url, **_kwargs):
         if url == retail_evidence.NYFED_SCE_URL:

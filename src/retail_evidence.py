@@ -8,7 +8,7 @@ no row: callers must render absence rather than a substitute narrative.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from io import BytesIO
 import re
 from typing import Any
@@ -143,23 +143,105 @@ def _sce_release_candidates(html: str, observed_on: date) -> list[tuple[date, st
     return sorted(candidates, reverse=True)[:3]
 
 
-def parse_nyfed_sce_release(html: str) -> tuple[date, float] | None:
-    """Read the SCE reference month and 12-month stock-price probability."""
+_SCE_MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+_SCE_QUESTION = re.compile(
+    r"\bmean (?:perceived|reported) probability that U\.S\. stock prices will be higher "
+    r"12 months from now\b(?: \(?than they are today\)?)?", re.I,
+)
+_SCE_VALUE = re.compile(
+    r" (?:"
+    # A change can give the previous level, a difference, or neither.
+    r"(?:(?:rose|fell|increased|decreased|declined|dropped)(?: slightly| modestly)?|saw a large increase)"
+    rf"(?: from (?:\d+(?:\.\d+)?% in {_SCE_MONTH}|its {_SCE_MONTH} (?:high|level of) \d+(?:\.\d+)?%)"
+    rf"|(?: by)? \d+(?:\.\d+)? percentage points?(?: in (?P<change_month>{_SCE_MONTH}))?"
+    r"| for the (?:second|third|fourth) consecutive month)?,? to"
+    rf"|remained (?:unchanged|stable)(?: in (?P<stable_month>{_SCE_MONTH}))? at"
+    r") (?P<value>\d{1,3}(?:\.\d+)?)%"
+    rf"(?: in (?P<value_month>{_SCE_MONTH}))?"
+    r"(?=$|[.,]| compared with | \(?from )", re.I,
+)
+
+
+# After the current figure, accept a prior reading or historical context only.
+# Full matching keeps a second change or a subgroup qualifier out of the result.
+_SCE_PRIOR = re.compile(
+    rf",? (?:from|compared with) \d+(?:\.\d+)?%(?: in {_SCE_MONTH})?"
+    rf"| \(from \d+(?:\.\d+)?% in {_SCE_MONTH} and the series['’] high of \d+(?:\.\d+)?% in {_SCE_MONTH}\)", re.I,
+)
+_SCE_HISTORY = re.compile(
+    r", (?:"
+    r"(?:(?:remaining |staying |and remained |which is )?(?:just |slightly |well )?(?:above|below|near)"
+    r"|equal to|and continues to be considerably higher than)"
+    r" (?:its|the) (?:trailing )?(?:\d+-month |20\d\d )?(?:trailing )?average of \d+(?:\.\d+)?%"
+    r"|(?:also reaching|reaching|which represents) a new series['’] (?:high|low)"
+    rf"|remaining close to the series['’] (?:high|low) reached in {_SCE_MONTH}"
+    r"|(?:(?:reaching )?(?:its|the) (?:highest|lowest) (?:monthly )?(?:level|reading)"
+    rf"|the first (?:increase|decrease)) (?:this year|in 20\d\d|since {_SCE_MONTH} 20\d\d)"
+    r"|its (?:second|third|fourth) consecutive (?:increase|decrease) since its "
+    rf"\d+(?:\.\d+)?% reading in {_SCE_MONTH} and its (?:highest|lowest) level since {_SCE_MONTH} 20\d\d"
+    r"|continuing the (?:negative|positive) trend that started at the beginning of the year"
+    r")", re.I,
+)
+
+
+def _sce_comparison(tail: str) -> bool:
+    sentence = re.split(r"\.(?=\s|$)", tail, maxsplit=1)[0]
+    previous = _SCE_PRIOR.match(sentence)
+    if previous:
+        sentence = sentence[previous.end():]
+    return not sentence or _SCE_HISTORY.fullmatch(sentence) is not None
+
+
+def parse_nyfed_sce_release(html: str, *, published: date | None = None) -> tuple[date, float] | None:
+    """Bind the national probability to a single survey month and stock question."""
     if not isinstance(html, str):
         return None
-    raw = BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
-    text = " ".join(raw.split())
-    if "Survey of Consumer Expectations" not in text:
-        return None
-    month = re.search(r"released the\s+([A-Z][a-z]+)\s+(20\d{2})\s+Survey of Consumer Expectations", text)
-    probability = re.search(r"stock\s+prices\s+will be higher 12 months from now.{0,120}?to\s+(\d{1,3}(?:\.\d+)?)%", text, re.IGNORECASE | re.DOTALL)
-    if not month or not probability:
+    doc = BeautifulSoup(html, "html.parser")
+    text = " ".join(doc.get_text(" ", strip=True).split())
+    months = re.findall(r"\bthe ([a-z]+ 20\d{2}) Survey of Consumer Expectations\b", text, re.I)
+    if len(months) != 1 or len(_SCE_QUESTION.findall(text)) != 1:
         return None
     try:
-        reference = datetime.strptime(" ".join(month.groups()), "%B %Y").date().replace(day=1)
+        reference = datetime.strptime(months[0], "%B %Y").date()
+        if published is not None:
+            printed = doc.select(".ts-contact-info")
+            if printed:
+                if len(printed) != 1:
+                    return None
+                label = " ".join(printed[0].stripped_strings)
+                if datetime.strptime(label, "%B %d, %Y").date() != published:
+                    return None
+            expected = (published.replace(day=1) - timedelta(days=1)).replace(day=1)
+            if reference != expected:
+                return None
     except ValueError:
         return None
-    value = _number(probability.group(1))
+    # Read only within a single paragraph or list item, including inline emphasis.
+    blocks = ("p", "li", "div")
+    entries = doc.find_all(blocks) or [doc]
+    match = None
+    for item in entries:
+        if item.find(blocks):
+            continue
+        line = " ".join(item.get_text(" ", strip=True).split())
+        question = _SCE_QUESTION.search(line)
+        if question:
+            # The question normally starts the bullet. If it shares a paragraph
+            # with the announcement, do not discard a preceding population limit.
+            if not re.fullmatch(
+                r"(?:(?:(?:The Federal Reserve Bank of New York|The New York Fed) (?:today )?released |Results from )?"
+                rf"the {re.escape(months[0])} Survey of Consumer Expectations\. )?The ",
+                line[:question.start()], re.I,
+            ):
+                return None
+            match = _SCE_VALUE.match(line, question.end())
+            break
+    if not match or not _sce_comparison(match.string[match.end():]):
+        return None
+    for field in ("change_month", "stable_month", "value_month"):
+        if match[field] and match[field].casefold() != reference.strftime("%B").casefold():
+            return None
+    value = _number(match["value"])
     return (reference, value) if value is not None and 0 <= value <= 100 else None
 
 
@@ -174,12 +256,10 @@ def fetch_nyfed_sce(observed_on: date, *, collected_at: datetime | None, timeout
         return None
     for release_date, url in _sce_release_candidates(index.text, observed_on):
         response = _get(http_get, url, timeout)
-        parsed = parse_nyfed_sce_release(getattr(response, "text", "")) if response is not None else None
+        parsed = parse_nyfed_sce_release(getattr(response, "text", ""), published=release_date)
         if parsed is None:
             continue
         reference_month, probability = parsed
-        if not 0 < (release_date - reference_month).days <= 62:
-            continue
         receipt = _utc(collected_at)
         return {
             "kind": "survey", "source": "New York Fed SCE", "url": url,

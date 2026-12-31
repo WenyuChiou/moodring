@@ -226,6 +226,31 @@ def check_risk_freshness(page, base, language, market_records, health, research,
         page.unroute("**/dashboard.json")
 
 
+def check_spy_history(page, market, units):
+    """Static SPY counts must stay separate from live figures and Taiwan."""
+    mode = page.locator("#moves-event")
+    if market != "us":
+        expect(mode).to_have_count(0)
+        return
+    period = page.locator("#moves-period")
+    values = page.locator("#moves-results b")
+    expect(mode).to_have_value("movement")
+    expect(values).to_have_text(["42.2%", "15.6%"])
+    for label in ("785 / 1,860", "874 / 5,588", "52.7%", "57.8%"):
+        expect(page.locator("#moves-results")).to_contain_text(label)
+    period.select_option("omit")
+    expect(values).to_have_text(["41.2%", "15.0%"])
+    mode.select_option("stress")
+    expect(values).to_have_text(["58.7%", "11.9%"])
+    period.select_option("all")
+    units.nth(1).click()
+    expect(values).to_have_text(["59.6%", "13.5%"])
+    units.nth(0).click()
+    mode.select_option("distance")
+    expect(page.locator("#moves-results")).to_be_hidden()
+    expect(page.locator("#risk-history")).to_be_visible()
+
+
 def check_return_history(page, market, units):
     """The historical log-return comparison has its own time period and fixed unit."""
     current, earlier, excluded = {
@@ -266,6 +291,7 @@ def check_risk_and_costs(page, research, market, timely):
         expect(page.locator("#risk-brief b")).to_have_text(f"{value*(20/252)**.5:.1f}%")
         controls.nth(0).press("Enter")
         expect(page.locator("#risk-brief b")).to_have_text(f"{value:.1f}%")
+        check_spy_history(page, market, controls)
         check_return_history(page, market, controls)
         page.locator("#risk-outlook summary").click()
     if "behavior" not in research:

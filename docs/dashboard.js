@@ -980,6 +980,76 @@ function returnHistory(market){
   draw(false);
   return chart;
 }
+function spyHistory(distance){
+  // Matched SPY windows, lag 0 in reports/spy-movement.csv.
+  // Each group lists windows, up moves, down moves and high future volatility.
+  const periods={
+    all:["1997–2026",[1860,516,269,1108],[5588,466,408,752]],
+    omit:[t("Skip 2008 & 2020","排除 2008、2020"),[1552,440,200,911],[5348,445,355,638]],
+    recent:["2022–2026",[237,76,43,150],[918,103,66,87]],
+    "2018on":["2018–2026",[482,162,63,262],[1681,165,124,220]],
+    "2008to2017":["2008–2017",[542,135,90,365],[1955,121,123,169]],
+    pre2008:["1997–2007",[818,219,103,476],[1928,173,158,360]]
+  };
+  const box=make("section",""), heading=make("strong",t("SPY · 20-session history","SPY · 20 個交易日回顧"));
+  box.id="risk-moves";
+  heading.prepend(icon("history"));
+  box.setAttribute("aria-label",heading.textContent);
+  const event=make("select",""), period=make("select","");
+  event.id="moves-event";
+  event.setAttribute("aria-label",t("Compare outcomes","比較項目"));
+  event.setAttribute("aria-controls","moves-period moves-study risk-history");
+  event.add(new Option(t("End gain or loss ≥5%","期末漲跌至少 5%"),"movement"));
+  event.add(new Option(t("Annualized volatility >20%","期間年化波動 >20%"),"stress"));
+  event.add(new Option(t("Distance from median","報酬與中位數的距離"),"distance"));
+  period.id="moves-period";
+  period.setAttribute("aria-label",t("Historical period","歷史時期"));
+  period.setAttribute("aria-controls","moves-results");
+  for(const [id,[label]] of Object.entries(periods))period.add(new Option(label,id));
+  const study=make("div",""), result=make("div","");
+  study.id="moves-study";
+  result.id="moves-results";
+  result.setAttribute("aria-live","polite");
+  result.setAttribute("aria-atomic","true");
+  const link=make("a",t("Counts and method","次數與算法"));
+  link.href="https://github.com/WenyuChiou/moodring/blob/main/reports/spy-movement.md";
+  link.className="source-note";
+  link.append(icon("external"));
+  study.append(make("p",t("Annualized volatility in the prior 20 sessions","過去 20 日年化波動率")),result,link);
+  box.append(heading,event,period,study,distance);
+  const rate=(n,total)=>(100*n/total).toFixed(1)+"%";
+  const count=n=>n.toLocaleString(zh?"zh-TW":"en");
+  function draw(){
+    period.hidden=study.hidden=event.value==="distance";
+    distance.hidden=!study.hidden;
+    if(study.hidden)return;
+    const moves=event.value==="movement";
+    const [,high,low]=periods[period.value];
+    const hits=([,up,down,stress])=>moves?up+down:stress;
+    const pair=make("div","");
+    pair.className="lab-numbers";
+    for(const group of [high,low]){
+      const n=hits(group), total=group[0];
+      labNumber(pair,group===high?"> 20%":"≤ 20%",rate(n,total));
+      const cell=pair.lastElementChild;
+      cell.append(make("small",count(n)+" / "+count(total)));
+      if(moves)cell.append(make("small",t("Up ","漲 ")+count(group[1])+t(" · Down "," · 跌 ")+count(group[2])));
+    }
+    const missed=rate(hits(low),hits(high)+hits(low)), quiet=rate(high[0]-hits(high),high[0]);
+    const within=moves?t(quiet+" of high-volatility starts moved less than 5%.","高波動組有 "+quiet+" 漲跌不到 5%。"):
+      t(quiet+" of high-volatility starts ended up at or below 20%.","高波動組有 "+quiet+" 後來沒超過 20%。");
+    const outside=moves?t(missed+" of big moves came from the other group.",missed+" 的大幅漲跌發生在另一組。"):
+      t(missed+" of high-volatility outcomes came from the other group.",missed+" 的高波動結果來自另一組。");
+    const end=period.value==="pre2008"?"2007-12-31":period.value==="2008to2017"?"2017-12-29":"2026-09-10";
+    result.replaceChildren(pair,make("p",within),make("p",outside),
+      make("small",t("Next close to 20 sessions later. Overlapping windows through "+end+". No direction forecast.",
+        "次一收盤起算，期間重疊。資料截至 "+end+"，無法預測漲跌方向。")));
+  }
+  if(location.hash==="#risk-history")event.value="distance";
+  event.onchange=period.onchange=draw;
+  draw();
+  return box;
+}
 function renderVolatility(m,validation,health){
   const box=byId("risk-outlook"), brief=byId("risk-brief"), panel=byId("risk-summary");
   const audit=validation.volatility?.[key], current=audit?.current, errors=audit?.mae;
@@ -1060,15 +1130,16 @@ function renderVolatility(m,validation,health){
   refresh();
   // Keep this historical comparison independent of live status and annualization.
   const history=returnHistory(key);
-  panel.after(history);
+  const comparison=us?spyHistory(history):history;
+  panel.after(comparison);
   if(us){
     setInterval(refresh,60000);
     document.addEventListener("visibilitychange",refresh);
   }
   box.hidden=false;
-  if(location.hash==="#risk-outlook" || location.hash==="#risk-history"){
+  if(location.hash==="#risk-outlook" || location.hash==="#risk-history" || (us && location.hash==="#risk-moves")){
     box.open=true;
-    (location.hash==="#risk-history"?history:box).scrollIntoView({block:"start"});
+    (location.hash==="#risk-outlook"?box:comparison).scrollIntoView({block:"start"});
   }
 }
 

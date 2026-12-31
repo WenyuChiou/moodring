@@ -57,7 +57,7 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 #news-result .lab-numbers b {font-size: clamp(24px, 6vw, 31px)}
 #news-result small {display: block; color: var(--muted); font-size: 13px; margin: 10px 0}
 #news-result strong {font-size: 15px}
-#news-pair {width: 100%; max-width: 100%; min-height: 46px; padding: 7px 9px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: 16px var(--sans)}
+#news-pair, #risk-moves select {width: 100%; max-width: 100%; min-height: 46px; padding: 7px 9px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: 16px var(--sans)}
 #news-result table {width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; margin: 10px 0 14px}
 #news-result caption {padding-bottom: 8px; color: var(--muted); font-size: 13px}
 #news-result th, #news-result td {text-align: center; padding: 5px 2px; border: 0; border-bottom: 1px solid var(--line)}
@@ -81,10 +81,23 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 #risk-summary .risk-errors b {font-size: 21px}
 #risk-summary small {display: block; color: var(--muted); font-size: 13px; margin-block: 9px}
 #risk-summary .risk-context {padding-top: 10px; border-top: 1px solid var(--line)}
-#risk-history {
+#risk-history, #risk-moves {
   border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px;
   font-size: 14px; scroll-margin-top: 94px;
 }
+#risk-moves {display: flex; flex-wrap: wrap; column-gap: 8px}
+#risk-moves > :not(select) {flex-basis: 100%; min-width: 0}
+#risk-moves > strong {display: flex; align-items: center; gap: 8px; font-size: 16px; margin-bottom: 12px}
+#moves-event {flex: 3 1 248px}
+#moves-period {flex: 2 1 188px}
+#risk-moves #risk-history {border: none; padding: 0; margin-top: 6px}
+#moves-study {text-align: center}
+#moves-results .lab-numbers {grid-template-columns: 1fr 1fr; margin: 12px 0 16px}
+#moves-results b {font-size: clamp(28px, 6vw, 34px); line-height: 1.15}
+#moves-results .lab-numbers > div:first-child b {color: var(--accent)}
+#moves-study p {text-wrap: balance}
+#moves-study small {display: block; font-size: 13px; color: var(--muted); margin-top: 4px}
+#moves-results > small {margin-block: 9px 0; text-wrap: balance}
 #risk-history figcaption {font-size: 16px; font-weight: 600; margin-bottom: 12px}
 #risk-history button {font-size: 14px; background: var(--surface); color: var(--muted)}
 #risk-history button[aria-pressed=true] {border-color: var(--accent); background: var(--raised); color: var(--ink)}

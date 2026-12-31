@@ -93,13 +93,53 @@
           </section>
           <div id="indicators" role="group" aria-label="Score inputs"></div>
         </section>
-        <section class="lab" id="lab" hidden aria-label="Explore past returns">
+        <section class="lab" id="lab" hidden aria-label="Explore returns and risk">
           <div class="lab-actions">
-            <button type="button" id="similar" data-icon="history" aria-controls="similar-panel" aria-expanded="false">Similar markets</button>
-            <button type="button" id="blind" data-icon="play" aria-controls="blind-panel" aria-expanded="false">20-day challenge</button>
+            <button type="button" id="similar" data-icon="history" aria-controls="similar-panel" aria-expanded="false">Similar days</button>
+            <button type="button" id="blind" data-icon="play" aria-controls="blind-panel" aria-expanded="false">20-day quiz</button>
+            <button type="button" id="mix" aria-controls="mix-panel" aria-expanded="false" hidden>ETF mix</button>
           </div>
           <div id="similar-panel" class="lab-panel" hidden></div>
           <div id="blind-panel" class="lab-panel" hidden></div>
+          <div id="mix-panel" class="lab-panel" hidden>
+            <div class="mix-grid">
+              <div>
+                <div class="mix-line mix-reading">
+                  <b>Annual volatility</b>
+                  <output id="mix-value" for="mix-correlation" aria-live="polite" aria-atomic="true"></output>
+                </div>
+                <div class="mix-track" aria-hidden="true"><i id="mix-bar"></i></div>
+                <div class="mix-line mix-reference">
+                  <span>At zero correlation</span><b id="mix-independent"></b>
+                </div>
+                <div class="mix-track" aria-hidden="true"><i id="mix-base-bar"></i></div>
+                <p>Equal weights, 20% annual volatility per ETF.</p>
+              </div>
+              <div>
+                <div id="mix-count" class="lab-choices" role="group" aria-label="Number of ETFs">
+                  <button type="button" aria-pressed="false" value="2">2 ETFs</button>
+                  <button type="button" aria-pressed="true" value="5">5 ETFs</button>
+                  <button type="button" aria-pressed="false" value="9">9 ETFs</button>
+                </div>
+                <div class="mix-line">
+                  <label for="mix-correlation">Pairwise correlation</label>
+                  <b id="mix-rho"></b>
+                </div>
+                <input id="mix-correlation" type="range" min="0" max="1" step="0.05" value="0.5">
+                <div class="mix-line mix-ends">
+                  <span>0 · Uncorrelated</span><span>1 · Perfectly aligned</span>
+                </div>
+              </div>
+            </div>
+            <details class="quiet-details" id="mix-evidence">
+              <summary>How often was volatility underestimated?</summary>
+              <p>We set correlation to zero, used 60 days of returns and checked the next 20 sessions.</p>
+              <div class="mix-line"><span>5 country ETFs · USD<small>2008–2026.09</small></span><span><b>94.83%</b><small>4,439 / 4,681</small></span></div>
+              <div class="mix-line"><span>0050 + 00646 · TWD<small>2020–2026.09</small></span><span><b>62.65%</b><small>951 / 1,518</small></span></div>
+              <small>Windows overlap. These rates cannot predict direction.</small>
+              <a class="source-note" data-icon="external" href="https://github.com/WenyuChiou/moodring/blob/main/reports/etf-diversification.md">Funds and method</a>
+            </details>
+          </div>
         </section>
         <div class="more">
           <div>

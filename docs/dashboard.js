@@ -26,6 +26,7 @@ let currentSnapshots={};
 const marketTabs={us:"美國",tw:"台灣",jp:"日本",kr:"韓國",eu:"歐洲"};
 // A single stroke style for actions and status. Accessible names stay on the controls.
 const paths={
+  mix:"M10 3a9 9 0 1 0 11 11H10Z M14 2v8h8a9 9 0 0 0-8-8Z",
   shield:"M12 2.5 3.5 6v5c0 5.5 3.5 9 8.5 11 5-2 8.5-5.5 8.5-11V6Z M7.5 12h2.6l1.5-3.3 1.6 6.5 1.3-3.2h2",
   pulse:"M2 12h5l3.5-9 4 18 3.5-9h4",
   play:"M8 4.5v15l12-7.5z M3 5v14",
@@ -788,6 +789,34 @@ function renderNewsStudy(previous,stress,signals,market,behavior,observations){
     box.scrollIntoView({block:"start"});
   }
 }
+function setupMix(){
+  const slider=byId("mix-correlation");
+  const choices=Array.from(byId("mix-count").querySelectorAll("button"));
+  const output=byId("mix-value");
+  const draw=()=>{
+    const count=Number(choices.find(button=>button.getAttribute("aria-pressed")==="true").value);
+    const rho=slider.valueAsNumber;
+    // All pairs have the same correlation. Both scales run from zero to a single ETF's volatility.
+    const ratio=Math.sqrt((1+(count-1)*rho)/count);
+    const independent=1/Math.sqrt(count);
+    const volatility=fraction=>(20*fraction).toFixed(2)+"%";
+    byId("mix-rho").textContent=rho.toFixed(2);
+    byId("mix-independent").textContent=volatility(independent);
+    byId("mix-base-bar").style.width=100*independent+"%";
+    byId("mix-bar").style.width=100*ratio+"%";
+    output.value=volatility(ratio);
+  };
+  for(const button of choices){
+    button.onclick=()=>{
+      for(const choice of choices)choice.setAttribute("aria-pressed",String(choice===button));
+      draw();
+    };
+  }
+  slider.oninput=draw;
+  draw();
+  byId("mix").prepend(icon("mix"));
+  byId("mix").hidden=false;
+}
 function renderLab(m,report){
   const current=report?.current, sample=current?.sample, cards=report?.cards;
   if(!sample || current.as_of!==m.observed_date || !Array.isArray(cards) || cards.length<3 ||
@@ -867,18 +896,28 @@ function renderLab(m,report){
     game.replaceChildren(make("small",names[key]+t(" · Historical replay "," · 歷史回放 ")+(round+1)+" / 3"),prompt,bar,controls,answer);
   }
   draw();
-  for(const id of ["similar","blind"]){
+  const actions=["similar","blind"];
+  if(byId("mix")){
+    setupMix();
+    actions.push("mix");
+  }
+  for(const id of actions){
     const btn=byId(id);
     btn.onclick=()=>{
       const open=btn.getAttribute("aria-expanded")!=="true";
-      for(const name of ["similar","blind"]){
+      for(const name of actions){
         const show=name===id && open;
         byId(name).setAttribute("aria-expanded",String(show));
         byId(name+"-panel").hidden=!show;
       }
+      if(open && id==="mix")byId("lab").scrollIntoView({block:"nearest"});
     };
   }
   byId("lab").hidden=false;
+  if(location.hash==="#mix" && byId("mix")){
+    byId("mix").click();
+    byId("lab").scrollIntoView({block:"start"});
+  }
 }
 function returnHistory(market){
   // Matched signal dates, lag 0, in reports/terminal-deviation.csv.

@@ -148,6 +148,40 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
   .lab-choices strong {font-size: 13px}
   #revealed-return {display: block}
 }
+#lab {scroll-margin-block-start: 100px}
+.mix-grid {display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px,7vw,100px); align-items: center}
+.mix-line {display: flex; justify-content: space-between; align-items: baseline; gap: 2px 10px; flex-wrap: wrap; margin-top: 12px; font-size: 15px}
+.mix-reading {margin-top: 0}
+.mix-reading output {font-size: clamp(32px,5vw,44px); font-weight: 650; line-height: 1.15; color: var(--accent)}
+.mix-track {height: 8px; margin: 8px 0 16px; background: var(--raised); border-radius: 4px}
+.mix-track i {display: block; height: 100%; background: var(--muted); border-radius: inherit}
+#mix-bar {background: var(--accent)}
+.mix-reference {color: var(--muted)}
+.mix-reference b {font-size: 20px; line-height: 1.15}
+#mix-count [aria-pressed=true] {color: var(--accent); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor}
+#mix-correlation {display: block; width: 100%; min-height: 44px; margin: 0; cursor: pointer; accent-color: var(--accent)}
+.mix-ends {font-size: 13px; color: var(--muted); margin-top: 0}
+#mix-evidence {margin-top: 16px; border-top: 1px solid var(--line); border-bottom: none; padding-bottom: 0}
+#mix-evidence > summary {min-height: 44px}
+#mix-evidence .mix-line {font-size: 14px; gap: 2px 12px; margin-top: 8px}
+#mix-evidence .mix-line b {font-size: 18px}
+#mix-evidence .mix-line small {font-size: 13px; margin-top: 0}
+#mix-evidence .mix-line span:last-child {text-align: end}
+#mix-evidence > small {margin-top: 12px}
+@media (max-width: 790px) {
+  .mix-grid {grid-template-columns: minmax(0,1fr); gap: 18px}
+}
+@media (max-width: 640px) {
+  .lab-actions button {flex-direction: column; padding-inline: 2px; gap: 4px}
+  .lab-actions button+button::before {height: 30px; top: 15px}
+}
+@media (forced-colors: active) {
+  .mix-track {outline: 1px solid CanvasText}
+  .mix-track i {border-top: 8px solid CanvasText}
+  #mix-count [aria-pressed=true], .lab-actions button[aria-expanded=true] {border: 3px solid Highlight}
+  #mix-evidence > summary {-webkit-tap-highlight-color: transparent}
+  #mix-evidence > summary:active {outline: 2px solid Highlight}
+}
 .wrap {max-width: 1200px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 32px)}
 a, summary {color: var(--accent); text-underline-offset: 4px}
 a:hover, summary:hover {text-decoration: underline}

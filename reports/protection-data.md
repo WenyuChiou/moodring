@@ -94,20 +94,22 @@ QLIKE 衡量變異數預測誤差，對低估大幅波動更敏感。以實際�
 | 美元 ETF | 高波動組天數 | 高波動組之後 | 一般組之後 | 全部樣本誤差 | 分組誤差 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [台灣 EWT](https://www.ishares.com/us/products/239686/ishares-msci-taiwan-etf) | 615 | 39.05% | 19.60% | 4.865 | 4.888 |
-| [美國 IVV](https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf) | 1,126 | 26.52% | 12.86% | 3.244 | 3.259 |
+| [美國 IVV](https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf) | 1,126 | 26.52% | 12.86% | 3.246 | 3.261 |
 | [日本 EWJ](https://www.ishares.com/us/products/239665/ishares-msci-japan-etf) | 701 | 27.79% | 16.36% | 3.548 | 3.555 |
 | [韓國 EWY](https://www.ishares.com/us/products/239681/EWY) | 793 | 50.05% | 22.12% | 5.968 | 5.974 |
 | [歐元區 EZU](https://www.ishares.com/us/products/239644/ishares-msci-eurozone-etf) | 973 | 35.60% | 17.97% | 4.619 | 4.607 |
 
-**減少回撤要付出多少代價？** 以 IVV 為例，高波動時持有一半，其他時候全數持有，每 21 個交易日檢查一次，只在目標改變時調整。來回成本 0.30%、資料當日取得時，21 種起點的最大回撤中位數從持續持有的 51.48% 降到 30.85%，期末資產也從本金的 7.87 倍降到 6.38 倍。現金按零利率計。
+**減少回撤要付出多少代價？** 以 IVV 為例，高波動時持有一半，其他時候全數持有，每 21 個交易日檢查一次，只在目標改變時調整。來回成本 0.30%、資料當日取得時，21 種起點的最大回撤中位數從持續持有的 51.48% 降到 30.85%，期末資產也從本金的 7.91 倍降到 6.39 倍。現金按零利率計。
 
 五檔基金、兩種資料時間、三種成本、21 種起點合計 630 種設定。減碼後每一種設定的最大回撤都較小，只有 5 種期末資產超過持續持有，全部來自 EWJ。這些比較共用行情，不能把 5 / 630 當成未來勝率。另一個直接反例是 SPY。從進場價算，20 日內曾收低至少 5% 的比例在 2008–2026 年為高波動組 34.15%、一般組 11.58%，但在 1995–2002 年分別為 24.25%、26.50%。
 
-**Evidence in brief.** Higher trailing volatility separated more volatile periods in all five US-listed ETFs. Grouping by volatility did not reliably improve 20-session return forecasts. Cutting exposure reduced drawdowns but finished ahead of holding in only 5 of 630 overlapping scenarios. The test uses USD returns and US trading hours. It does not establish a live trading advantage.
+**配息修正**　五檔 ETF 的除息金額已逐日與發行商淨值表核對。最明顯的差異是 IVV 在 2016 年 3 月 23 日的配息，[另一份歷史紀錄](https://twelvedata.com/markets/168808/etf/nyse/ivv/historical-data/dividends)也列出這筆。2003 年 12 月 16 日的 IVV 與 EZU 另有來源分歧，重算採發行商兩張表一致的紀錄。相較[前版](https://github.com/WenyuChiou/moodring/blob/9eece2013ffa9a8066cb3812b844f499141908da/reports/protection-data.md)，IVV 個別 20 日報酬最多相差 0.58 個百分點。已更新期末偏離、波動檢驗和交易模擬三張表。檢驗結論與買賣決策均未改變。
+
+**Evidence in brief.** Higher trailing volatility separated more volatile periods in all five US-listed ETFs. Grouping by volatility did not reliably improve 20-session return forecasts. Cutting exposure reduced drawdowns but finished ahead of holding in only 5 of 630 overlapping scenarios. The estimates use USD returns, US trading hours and issuer distributions. Updating the cash amounts changed individual IVV returns by up to 0.58 percentage points over 20 sessions. The trading decisions stayed the same. It does not establish a live trading advantage.
 
 ### 計算與限制
 
-- 2026 年 12 月 31 日彙整。Yahoo Finance 日線從 2003 年起，各有 5,960 個美股交易日。使用已按分割調整的收盤價，配息於除息日收盤再投入。測試自 2008 年起，最後到期日為 2026 年 9 月 10 日。美國掛牌 ETF 含匯率與交易時段差異。這五檔共享市場因素，不能取代各地指數的獨立驗證。
+- 2026 年 12 月 31 日彙整。Yahoo Finance 日線從 2003 年起，各有 5,960 個美股交易日。使用已按分割調整的收盤價，按各檔 iShares 歷史配息表的金額在除息日收盤再投入。測試自 2008 年起，最後到期日為 2026 年 9 月 10 日。美國掛牌 ETF 含匯率與交易時段差異。這五檔共享市場因素，不能取代各地指數的獨立驗證。
 - 每檔各用自己的近 20 日對數報酬平方平均，乘 252 再開根號。從第 62 個交易日起保留訓練訊號，每季只用季前已到期的日期，取其訊號日波動率的第 80 百分位為門檻。嚴格高於門檻才歸入高波動組。觀察次日收盤到第 21 個交易日收盤。另將輸入延遲一個交易日。前後半期、逐年剔除、同時排除 2008 與 2020 年及錯開起點都列入檢查。
 - [140 項統計檢驗](etf-volatility-tests.csv)中的 end_pct、annual_vol 是高組減一般組的百分點差，fall5、fall10 是期內跌幅達標比例差（0 到 1 的比率相減）。ret_error、vol_error 是全體中位數減分組中位數的預測誤差，recent_error 則以最近 20 日波動為對照。前兩項分組差分別檢驗期末報酬與年化波動。分組後的波動點估計也未能穩定勝過兩個對照。
 - 以 42、84 個交易日為循環區塊，各配對重抽 200 萬次，PCG64 種子 20261231。連同先前比較共 2,800 項，雙側 95% 區間採 Bonferroni 校正。mc_lo、mc_hi 用二項分布再向外取保守界線。每一組延遲及區塊長度都須通過，分段與剔除檢查為正，且至少 15 種起點同向。這些回測重複用了部分歷史，不改變公開評分或前瞻帳。

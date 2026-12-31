@@ -11,6 +11,67 @@ from scripts import study_investors as study
 from src import investor_sources as sources
 
 
+def _ivv(*pairs):
+    header = ("As Of", "NAV per Share", "Ex-Dividends", "Shares Outstanding")
+    rows = [header, *((day, "10", "0", v) for day, v in pairs)]
+    data = "".join("<ss:Row>" + "".join(f"<ss:Data>{v}</ss:Data>" for v in row)
+                   + "</ss:Row>" for row in rows)
+    return ('<title>iShares Core S&amp;P 500 ETF</title><ss:Worksheet ss:Name="Historical">'
+            + data + '</ss:Worksheet>').encode()
+
+
+@pytest.mark.parametrize("bad", [None, "--", "", "0"])
+def test_ivv_does_not_bridge_a_missing_session_and_resumes(bad):
+    rows = [("Apr 01, 2024", 100)]
+    if bad is not None:
+        rows.append(("Apr 02, 2024", bad))
+    rows.extend([("Apr 03, 2024", 110), ("Apr 04, 2024", 121)])
+    assert sources.creations_us(_ivv(*reversed(rows))) == {date(2024, 4, 4): pytest.approx(10)}
+
+
+def test_ivv_skips_good_friday_and_weekend_even_when_issuer_lists_them():
+    raw = _ivv(("Mar 28, 2024", 100), ("Mar 29, 2024", 101), ("Mar 31, 2024", 99),
+               ("Apr 01, 2024", 110))
+    assert sources.creations_us(raw) == {date(2024, 4, 1): pytest.approx(10)}
+
+
+@pytest.mark.parametrize("day,amount", [("Apr 03", "--"), ("Apr 04", 110), ("Apr 03", 145)])
+def test_ivv_invalid_latest_pair_cannot_refresh_an_older_change(day, amount):
+    raw = _ivv(("Apr 01, 2024", 95), ("Apr 02, 2024", 100), (day + ", 2024", amount))
+    with pytest.raises(ValueError, match="empty series"):
+        live.read_one("us-flow", date(2024, 4, 4), lambda url: raw)
+
+
+def test_ivv_rejects_duplicate_dates_and_wrong_funds():
+    row = ("Apr 01, 2024", 100)
+    with pytest.raises(ValueError, match="duplicate period"):
+        sources.creations_us(_ivv(row, row))
+    with pytest.raises(ValueError, match="wrong iShares fund"):
+        sources.creations_us(_ivv(row).replace(b"500 ETF", b"400 ETF"))
+
+
+def test_ivv_missing_pair_keeps_receipt_and_recovers_next_valid_day(monkeypatch):
+    monkeypatch.setattr(live, "KEYS", ("us-flow",))
+    rows = [("Apr 01, 2024", 95), ("Apr 02, 2024", 100)]
+    ledger = {}
+
+    def observe(day):
+        now = datetime(2024, 4, day, 22, tzinfo=timezone.utc)
+        return live.refresh(ledger, lambda url: _ivv(*rows), lambda: now)["us-flow"]
+
+    assert observe(2)["event"] == "new"
+    rows.append(("Apr 04, 2024", 110))
+    interrupted = observe(4)
+    assert interrupted["status"] == "failed" and interrupted["period"] == "2024-04-02"
+    rows.append(("Apr 05, 2024", 121))
+    assert observe(5)["event"] == "new"
+    assert observe(5)["event"] == "unchanged"
+    data = ledger["us-flow"]
+    assert list(data) == ["2024-04-02", "2024-04-05"]
+    assert data["2024-04-02"][0]["received_at"] == "2024-04-02T22:00:00+00:00"
+    assert data["2024-04-05"][0]["value"] == pytest.approx(10)
+
+
 def _stub_feeds(monkeypatch, responses, keys=("us-tone", "tw-tone")):
     from datetime import timedelta
 

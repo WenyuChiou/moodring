@@ -19,6 +19,8 @@ import unicodedata
 from bs4 import BeautifulSoup
 from openpyxl import load_workbook
 
+from src.market_sessions import get_calendar
+
 
 def number(value):
     if isinstance(value, bool):
@@ -87,25 +89,30 @@ def creations_us(raw):
             for row in re.findall(r"<ss:Row\b[^>]*>(.*?)</ss:Row>", tab, re.S)]
     if rows[0] != ["As Of", "NAV per Share", "Ex-Dividends", "Shares Outstanding"]:
         raise ValueError("unexpected IVV data columns")
+    periods = set()
     shares = {}
     for row in rows[1:]:
-        if len(row) != 4 or row[3] in ("--", ""):
+        if not row:
             continue
         d = datetime.strptime(row[0], "%b %d, %Y").date()
-        if d.year >= 2015 and number(row[3]) > 0:
-            put(shares, d, row[3])
-    return changes(shares, 1, 6)
-
-
-def changes(values, steps, max_days):
-    days = sorted(values)
+        if d.year < 2015:
+            continue
+        if d in periods:
+            raise ValueError(f"invalid or duplicate period {d}")
+        periods.add(d)
+        if len(row) == 4 and row[3] not in ("--", ""):
+            shares[d] = number(row[3])
+    if not shares:
+        return {}
+    # Only consecutive exchange sessions count, even if an intervening row is absent.
+    days = get_calendar("NYSE").valid_days(min(periods), max(periods)).date
     out = {}
-    for a, b in zip(days, days[steps:]):
-        if (b-a).days <= max_days and values[a] > 0 and values[b] > 0:
-            change = 100 * (values[b] / values[a] - 1)
-            if abs(change) < 45:  # skip scale breaks
-                out[b] = change
-    return out
+    for a, b in zip(days, days[1:]):
+        if a in shares and b in shares and shares[a] > 0 and shares[b] > 0:
+            if 100 * abs(shares[b] - shares[a]) < 45 * shares[a]:
+                out[b] = 100 * (shares[b] / shares[a] - 1)
+    # This reader feeds the latest observation. Never fall back across a broken pair.
+    return out if len(days) and days[-1] in out else {}
 
 
 def aaii(raw):

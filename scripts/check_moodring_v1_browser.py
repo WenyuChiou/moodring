@@ -198,6 +198,33 @@ def check_risk_freshness(page, base, language, market_records, health, research,
         page.unroute("**/dashboard.json")
 
 
+def check_return_history(page, market, units):
+    """The historical log-return comparison has its own time period and fixed unit."""
+    current, earlier, excluded = {
+        "us": (["5.12", "2.62"], ["3.95", "3.98"], ["4.71", "2.50"]),
+        "tw": (["6.22", "3.61"], ["6.92", "6.23"], ["5.58", "3.42"]),
+    }[market]
+    chart = page.locator("#risk-history")
+    values = chart.locator(".departure-row b")
+    periods = chart.locator("button")
+    omit = chart.locator("input[type=checkbox]")
+    expect(values).to_have_text(current)
+    omit.check()
+    expect(values).to_have_text(excluded)
+    units.nth(1).click()
+    expect(values).to_have_text(excluded)
+    periods.nth(1).press("Enter")
+    expect(periods.nth(1)).to_have_attribute("aria-pressed", "true")
+    expect(omit).to_be_disabled()
+    expect(values).to_have_text(earlier)
+    periods.nth(0).click()
+    expect(omit).to_be_checked()
+    expect(values).to_have_text(excluded)
+    omit.uncheck()
+    expect(values).to_have_text(current)
+    units.nth(0).click()
+
+
 def check_risk_and_costs(page, research, market, timely):
     if risk := research.get("volatility", {}).get(market):
         current = risk["current"]
@@ -211,6 +238,7 @@ def check_risk_and_costs(page, research, market, timely):
         expect(page.locator("#risk-brief b")).to_have_text(f"{value*(20/252)**.5:.1f}%")
         controls.nth(0).press("Enter")
         expect(page.locator("#risk-brief b")).to_have_text(f"{value:.1f}%")
+        check_return_history(page, market, controls)
         page.locator("#risk-outlook summary").click()
     if "behavior" not in research:
         return

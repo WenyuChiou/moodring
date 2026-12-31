@@ -880,6 +880,67 @@ function renderLab(m,report){
   }
   byId("lab").hidden=false;
 }
+function returnHistory(market){
+  // Matched signal dates, lag 0, in reports/terminal-deviation.csv.
+  // Each pair gives [mean absolute deviation in log percentage points, sessions].
+  const us=market==="us";
+  const periods=us ? {
+    recent:[[5.12,1174],[2.62,3507]], early:[[3.95,1146],[3.98,722]], reduced:[[4.71,778],[2.50,3397]]
+  } : {
+    recent:[[6.22,776],[3.61,3794]], early:[[6.92,656],[6.23,1417]], reduced:[[5.58,524],[3.42,3552]]
+  };
+  const chart=document.createElement("figure");
+  chart.id="risk-history";
+  const label=us?"SPY":t("TAIEX","加權指數");
+  chart.append(make("figcaption",label+t(" 20-day returns vs. the median"," 的 20 日報酬離中位數多遠？")));
+  const controls=make("div","");
+  controls.className="lab-choices";
+  controls.setAttribute("role","group");
+  controls.setAttribute("aria-label",t("Historical period","歷史時期"));
+  const recent=make("button","2008–2026"), early=make("button","1995–2002");
+  const toggle=make("label",""), omit=document.createElement("input");
+  omit.type="checkbox";
+  toggle.append(omit,t("Exclude starts in 2008 and 2020","排除 2008、2020 年起算日"));
+  const results=make("div","");
+  results.id="departure-results";
+  results.setAttribute("aria-live","polite");
+  results.setAttribute("aria-atomic","true");
+  function draw(older){
+    recent.setAttribute("aria-pressed",String(!older));
+    early.setAttribute("aria-pressed",String(older));
+    omit.disabled=older;
+    toggle.hidden=older;
+    const data=older?periods.early:omit.checked?periods.reduced:periods.recent;
+    results.replaceChildren();
+    data.forEach(([value,count],i)=>{
+      const row=make("div","");
+      row.className="departure-row";
+      const group=make("span",i?t("Typical","一般"):t("High volatility","高波動"));
+      group.append(make("small",count.toLocaleString(zh?"zh-TW":"en")+t(" starts"," 個起算日")));
+      const bar=make("span","");
+      bar.className="departure-bar";
+      bar.style.setProperty("--length",value/8*100+"%");
+      bar.setAttribute("aria-hidden","true");
+      row.append(group,bar,make("b",value.toFixed(2)));
+      results.append(row);
+    });
+    const note=us?t("The groups were almost identical in 1995–2002.","1995–2002 年兩組幾乎沒有差距。"):
+      t("The gap was not statistically robust in Taiwan.","台股的差距未通過統計檢驗。");
+    results.append(make("p",note+t(" This comparison cannot predict direction.","無法據此判斷漲跌。")));
+  }
+  for(const button of [recent,early]){
+    button.type="button";
+    button.setAttribute("aria-controls",results.id);
+    button.onclick=()=>draw(button===early);
+    controls.append(button);
+  }
+  omit.setAttribute("aria-controls",results.id);
+  omit.onchange=()=>draw(false);
+  chart.append(controls,toggle,make("small",t("Mean distance from the prior median in log percentage points. Windows overlap.",
+    "平均距離以對數百分點計算，觀察期間有重疊。")),results);
+  draw(false);
+  return chart;
+}
 function renderVolatility(m,validation,health){
   const box=byId("risk-outlook"), brief=byId("risk-brief"), panel=byId("risk-summary");
   const audit=validation.volatility?.[key], current=audit?.current, errors=audit?.mae;
@@ -958,14 +1019,17 @@ function renderVolatility(m,validation,health){
     }
   }
   refresh();
+  // Keep this historical comparison independent of live status and annualization.
+  const history=returnHistory(key);
+  panel.after(history);
   if(us){
     setInterval(refresh,60000);
     document.addEventListener("visibilitychange",refresh);
   }
   box.hidden=false;
-  if(location.hash==="#risk-outlook"){
+  if(location.hash==="#risk-outlook" || location.hash==="#risk-history"){
     box.open=true;
-    box.scrollIntoView({block:"start"});
+    (location.hash==="#risk-history"?history:box).scrollIntoView({block:"start"});
   }
 }
 

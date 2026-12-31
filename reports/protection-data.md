@@ -6,6 +6,35 @@
 
 [五檔 ETF 的波動分組與減碼代價](#五檔-etf-的波動分組)涵蓋台灣、美國、日本、韓國和歐元區。
 
+[台股回看](https://wenyuchiou.github.io/moodring/tw.html?market=tw#risk-history)和[美股回看](https://wenyuchiou.github.io/moodring/tw.html?market=us#risk-history)可切換時期，查看 20 日報酬離歷史中位數多遠。[下載 20 組比較](terminal-deviation.csv)
+
+## 20 日期末報酬偏離多少？
+
+**SPY 的兩組差距隨時期而變。** 2008 年以來，波動偏高後的報酬離歷史中位數較遠。1995–2002 年兩組幾乎相同。台灣加權指數兩個時期均未通過完整統計檢驗。這個比較可以用來檢查風險假設，不能用來判斷漲跌。
+
+|市場與起算年|高波動組|一般組|高波動組天數|一般組天數|
+|---|---:|---:|---:|---:|
+|加權指數 2008–26|6.22|3.61|776|3,794|
+|加權指數 1995–02|6.92|6.23|656|1,417|
+|SPY 2008–26|5.12|2.62|1,174|3,507|
+|SPY 1995–02|3.95|3.98|1,146|722|
+
+表中數值是**平均絕對距離，以對數百分點計算**。用當天收盤判斷分組，從下一個交易日收盤起持有 20 個交易日。先算 100 乘以期末價與進場價比值的自然對數，減去季初已知的同市場歷史中位數，取絕對值後在各組內平均。距離同時包含上漲和下跌。每個起算日各算一筆，持有期可能重疊。
+
+1. 分別計算過去 20 和 60 個交易日日對數報酬的均方根，取兩者的幾何平均。高於當季以前已到期樣本的第 80 百分位才分到高波動組。每季更新門檻，高組不一定占測試期兩成。另以晚一個交易日收到行情重算。
+2. 排除 2008 和 2020 年的起算日後，SPY 的兩組平均距離為 4.71 和 2.50，加權指數為 5.58 和 3.42。這項操作只篩選已計算的起算日，沒有重估門檻。CSV 中這些列的檢驗欄位留空。
+3. 能分組不代表能報出下一次的幅度。用分組後的歷史平均距離來預測下一筆，近期 SPY 的平均平方誤差相對全體平均改善 7.37%，相對只用 20 日波動分組則改善 0.74%。20 組都沒有穩健勝過兩個對照。報酬方向、波動率和偏離幅度分開評估，沒有因此更動熱度或前瞻紀錄。
+4. 高低組差距通過的有 2008 年起的 SPY、IVV，2005 年起的 VTI 和 1928–1992 年的[美國市場日報酬](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library/f-f_factors.html)。前三檔持股與日期有重疊。最後一組用 Mkt-RF 加 RF，屬於事後整理的市場資料。沒有假定當年能交易這些 ETF。
+
+**How to read the chart.** Each bar is the average absolute distance between a 20-session log return and its historical median at the start of the quarter. A larger distance can come from a gain or a loss. The recent SPY gap almost disappeared in 1995–2002. No sample consistently beat both benchmarks when predicting the size of the next deviation.
+
+### 樣本與查核
+
+- [彙總檔](terminal-deviation.csv)的 tw、us 分別代表加權指數與 SPY，後接 1993 表示從 1993 年資料獨立起算。jp、kr、eu 使用原市場指數，FFUS 為美國市場日資料。其餘為 ETF 代號。lag 是額外延遲日數，first 和 last 是起算日，最後一期到期日不晚於 2026-09-10。顯示圖用 lag 為 0 的資料。
+- 近期台美從 2003 年開始累積，2008 年起評分。較早兩段分別累積至少 504 筆已到期資料，從 1995 年起評分。另以當地交易日曆、合格收盤和配息驗證 ETF 資料。006208 在 2013–2018 年有 198 日缺有效收盤，依[證交所](https://www.twse.com.tw/zh/trading/historical/stock-day.html)保留缺口，不能視為零報酬。[除息日期](https://www.twse.com.tw/zh/ETFortune/dividendList?stkNo=006208&startDate=2013&endDate=2026)優先採用官方紀錄。
+- 差距要求兩個時點均高於一般組均值的 10%，各組至少 100 筆，前後兩半和逐年剔除後仍為正，21 個起點至少 15 個正向。預測幅度須在兩個對照下均至少改善 1%，同樣檢查分段和起點。符合初篩才在原交易日序列用 42 和 84 日循環區塊各重抽 400 萬次。種子 20261231，按累計 6,128 項比較校正，單尾 0.025/6128 的保守二項序位取第 5 小，須仍大於零。樣本不足的重抽按不利方向計入。
+- scale_both_lags 記錄高低組差是否通過，point_both_lags 記錄是否同時通過分組和兩種幅度對照。gain_vs_history_pct、gain_vs_20d_pct 分別為相對全體歷史與近 20 日分組的平方誤差改善百分比，負值表示惡化。歷史重複使用和資料修訂仍有限制。
+
 ## 先看預測誤差
 
 訊號日為 t，進場價為下一次收盤價。主要結果始終是從 t+1 到 t+21 的期末報酬。下表比較八項價格條件和加入選擇權波動落差後的模型，平均絕對誤差（MAE）以百分點表示，愈小愈好。

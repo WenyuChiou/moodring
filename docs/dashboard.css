@@ -81,6 +81,28 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 #risk-summary .risk-errors b {font-size: 21px}
 #risk-summary small {display: block; color: var(--muted); font-size: 13px; margin-block: 9px}
 #risk-summary .risk-context {padding-top: 10px; border-top: 1px solid var(--line)}
+#risk-history {
+  border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px;
+  font-size: 14px; scroll-margin-top: 94px;
+}
+#risk-history figcaption {font-size: 16px; font-weight: 600; margin-bottom: 12px}
+#risk-history button {font-size: 14px; background: var(--surface); color: var(--muted)}
+#risk-history button[aria-pressed=true] {border-color: var(--accent); background: var(--raised); color: var(--ink)}
+#risk-history button:hover {color: var(--accent)}
+#risk-history label:not([hidden]) {display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer}
+#risk-history input {height: 17px; width: 17px; margin: 0; accent-color: var(--accent)}
+#risk-history small {display: block; font-size: 13px; line-height: 1.5; color: var(--muted)}
+#risk-history > small {margin-block: 7px 12px; text-wrap: balance}
+.departure-row {display: grid; grid-template-columns: 7em minmax(0,1fr) 4.2em; align-items: center; gap: 10px; margin: 10px 0}
+.departure-row b {font-size: 25px; line-height: 1.15; text-align: end; color: var(--ink)}
+.departure-row:first-child b {color: var(--accent)}
+.departure-bar {height: 8px; background: var(--line)}
+.departure-bar::before {display: block; content: ""; width: var(--length); border-top: 8px solid var(--muted)}
+.departure-row:first-child .departure-bar::before {border-color: var(--accent)}
+#departure-results p {margin: 13px 0 4px; text-wrap: balance}
+@media (forced-colors: active) {
+  #risk-history button[aria-pressed=true] {outline: 2px solid Highlight; outline-offset: -4px}
+}
 @media (max-width: 370px) {
   #risk-outlook > summary {gap: 6px; font-size: 14px}
   #risk-brief b {font-size: 16px}

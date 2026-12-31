@@ -1,6 +1,6 @@
 # SPY 高波動後，20 個交易日的漲跌有多大？
 
-[操作圖表](https://wenyuchiou.github.io/moodring/tw.html?market=us#risk-moves) · [English dashboard](https://wenyuchiou.github.io/moodring/index.html?market=us#risk-moves) · [24 列統計](spy-movement.csv)
+[操作圖表](https://wenyuchiou.github.io/moodring/tw.html?market=us#risk-moves) · [English dashboard](https://wenyuchiou.github.io/moodring/index.html?market=us#risk-moves) · [28 列統計](spy-movement.csv)
 
 **過去波動大，接下來大漲或大跌都較常見。這個差距沒有穩定地指出方向。** SPY 在高波動組有 785 次期末漲跌至少 5%，其中上漲 516 次，下跌 269 次。只盯著高波動組，還會錯過另外 874 次大幅漲跌。
 
@@ -15,7 +15,39 @@
 - **有多少沒發生**　高波動組有 1,075 / 1,860 次期末漲跌不到 5%，占 57.8%。
 - **有多少次獨立交易**　表裡的 7,448 個觀察日有重疊。相鄰兩個持有期共享 19 個交易日的變化，不能當作獨立試驗。
 
-## 哪些時候不成立
+## 42.2% 裡有多少是下跌？
+
+選「期末漲跌至少 5%」，用「占比」和「次數」切換。每一欄的分母是該欄的全部觀察日。以下是預設的 1997–2026 年資料。
+
+|20 日期末結果|過去波動 >20% 的 1,860 次|過去波動 ≤20% 的 5,588 次|
+|---|---:|---:|
+|上漲至少 5%|27.7%（516）|8.3%（466）|
+|漲跌不到 5%|57.8%（1,075）|84.4%（4,714）|
+|下跌至少 5%|14.5%（269）|7.3%（408）|
+
+高波動組的全部 1,860 次觀察中，**下跌至少 5% 占 14.5%**。若只看漲跌至少 5% 的 785 次，269 次下跌占 34.3%。兩個問題的分母不同。圖上選「占比」時，橫條代表各組內的比例。選「次數」時，兩欄改用同一把尺，次數相同的橫條等長。比例各自四捨五入，合計可能與 100% 略有差異。
+
+## 換成 1993–2025 年呢？
+
+選「1993–2025」可從 SPY 掛牌初期算得出 20 日波動時開始看。第一個觀察日為 1993 年 3 月 1 日，最後到期日為 2025 年 12 月 31 日，共 8,247 次。原圖採用多個模型都有資料的共同期間。兩個樣本重疊，不能合併計數。
+
+|未來 20 日|近 20 日波動 >20%|近 20 日波動 ≤20%|
+|---|---:|---:|
+|期末漲跌至少 5%|785 / 1,861（42.2%）|908 / 6,386（14.2%）|
+|期間年化波動 >20%|1,108 / 1,861（59.5%）|753 / 6,386（11.8%）|
+
+排除涉及 2008 和 2020 年的期間，第一列是 41.2% 和 13.6%。全期行情晚一個交易日才取得，則為 42.6% 和 14.1%。這個差距不足以估計下一次的報酬。從 1997 年起，用當時已到期的同組報酬中位數預測，7,077 個可比較區間的平均絕對誤差為 3.339 個百分點，直接用全部已到期的歷史中位數為 3.324 個百分點。兩種預測都要求至少 504 筆歷史資料和每組至少 50 筆。
+
+補充檢查用 42、84、252 個交易日的循環區塊，分別看兩組事件率的差距，以及有無事件時高波動組占比的差距，也檢查行情延遲一天。第一次計算只確認了 24 項中的 5 項。之後用相同日期與門檻，採重要性抽樣增加少見情形的出現次數，再依抽取機率修正。兩個風險問題各有 12 項符合條件。這次數值複核沿用相同歷史，沒有增加獨立交易或前瞻驗證。
+
+<details>
+<summary>1993–2025 的檢查門檻</summary>
+
+每個風險問題有兩種資料延遲、三種區塊長度和兩個差值。每次重抽保留完整交易日日曆長度，最後一塊只取所需天數。差值不超過 10 個百分點或分母為零都算不利。以每項 262,144 次加權抽樣估計不利比例的保守上限，含計算誤差裕量，12 項都必須小於 0.025 / 106,422。分母計入整個研究到這一輪的多次比較。兩個問題的最大上限分別小於 6.03 × 10⁻⁸ 和 4.14 × 10⁻⁸。上限只適用於這批資料的重抽分布，不能當作未來判斷錯誤的機率。
+
+</details>
+
+## 回到預設的 1997–2026 年，哪些時候不成立？
 
 剔除觀察日或結束日在 2008 或 2020 年的期間，第一列是 41.2% 和 15.0%。晚一個交易日拿到行情，全期間是 42.6% 和 15.5%。不同起始日、不同年代的結果仍會改變。
 
@@ -33,3 +65,5 @@
 ## Reading the chart
 
 SPY moved at least 5% in either direction in 42.2% of high-volatility windows and 15.6% of the remaining windows. More than half of all such moves began in the second group. The groups use annualized root mean square log returns over the prior 20 sessions, with a 20% cutoff. Each outcome runs from the next close to the close 20 sessions later. The second row measures realized volatility over that interval. The windows overlap, and the last one ends on September 10, 2026. These historical frequencies do not predict the direction of the next move.
+
+Select **Share** or **Count** to separate gains of at least 5%, moves smaller than 5% in either direction, and losses of at least 5%. The bars show the share within each column or the counts on a common scale. In the default period, 269 of 1,860 high-volatility windows ended down at least 5% (14.5%). The **1993–2025** option uses only the history needed for the 20-day rule through December 31, 2025. The two groups recorded large moves in 42.2% and 14.2% of windows. The samples overlap. Grouping by recent volatility did not improve median return forecasts.

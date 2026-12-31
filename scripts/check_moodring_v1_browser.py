@@ -238,6 +238,30 @@ def check_spy_history(page, market, units):
     expect(values).to_have_text(["42.2%", "15.6%"])
     for label in ("785 / 1,860", "874 / 5,588", "52.7%", "57.8%"):
         expect(page.locator("#moves-results")).to_contain_text(label)
+    distribution = page.locator("#moves-breakdown")
+    cells = distribution.locator("td")
+    buttons = distribution.locator("button")
+    expect(buttons).to_have_count(2)
+    expect(cells).to_have_text(["27.7%", "8.3%", "57.8%", "84.4%", "14.5%", "7.3%"])
+    bar_widths = "cells => cells.map(td => parseFloat(getComputedStyle(td, '::after').width))"
+    shares = cells.evaluate_all(bar_widths)
+    assert shares[4] > shares[5] > 0
+    buttons.last.press("Enter")
+    expect(buttons.last).to_be_focused()
+    expect(buttons.last).to_have_attribute("aria-pressed", "true")
+    expect(cells).to_have_text(["516", "466", "1,075", "4,714", "269", "408"])
+    counts = cells.evaluate_all(bar_widths)
+    assert 0 < counts[4] < counts[5]
+    period.select_option("long")
+    expect(values).to_have_text(["42.2%", "14.2%"])
+    expect(cells).to_have_text(["516", "492", "1,076", "5,478", "269", "416"])
+    buttons.first.click()
+    expect(cells).to_have_text(["27.7%", "7.7%", "57.8%", "85.8%", "14.5%", "6.5%"])
+    expect(page.locator("#moves-results")).to_contain_text("2025-12-31")
+    mode.select_option("stress")
+    expect(distribution).to_be_hidden()
+    expect(values).to_have_text(["59.5%", "11.8%"])
+    mode.select_option("movement")
     period.select_option("omit")
     expect(values).to_have_text(["41.2%", "15.0%"])
     mode.select_option("stress")
@@ -247,6 +271,7 @@ def check_spy_history(page, market, units):
     expect(values).to_have_text(["59.6%", "13.5%"])
     units.nth(0).click()
     mode.select_option("distance")
+    expect(distribution).to_be_hidden()
     expect(page.locator("#moves-results")).to_be_hidden()
     expect(page.locator("#risk-history")).to_be_visible()
 

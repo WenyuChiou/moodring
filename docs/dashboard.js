@@ -790,6 +790,74 @@ function renderNewsStudy(previous,stress,signals,market,behavior,observations){
     box.scrollIntoView({block:"start"});
   }
 }
+function weightStudy(){
+  // WX0 in reports/etf-risk-share.csv. The maxima can belong to different funds.
+  const choices=[
+    {label:t("Equal","等額"),values:["28.0%","20.0%","18.16%","4.68%","0.691%"],
+      note:t("Equal amounts left more risk in a single fund.",
+        "每檔花一樣的錢，風險反而較集中。")},
+    {label:t("Fixed","固定"),values:["29.1%","30.7%","17.52%","4.49%","0.712%"],
+      note:t("Fixed weights use 2004–07 volatility. Drawdowns were similar.",
+        "比重按 2004–07 年波動固定。兩組回撤相近。")}
+  ];
+  const adjusted=["25.7%","26.0%","17.49%","4.50%","0.680%"];
+  const metrics=[t("Top risk share","最高風險占比"),t("Top weight","最大投入占比"),t("Annualized vol.","年化波動"),
+    t("Max drawdown","最大回撤"),t("Net return","費後報酬")];
+  const box=make("details","");
+  box.id="mix-weights";box.className="quiet-details";
+  const headline=make("summary",t("Do equal investments split risk equally?","五檔各投 20%，風險也平分嗎？"));
+  headline.prepend(icon("mix"));
+  const group=make("div","");
+  group.className="lab-choices";
+  group.setAttribute("role","group");
+  group.setAttribute("aria-label",t("Compare with","選擇對照"));
+  const view=make("div","");
+  view.id="mix-comparison";
+  view.setAttribute("aria-live","polite");
+  view.setAttribute("aria-atomic","true");
+  const buttons=choices.map((row,i)=>{
+    const button=make("button",i?t("Fixed mix","固定比重"):t("20% each","各投 20%"));
+    button.type="button";
+    button.setAttribute("aria-controls",view.id);
+    button.onclick=()=>show(row);
+    group.append(button);
+    return button;
+  });
+  function show(ref){
+    buttons.forEach((button,i)=>button.setAttribute("aria-pressed",String(choices[i]===ref)));
+    const table=make("table","");
+    table.setAttribute("aria-label",t("Average results for 20 sessions","20 個交易日的平均結果"));
+    const head=table.createTHead().insertRow();
+    for(const label of [ref.label,t("20-day avg.","20 日平均"),t("Adjusted","按波動")]){
+      const col=make("th",label);
+      col.scope="col";
+      head.append(col);
+    }
+    const body=table.createTBody();
+    metrics.forEach((label,i)=>{
+      const title=make("th",label);
+      title.scope="row";
+      const left=make("td",ref.values[i]), right=make("td",adjusted[i]);
+      if(i===0){
+        for(const cell of [left,right])cell.style.setProperty("--portion",cell.textContent);
+      }
+      body.insertRow().append(left,title,right);
+    });
+    view.replaceChildren(table,make("p",ref.note));
+  }
+  show(choices[0]);
+  const link=make("a",t("Funds and calculations","各檔占比與算法"));
+  link.href="https://github.com/WenyuChiou/moodring/blob/main/reports/etf-risk-share.md";
+  link.className="source-note";
+  link.prepend(icon("external"));
+  box.append(headline,make("small",t("2008–2025 · US-listed ETFs · USD","2008–2025 · 美國掛牌 ETF · 美元")),
+    make("small","EWT · IVV · EWJ · EWY · EZU"),group,view,
+    make("p",t("Smaller weights for volatile ETFs did not lift returns after fees of 0.15% per side.",
+      "波動越大，投入越少。買賣各扣 0.15% 後沒多賺。")),
+    make("small",t("4,508 overlapping periods from the next close. Top shares average the largest share in each period.",
+      "次日收盤起，4,508 期有重疊。前兩列逐期取最高占比再平均。")),link);
+  return box;
+}
 function setupMix(){
   const slider=byId("mix-correlation");
   const choices=Array.from(byId("mix-count").querySelectorAll("button"));
@@ -815,6 +883,7 @@ function setupMix(){
   }
   slider.oninput=draw;
   draw();
+  byId("mix-panel").append(weightStudy());
   byId("mix").prepend(icon("mix"));
   byId("mix").hidden=false;
 }
@@ -915,9 +984,11 @@ function renderLab(m,report){
     };
   }
   byId("lab").hidden=false;
-  if(location.hash==="#mix" && byId("mix")){
+  const weights=location.hash==="#mix-weights";
+  if((location.hash==="#mix" || weights) && byId("mix")){
     byId("mix").click();
-    byId("lab").scrollIntoView({block:"start"});
+    if(weights)byId("mix-weights").open=true;
+    byId(weights?"mix-weights":"lab").scrollIntoView({block:"start"});
   }
 }
 function returnHistory(market){

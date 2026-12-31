@@ -210,6 +210,41 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 #mix-evidence .mix-line small {font-size: 13px; margin-top: 0}
 #mix-evidence .mix-line span:last-child {text-align: end}
 #mix-evidence > small {margin-top: 12px}
+#mix-weights {border-top: 1px solid var(--line); border-bottom: 0; scroll-margin-top: 84px; margin-top: 4px}
+#mix-weights > summary {min-height: 44px}
+#mix-weights[open] {padding-bottom: 0}
+#mix-weights > :not(summary) {max-width: 640px; margin-inline: auto; text-align: center}
+#mix-weights .lab-choices {max-width: 300px; margin-block: 12px 8px; gap: 6px}
+#mix-weights button {font-size: 14px; background: transparent}
+#mix-weights button[aria-pressed=true] {border-color: var(--accent); color: var(--accent); background: var(--raised)}
+#mix-comparison table {table-layout: fixed; margin-bottom: 12px}
+#mix-comparison :is(th,td) {text-align: center; padding: 7px 1px}
+#mix-comparison th {line-height: 1.25; font-size: 13px; color: var(--muted); overflow-wrap: anywhere}
+#mix-comparison th[scope=row] {font-weight: 400}
+#mix-comparison td {font-size: clamp(16px,4vw,20px); line-height: 1.25; font-weight: 600}
+#mix-comparison tr:first-child td {position: relative; font-size: clamp(22px,6.6vw,34px); padding-block: 8px 14px}
+#mix-comparison tr:first-child td::before, #mix-comparison tr:first-child td::after {
+  content: ""; position: absolute; inset: auto auto 6px 0; width: 100%; border-bottom: 4px solid var(--line);
+}
+#mix-comparison tr:first-child td::after {width: var(--portion); border-color: currentColor}
+#mix-comparison tr:first-child td:first-child::after {left: auto; right: 0}
+#mix-comparison tr > :last-child {color: var(--accent)}
+#mix-comparison tr:last-child td {font-weight: 700}
+#mix-weights :is(summary,p,small) {text-wrap: balance}
+#mix-weights > small {font-size: 13px}
+#mix-weights > a {display: flex; width: fit-content}
+@media (forced-colors: active) {
+  #mix-comparison tr:first-child td::before {border-color: GrayText}
+  #mix-comparison tr:first-child td::after {border-color: Highlight}
+  #mix-weights button, #mix-weights button[aria-pressed=true] {
+    forced-color-adjust: none; color: ButtonText; background: ButtonFace; border-color: ButtonText;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #mix-weights button[aria-pressed=true] {text-decoration: underline}
+  #mix-weights button:focus-visible {outline-color: Highlight}
+  #mix-weights button:active, #mix-weights > summary:active {outline: 2px solid Highlight; outline-offset: -4px}
+  #mix-weights > summary {-webkit-tap-highlight-color: transparent}
+}
 @media (max-width: 790px) {
   .mix-grid {grid-template-columns: minmax(0,1fr); gap: 18px}
 }

@@ -98,6 +98,35 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 #moves-study p {text-wrap: balance}
 #moves-study small {display: block; font-size: 13px; color: var(--muted); margin-top: 4px}
 #moves-results > small {margin-block: 9px 0; text-wrap: balance}
+#moves-distribution {table-layout: fixed}
+#moves-distribution td, #moves-distribution th {
+  border: 0; padding: 5px 0 9px; text-align: center; line-height: 1.4;
+}
+#moves-distribution th {font-size: 13px; color: var(--muted); font-weight: 400; overflow-wrap: anywhere}
+#moves-distribution .icon {display: inline-block; vertical-align: middle; margin-inline-end: 3px; width: 15px; height: 15px}
+#moves-distribution td {position: relative; font-weight: 600}
+#moves-distribution td::before, #moves-distribution td::after {
+  content: ""; position: absolute; bottom: 3px; inset-inline-start: 0; width: 100%;
+  border-block-end: 3px solid var(--line);
+}
+#moves-distribution td::after {width: var(--portion); border-color: var(--muted)}
+#moves-distribution td:first-child::after {inset-inline-start: auto; inset-inline-end: 0; border-color: var(--accent)}
+#moves-breakdown .lab-choices {max-width: 230px; margin: 8px auto 12px; gap: 4px}
+#moves-breakdown button {min-height: 44px; font-size: 14px; color: var(--muted); background: transparent}
+#moves-breakdown button[aria-pressed=true] {border-color: var(--accent); color: var(--ink); background: var(--raised)}
+#moves-breakdown button:hover {color: var(--accent)}
+@media (forced-colors: active) {
+  #moves-distribution td::before {border-color: GrayText}
+  #moves-distribution td::after, #moves-distribution td:first-child::after {border-color: Highlight}
+  /* Keep system text visible during the touch highlight in forced colors. */
+  #moves-breakdown button, #moves-breakdown button[aria-pressed=true], #moves-breakdown button:hover {
+    forced-color-adjust: none; color: ButtonText; background: ButtonFace; border-color: ButtonText;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #moves-breakdown button:focus-visible {outline-color: Highlight}
+  #moves-breakdown button:active {outline: 2px solid Highlight; outline-offset: -4px}
+  #moves-breakdown button[aria-pressed=true] {text-decoration: underline}
+}
 #risk-history figcaption {font-size: 16px; font-weight: 600; margin-bottom: 12px}
 #risk-history button {font-size: 14px; background: var(--surface); color: var(--muted)}
 #risk-history button[aria-pressed=true] {border-color: var(--accent); background: var(--raised); color: var(--ink)}

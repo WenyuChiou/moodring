@@ -39,6 +39,7 @@ const paths={
   warning:"M10.4 4a1.8 1.8 0 0 1 3.2 0l8.2 14.4A1.8 1.8 0 0 1 20.2 21H3.8a1.8 1.8 0 0 1-1.6-2.6Z M12 9v5 M12 17.5v.1",
   left:"M15 6l-6 6 6 6",right:"M9 6l6 6-6 6",
   up:"M5 16 17 4 M6 4h11v11",down:"M5 6l12 12 M6 18h11V7",
+  sideways:"M3 12h18 M7 8l-4 4 4 4 M17 8l4 4-4 4",
   external:"M10 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-5 M10 14 21 3 M14 3h7v7",
   sliders:"M3 6h4m4 0h10 M3 12h11m4 0h3 M3 18h4m4 0h10 M9 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M16 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M9 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
   target:"M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20 M12 17a5 5 0 1 0 0-10 5 5 0 1 0 0 10 M12 12h.1",
@@ -980,11 +981,67 @@ function returnHistory(market){
   draw(false);
   return chart;
 }
+function moveBreakdown(high,low,asCounts,onChange){
+  const section=make("div",""), table=make("table",""), units=make("div","");
+  section.id="moves-breakdown";
+  table.id="moves-distribution";
+  const headers=table.createTHead().insertRow();
+  for(const name of ["> 20%",t("End change","期末漲跌"),"≤ 20%"]){
+    const th=make("th",name);
+    th.scope="col";
+    headers.append(th);
+  }
+  table.tHead.className="sr-only";
+  const body=table.createTBody();
+  const outcomes=[
+    ["up",t("Up ≥5%","漲 ≥5%"),g=>g[1]],
+    ["sideways",t("|Move| <5%","漲跌 <5%"),g=>g[0]-g[1]-g[2]],
+    ["down",t("Down ≥5%","跌 ≥5%"),g=>g[2]]
+  ];
+  function update(counts){
+    table.setAttribute("aria-label",counts?t("Windows by end change","各組期末漲跌次數"):t("Share of all windows in each group","占各組全部區間的比例"));
+    for(const button of units.children)button.setAttribute("aria-pressed",String((button.value==="counts")===counts));
+    body.replaceChildren();
+    for(const [direction,label,amount] of outcomes){
+      const row=body.insertRow(), name=make("th",label);
+      name.scope="row";
+      name.prepend(icon(direction));
+      row.append(name);
+      for(const group of [high,low]){
+        const n=amount(group), percent=100*n/group[0];
+        const cell=make("td",counts?n.toLocaleString(zh?"zh-TW":"en"):percent.toFixed(1)+"%");
+        // A count must have the same width in both columns.
+        const width=counts?100*n/Math.max(high[0],low[0]):percent;
+        cell.style.setProperty("--portion",width+"%");
+        if(group===high)row.prepend(cell);
+        else row.append(cell);
+      }
+    }
+  }
+  units.className="lab-choices";
+  units.setAttribute("role","group");
+  units.setAttribute("aria-label",t("Display end changes as","期末漲跌顯示方式"));
+  for(const [value,label] of [["share",t("Share","占比")],["counts",t("Count","次數")]]){
+    const button=make("button",label);
+    button.type="button";
+    button.value=value;
+    button.setAttribute("aria-controls",table.id);
+    button.onclick=()=>{
+      onChange(value==="counts");
+      update(value==="counts");
+    };
+    units.append(button);
+  }
+  update(asCounts);
+  section.append(table,units);
+  return section;
+}
 function spyHistory(distance){
   // Matched SPY windows, lag 0 in reports/spy-movement.csv.
   // Each group lists windows, up moves, down moves and high future volatility.
   const periods={
     all:["1997–2026",[1860,516,269,1108],[5588,466,408,752]],
+    long:["1993–2025",[1861,516,269,1108],[6386,492,416,753]],
     omit:[t("Skip 2008 & 2020","排除 2008、2020"),[1552,440,200,911],[5348,445,355,638]],
     recent:["2022–2026",[237,76,43,150],[918,103,66,87]],
     "2018on":["2018–2026",[482,162,63,262],[1681,165,124,220]],
@@ -1019,6 +1076,7 @@ function spyHistory(distance){
   box.append(heading,event,period,study,distance);
   const rate=(n,total)=>(100*n/total).toFixed(1)+"%";
   const count=n=>n.toLocaleString(zh?"zh-TW":"en");
+  let asCounts=false;
   function draw(){
     period.hidden=study.hidden=event.value==="distance";
     distance.hidden=!study.hidden;
@@ -1033,15 +1091,16 @@ function spyHistory(distance){
       labNumber(pair,group===high?"> 20%":"≤ 20%",rate(n,total));
       const cell=pair.lastElementChild;
       cell.append(make("small",count(n)+" / "+count(total)));
-      if(moves)cell.append(make("small",t("Up ","漲 ")+count(group[1])+t(" · Down "," · 跌 ")+count(group[2])));
     }
     const missed=rate(hits(low),hits(high)+hits(low)), quiet=rate(high[0]-hits(high),high[0]);
     const within=moves?t(quiet+" of high-volatility starts moved less than 5%.","高波動組有 "+quiet+" 漲跌不到 5%。"):
       t(quiet+" of high-volatility starts ended up at or below 20%.","高波動組有 "+quiet+" 後來沒超過 20%。");
     const outside=moves?t(missed+" of big moves came from the other group.",missed+" 的大幅漲跌發生在另一組。"):
       t(missed+" of high-volatility outcomes came from the other group.",missed+" 的高波動結果來自另一組。");
-    const end=period.value==="pre2008"?"2007-12-31":period.value==="2008to2017"?"2017-12-29":"2026-09-10";
-    result.replaceChildren(pair,make("p",within),make("p",outside),
+    const end=({long:"2025-12-31",pre2008:"2007-12-31","2008to2017":"2017-12-29"})[period.value]||"2026-09-10";
+    result.replaceChildren(pair);
+    if(moves)result.append(moveBreakdown(high,low,asCounts,value=>{asCounts=value;}));
+    result.append(make("p",within),make("p",outside),
       make("small",t("Next close to 20 sessions later. Overlapping windows through "+end+". No direction forecast.",
         "次一收盤起算，期間重疊。資料截至 "+end+"，無法預測漲跌方向。")));
   }

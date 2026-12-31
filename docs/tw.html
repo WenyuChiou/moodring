@@ -93,13 +93,53 @@
           </section>
           <div id="indicators" role="group" aria-label="計分指標"></div>
         </section>
-        <section class="lab" id="lab" hidden aria-label="探索歷史報酬">
+        <section class="lab" id="lab" hidden aria-label="試算與歷史報酬">
           <div class="lab-actions">
             <button type="button" id="similar" data-icon="history" aria-controls="similar-panel" aria-expanded="false">類似行情</button>
             <button type="button" id="blind" data-icon="play" aria-controls="blind-panel" aria-expanded="false">20 日盲測</button>
+            <button type="button" id="mix" aria-controls="mix-panel" aria-expanded="false" hidden>分散試算</button>
           </div>
           <div id="similar-panel" class="lab-panel" hidden></div>
           <div id="blind-panel" class="lab-panel" hidden></div>
+          <div id="mix-panel" class="lab-panel" hidden>
+            <div class="mix-grid">
+              <div>
+                <div class="mix-line mix-reading">
+                  <b>組合年化波動率</b>
+                  <output id="mix-value" for="mix-correlation" aria-live="polite" aria-atomic="true"></output>
+                </div>
+                <div class="mix-track" aria-hidden="true"><i id="mix-bar"></i></div>
+                <div class="mix-line mix-reference">
+                  <span>假設零相關</span><b id="mix-independent"></b>
+                </div>
+                <div class="mix-track" aria-hidden="true"><i id="mix-base-bar"></i></div>
+                <p>等額投入，每檔年化波動率設為 20%。</p>
+              </div>
+              <div>
+                <div id="mix-count" class="lab-choices" role="group" aria-label="ETF 檔數">
+                  <button type="button" aria-pressed="false" value="2">2 檔</button>
+                  <button type="button" aria-pressed="true" value="5">5 檔</button>
+                  <button type="button" aria-pressed="false" value="9">9 檔</button>
+                </div>
+                <div class="mix-line">
+                  <label for="mix-correlation">兩兩相關係數</label>
+                  <b id="mix-rho"></b>
+                </div>
+                <input id="mix-correlation" type="range" min="0" max="1" step="0.05" value="0.5">
+                <div class="mix-line mix-ends">
+                  <span>0 · 無相關</span><span>1 · 完全同向</span>
+                </div>
+              </div>
+            </div>
+            <details class="quiet-details" id="mix-evidence">
+              <summary>假設零相關，過去有幾次低估波動？</summary>
+              <p>用過去 60 日估算，對照後續 20 日的實際波動。</p>
+              <div class="mix-line"><span>五國 ETF · 美元<small>2008–2026.09</small></span><span><b>94.83%</b><small>4,439 / 4,681</small></span></div>
+              <div class="mix-line"><span>0050 + 00646 · 台幣<small>2020–2026.09</small></span><span><b>62.65%</b><small>951 / 1,518</small></span></div>
+              <small>各期有重疊。低估率無法判斷漲跌。</small>
+              <a class="source-note" data-icon="external" href="https://github.com/WenyuChiou/moodring/blob/main/reports/etf-diversification.md">標的與計算方法</a>
+            </details>
+          </div>
         </section>
         <div class="more">
           <div>

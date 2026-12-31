@@ -24,6 +24,34 @@ def download(page, selector):
     return event.value.path().read_bytes()
 
 
+def check_mix(page, mobile):
+    score = page.locator("#score").inner_text()
+    action = page.locator("#mix")
+    action.tap() if mobile else action.press("Enter")
+    expect(action).to_have_attribute("aria-expanded", "true")
+    expect(page.locator("#similar-panel")).to_be_hidden()
+    expect(page.locator("#blind-panel")).to_be_hidden()
+    estimate = page.locator("#mix-value")
+    expect(estimate).to_have_text("15.49%")
+    expect(page.locator("#mix-independent")).to_have_text("8.94%")
+    slider = page.locator("#mix-correlation")
+    slider.press("Home")
+    expect(estimate).to_have_text("8.94%")
+    n = page.locator("#mix-count button[value='9']")
+    n.tap() if mobile else n.click()
+    expect(n).to_have_attribute("aria-pressed", "true")
+    expect(estimate).to_have_text("6.67%")
+    slider.press("End")
+    expect(estimate).to_have_text("20.00%")
+    page.locator("#mix-evidence summary").click()
+    for expected in ("4,439 / 4,681", "94.83%", "951 / 1,518", "62.65%"):
+        expect(page.locator("#mix-evidence")).to_contain_text(expected)
+    expect(page.locator("#score")).to_have_text(score)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    action.click()
+    expect(page.locator("#mix-panel")).to_be_hidden()
+
+
 def exercise_taiex_cursor(page, site, evidence, *, mobile, engine):
     pointer = json.loads((site / "data/current.json").read_bytes())
     release = (site / "data" / pointer["dashboard"]).parent
@@ -407,6 +435,7 @@ def exercise(browser, base, site, evidence, *, mobile):
         check_risk_and_costs(page, research, market, expected_state in {"verified", "closed", "pending"})
         if "heat" in research:
             report = research["heat"]["markets"][market]
+            check_mix(page, mobile)
             page.locator("#similar").click()
             expect(page.locator("#similar-panel")).to_contain_text(str(report["current"]["sample"]["n"]))
             page.locator("#blind").click()

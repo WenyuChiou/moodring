@@ -16,7 +16,7 @@ from threading import Lock
 
 import requests
 
-from src import behavior, option_receipts
+from src import behavior, option_receipts, txo_receipts
 from src import investor_sources as src
 from src import news_sources as news
 from src import local_media as local
@@ -276,7 +276,7 @@ def series(key, asof, get):
     return src.bok(get(BOK+url), kind)
 
 
-def read_one(key, asof, fetch=download, now=None, pending=None, confirm=None):
+def read_one(key, asof, fetch=download, now=None, pending=None, confirm=None, anchors=None):
     receipts = []
 
     def get(url):
@@ -294,7 +294,19 @@ def read_one(key, asof, fetch=download, now=None, pending=None, confirm=None):
         market = key.split("-")[0]
         counts = local.daily_titles(get(local.feed_url(market)), market, asof)
         return dict(period=(asof-timedelta(days=1)).isoformat(), **counts, receipts=receipts)
-    data = series(key, asof, get)
+    if key in txo_receipts.KEYS and pending:
+        day = behavior._days("XTAI", asof + timedelta(days=1), 1)[-1].date()
+        if pending < day.isoformat():
+            pair = txo_receipts.confirmed_pair(pending, day, get)
+            confirm(dict(period=pending, value=pair[txo_receipts.KEYS.index(key)],
+                         receipts=list(receipts)))
+            receipts.clear()
+    try:
+        data = series(key, asof, get)
+    except behavior.UnconfirmedBook as book:
+        if key not in txo_receipts.KEYS or anchors is None:
+            raise
+        return dict(txo_receipts.provisional(key, book, get, anchors), receipts=receipts)
     if not data:
         raise ValueError("empty series")
     d = max(data)
@@ -326,6 +338,10 @@ def retain(ledger, key, row, now):
 def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
     # Reuse an identical response for related measurements in this run.
     shared = {}
+    unavailable = set()
+    # Both workers must compare with the same already-confirmed prior session.
+    anchors = {k: {p: items[-1] for p, items in ledger.get(k, {}).items() if items}
+               for k in txo_receipts.KEYS}
     feeds = _FeedReader(fetch, clock)
     lock = Lock()
     reusable = {news.MONTHLY, local.EPU, behavior.PC, behavior.OPTION_MARKET, behavior.PC_EXCEL,
@@ -334,11 +350,19 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
     def retrieve(url):
         if url in NEWS_FEEDS:
             return feeds(url)
-        if url not in reusable and "dataset=TaiwanOptionDaily&data_id=TXO&" not in url:
+        if url not in reusable and not any(f"dataset={table}&data_id=TXO&" in url for table in
+                                          ("TaiwanOptionDaily", "TaiwanOptionDealerTradingVolumeDaily")):
             return fetch(url)
         with lock:
+            if url in unavailable:
+                raise ValueError("HTTP 403")
             if url not in shared:
-                shared[url] = fetch(url)
+                try:
+                    shared[url] = fetch(url)
+                except ValueError as error:
+                    if str(error) == "HTTP 403" and url in (behavior.PC, behavior.OPTION_MARKET, behavior.PC_EXCEL):
+                        unavailable.add(url)
+                    raise
             return shared[url]
 
     def attempt(key):
@@ -357,11 +381,11 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
                     "tw-options", "tw-position", "tw-flow", "jp-options", "kr-options",
                 )
                 asof = behavior.collection_day(key, now) if scheduled else now.date()
-                if key in option_receipts.SYMBOLS:
+                if key in option_receipts.SYMBOLS or (key in txo_receipts.KEYS and any(anchors.values())):
                     history = ledger.get(key, {})
                     last = max(history, default=None)
                     pending = last if last and "provisional" in history[last][-1] else None
-                    row = read_one(key, asof, retrieve, now, pending, confirm)
+                    row = read_one(key, asof, retrieve, now, pending, confirm, anchors)
                 else:
                     row = read_one(key, asof, retrieve)
                 return row, None, clock(), corrections
@@ -406,8 +430,6 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
             fallback = None
             if row and row["receipts"]:
                 url = row["receipts"][-1]["url"]
-                if "provisional" in row:
-                    fallback = option_receipts.SOURCE
                 if "api.finmindtrade.com" in url and key not in ("tw-inverse", "tw-repay"):
                     fallback = "FinMind"
                 if "www.twse.com.tw" in url and key in ("tw-inverse", "tw-repay"):
@@ -416,6 +438,8 @@ def refresh(ledger, fetch=download, clock=lambda: datetime.now(timezone.utc)):
                     fallback = "Quantral"
                 if "www.taifex.com.tw" in url:
                     fallback = "TAIFEX HTML"
+                if "provisional" in row:
+                    fallback = txo_receipts.SOURCE if key in txo_receipts.KEYS else option_receipts.SOURCE
             checks[key] = dict(status=status, period=last, age_days=age, limit=limit, fallback=fallback,
                                checked_at=now.isoformat(), event=event, error=error, series=SOURCE[key])
     return checks

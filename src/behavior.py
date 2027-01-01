@@ -336,7 +336,7 @@ def option_book(rows, day):
     return _book_shares(*_option_counts(rows, day))
 
 
-def _official_option_counts(raw, day):
+def _official_option_counts(raw, day, *, asof=None):
     # The exchange's "Excel" export is an HTML table. Check the product and
     # all columns, not just the two ratios (which lose scale and precision).
     page = BeautifulSoup(raw, "html.parser", from_encoding="utf-8")
@@ -357,9 +357,19 @@ def _official_option_counts(raw, day):
         if any(not re.fullmatch(r"[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+", cells[i]) for i in (1, 2, 4, 5)):
             raise ValueError("invalid TAIFEX count")
         _pair(out, datetime.strptime(cells[0], "%Y/%m/%d").date(), _put_counts(cells[1:]))
-    if not out or max(out) != day:
+    # Only an older provisional receipt may select a specific historical row.
+    if day not in out or max(out) > (asof or day):
         raise ValueError("wrong TAIFEX put/call session")
     return out[day]
+
+
+class UnconfirmedBook(ValueError):
+    """Both exchange checks were offline. The book is not a verified observation."""
+
+    def __init__(self, day, rows):
+        super().__init__("TXO confirmation unavailable")
+        self.day = day
+        self.rows = rows
 
 
 def option_backup(get, day):
@@ -374,7 +384,21 @@ def option_backup(get, day):
               (_count(r["volume"]), _count(r["open_interest"])) for r in rows}
     exchange = {}
     dates = set()
-    for r in json.loads(get(OPTION_MARKET)):
+    try:
+        report = get(OPTION_MARKET)
+    except ValueError as exc:
+        if str(exc) != "HTTP 403":
+            raise
+        try:
+            export = get(PC_EXCEL)
+        except ValueError as error:
+            if str(error) != "HTTP 403":
+                raise
+            raise UnconfirmedBook(day, rows) from error
+        if counts != _official_option_counts(export, day):
+            raise ValueError("TXO exchange and backup totals differ")
+        return _book_shares(*counts)
+    for r in json.loads(report):
         if r["Contract"] != "TXO":
             continue
         session = {"一般": "position", "盤後": "after_market"}.get(r["TradingSession"])

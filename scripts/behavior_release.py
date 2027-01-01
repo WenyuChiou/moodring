@@ -11,7 +11,7 @@ import math
 import os
 from pathlib import Path
 
-from src import option_receipts
+from src import option_receipts, txo_receipts
 from src.behavior import LABELS, LIMITS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -149,6 +149,9 @@ def project(ledger, health):
         if period != max(ledger[key]):
             raise ValueError("receipt regression")
         item = ledger[key][period][-1]
+        # TXO dealer totals verify volume, not the exchange's end-of-day open interest.
+        if key == "tw-puts" and ("provisional" in item or status.get("fallback") == txo_receipts.SOURCE):
+            continue
         checked = _time(status["checked_at"])
         received = _time(item["received_at"])
         value = item["value"]

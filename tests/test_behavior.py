@@ -959,3 +959,203 @@ def test_lag_preserves_first_confirmation_across_transient_retry(monkeypatch, re
     else:
         assert check["event"] == "new" and check["status"] == "current"
         assert ledger[key]["2025-07-10"][0]["value"] == pytest.approx(np.log(82))
+
+
+def _maintenance(monkeypatch):
+    """Two complete sessions, with matched but independently reported trading volumes."""
+    from scripts import collect_investors as c
+    from collections import Counter
+    from urllib.parse import parse_qs, urlsplit
+
+    keys = ("tw-options", "tw-puts")
+    monkeypatch.setattr(c, "KEYS", keys)
+    prev, day = "2026-12-23", "2026-12-24"
+    clock = pd.Timestamp(day + "T22:47:00Z").to_pydatetime()
+    ledger, books, sales, pages, calls = {}, {}, [], {}, Counter()
+    for key, value in zip(keys, (75., 25.)):
+        row = dict(period=prev, value=value, receipts=[dict(url=source.PC, sha256="1"*64)])
+        c.retain(ledger, key, row, clock - pd.Timedelta(days=1))
+    for dt in (prev, day):
+        books[dt] = []
+        for night in (False, True):
+            for n in range(40):
+                sales.append(dict(date=dt, option_id="TXO", dealer_code=f"F{n:06}",
+                                  is_after_hour=night, volume=60))
+            for strike in range(300):
+                for side, qty in (("put", 3), ("call", 1)):
+                    books[dt].append(dict(date=dt, option_id="TXO", contract_date="202701",
+                        strike_price=30000+50*strike, call_put=side, volume=qty,
+                        open_interest=0 if night else 10, trading_session="after_market" if night else "position"))
+
+    def get(url):
+        calls[url] += 1
+        if url in pages:
+            return pages[url]
+        if url in (source.PC, source.OPTION_MARKET, source.PC_EXCEL):
+            raise ValueError("HTTP 403")
+        q = parse_qs(urlsplit(url).query)
+        assert q["data_id"] == ["TXO"]
+        if q["dataset"] == ["TaiwanOptionDealerTradingVolumeDaily"]:
+            assert q["start_date"] == [prev] and q["end_date"] == [day]
+            rows = sales
+        else:
+            assert q["dataset"] == ["TaiwanOptionDaily"] and q["start_date"] == q["end_date"]
+            rows = books[q["start_date"][0]]
+        return json.dumps(dict(status=200, data=rows)).encode()
+
+    def run(t=clock):
+        return c.refresh(ledger, get, lambda: t)
+    return run, clock, ledger, books, sales, pages, calls
+
+
+def _pc_row(day, puts=3):
+    return {"Date": day, "PutVolume": puts, "CallVolume": 1, "PutCallVolumeRatio%": puts*100,
+            "PutOI": 2, "CallOI": 2, "PutCallOIRatio%": 100}
+
+
+def test_txo_maintenance_preserves_private_receipt_and_waits_for_confirmation(monkeypatch):
+    from scripts import behavior_release as release
+    run, now, ledger, _, _, pages, calls = _maintenance(monkeypatch)
+    d = "2026-12-24"
+    health = {k: {"status": "failed"} for k in source.LABELS}
+    checks = run()
+    assert all((r["status"], r["event"], r["fallback"]) ==
+               ("current", "new", "FinMind provisional") for r in checks.values())
+    assert len(calls) == 6 and set(calls.values()) == {1}
+    for k in checks:
+        item, = ledger[k][d]
+        assert item["provisional"] == "finmind" and item["received_at"] == now.isoformat()
+        assert len(item["receipts"]) == 3 and all("sha256" in r for r in item["receipts"])
+    assert ledger["tw-options"][d][0]["value"] == 75 and ledger["tw-puts"][d][0]["value"] == 25
+    assert not release.project(ledger, {**health, **checks})["observations"]
+    assert all(x["event"] == "unchanged" for x in run().values())
+    pages[source.PC] = json.dumps([_pc_row("20261224")]).encode()
+    later = now + pd.Timedelta(days=2)
+    corrected = run(later)
+    assert all(row["event"] == "revision" and row["fallback"] is None for row in corrected.values())
+    for k in checks:
+        first, second = ledger[k][d]
+        assert first["received_at"] == now.isoformat() and first["provisional"] == "finmind"
+        assert second["received_at"] == later.isoformat() and "provisional" not in second
+    assert "tw-puts" in release.project(ledger, {**health, **corrected})["observations"]
+    pages.clear()
+    assert all(r["status"] == "failed" for r in run(later).values())
+    assert all(len(ledger[k][d]) == 2 for k in checks)
+
+
+@pytest.mark.parametrize("defect", [
+    "strike", "prior", "missing", "dealer", "duplicate", "dealer day", "night", "broker hours",
+    "interest", "moved", "substitute", "official", "wrong day", "expired", "truncated", "wrong type",
+])
+def test_txo_maintenance_rejects_incomplete_or_conflicting_inputs(monkeypatch, defect):
+    run, _, ledger, books, sales, pages, _ = _maintenance(monkeypatch)
+    prior, day = books.values()
+    if defect == "strike":
+        # Omit both sides from both sessions, keep the reported volume unchanged.
+        for i in (600, 0):
+            day[i+2]["volume"] *= 2
+            day[i+3]["volume"] *= 2
+            del day[i:i+2]
+    elif defect == "prior":
+        prior[0]["open_interest"] += 1
+    elif defect == "missing":
+        ledger["tw-options"].clear()
+    elif defect == "dealer":
+        sales[-1]["volume"] += 2
+    elif defect == "duplicate":
+        sales.append({**sales[-1], "volume": 0})
+    elif defect == "dealer day":
+        sales[-1]["date"] = "2026-12-25"
+    elif defect == "night":
+        sales[-1]["is_after_hour"] = "false"
+    elif defect == "broker hours":
+        sales[-1]["volume"] -= 2
+        sales[-50]["volume"] += 2
+    elif defect == "interest":
+        day[1]["open_interest"] += 3
+    elif defect == "moved":
+        day[0]["strike_price"] += 1
+        day[1]["strike_price"] += 1
+    elif defect == "substitute":
+        sales[-1]["dealer_code"] = "F999999"
+    elif defect == "official":
+        pages[source.PC_EXCEL] = b"wrong product"
+    elif defect == "wrong day":
+        day[0]["date"] = "2026-12-23"
+    elif defect == "expired":
+        for row in day:
+            row["contract_date"] = "202611"
+    elif defect == "truncated":
+        del day[400:]
+    elif defect == "wrong type":
+        day[0]["volume"] = "3"
+    old = json.dumps(ledger)
+    assert all(r["status"] == "failed" for r in run().values())
+    assert json.dumps(ledger) == old
+
+
+def test_txo_maintenance_prior_confirmation_before_new_day(monkeypatch):
+    run, now, ledger, _, _, pages, _ = _maintenance(monkeypatch)
+    assert all(r["status"] == "current" for r in run().values())
+    earlier = json.dumps(ledger)
+    monday = now + pd.Timedelta(days=4)
+    pages[source.PC] = json.dumps([_pc_row("20261228")]).encode()
+    assert all(r["status"] == "failed" for r in run(monday).values())
+    assert json.dumps(ledger) == earlier
+    pages[source.PC] = json.dumps([_pc_row("20261228"), _pc_row("20261224", 1)]).encode()
+    assert all(r["event"] == "new" for r in run(monday).values())
+    for key, target in (("tw-options", 50.), ("tw-puts", 0.)):
+        first, verified = ledger[key]["2026-12-24"]
+        assert first["provisional"] == "finmind" and first["received_at"] == now.isoformat()
+        assert verified["received_at"] == monday.isoformat() and verified["value"] == target
+        assert "provisional" not in verified and len(verified["receipts"]) == 1
+        assert len(ledger[key]["2026-12-28"]) == 1
+
+
+def _pc_page(*days):
+    cols = ["日期", "賣權成交量", "買權成交量", "買賣權成交量比率%",
+            "賣權未平倉量", "買權未平倉量", "買賣權未平倉量比率%"]
+    head = "".join(f"<th>{col}</th>" for col in cols)
+    rows = "".join("<tr>" + "".join(f"<td>{v}</td>" for v in
+                   [day, 1800, 600, 300, 3000, 3000, 100]) + "</tr>" for day in days)
+    return f"<h1>臺指選擇權Put/Call比</h1><table><tr>{head}</tr>{rows}</table>".encode()
+
+
+def test_txo_maintenance_export_can_validate_an_older_pending_day(monkeypatch):
+    run, now, ledger, _, _, pages, _ = _maintenance(monkeypatch)
+    assert all(r["status"] == "current" for r in run().values())
+    pages[source.PC] = json.dumps([_pc_row("20261228")]).encode()
+    monday = now + pd.Timedelta(days=4)
+    for rows in [("2026/12/28",), ("2026/12/24", "2026/12/29")]:
+        pages[source.PC_EXCEL] = _pc_page(*rows)
+        assert all(r["status"] == "failed" for r in run(monday).values())
+    pages[source.PC_EXCEL] = _pc_page("2026/12/24", "2026/12/28")
+    assert all(r["event"] == "new" for r in run(monday).values())
+    for key in ledger:
+        old, confirmed = ledger[key]["2026-12-24"]
+        assert old["provisional"] == "finmind" and "provisional" not in confirmed
+        assert confirmed["receipts"][-1]["url"] == source.PC_EXCEL
+        assert len(ledger[key]["2026-12-28"][0]["receipts"]) == 1
+
+
+def test_txo_maintenance_official_totals_still_have_priority(monkeypatch):
+    run, _, ledger, _, _, pages, _ = _maintenance(monkeypatch)
+    pages[source.PC_EXCEL] = _pc_page("2026/12/24").replace(b"1800", b"3600").replace(b">600<", b">1200<")
+    assert all(r["status"] == "failed" for r in run().values())
+    pages[source.PC_EXCEL] = _pc_page("2026/12/24")
+    assert all(r["fallback"] == "TAIFEX HTML" for r in run().values())
+    for key in ledger:
+        assert "provisional" not in ledger[key]["2026-12-24"][0]
+
+
+def test_txo_offset_may_reduce_interest_even_without_trading(monkeypatch):
+    # TAIFEX clearing FAQ 41. Designated offsets can close both legs without a print.
+    run, _, ledger, books, _, _, _ = _maintenance(monkeypatch)
+    current = books["2026-12-24"]
+    for offset in (0, 600):
+        current[offset+2]["volume"] += current[offset]["volume"]
+        current[offset]["volume"] = 0
+    current[0]["open_interest"] = 0
+    assert all(r["fallback"] == "FinMind provisional" for r in run().values())
+    value = ledger["tw-puts"]["2026-12-24"][0]["value"]
+    assert value == pytest.approx(75 - 100 * 2990 / 5990)

@@ -791,21 +791,32 @@ function renderNewsStudy(previous,stress,signals,market,behavior,observations){
   }
 }
 function weightStudy(){
-  // WX0 in reports/etf-risk-share.csv. The maxima can belong to different funds.
+  // WX0 in reports/etf-rebalance.csv. Mean turnover rounds alike at all three fee rates.
+  const equal={risk:"28.0%",weight:"20.0%",vol:"18.16%",draw:"4.68%",turn:"3.01%",
+    net:{0:"0.696%",15:"0.691%",30:"0.687%"}};
+  const fixed={risk:"29.1%",weight:"30.7%",vol:"17.52%",draw:"4.49%",turn:"2.88%",
+    net:{0:"0.716%",15:"0.712%",30:"0.708%"}};
+  const adjusted={risk:"25.7%",weight:"26.0%",vol:"17.49%",draw:"4.50%",turn:"7.91%",
+    net:{0:"0.692%",15:"0.680%",30:"0.668%"}};
+  const partial={risk:"25.8%",weight:"25.9%",vol:"17.51%",draw:"4.51%",turn:"3.70%",
+    net:{0:"0.691%",15:"0.686%",30:"0.680%"}};
   const choices=[
-    {label:t("Equal","等額"),values:["28.0%","20.0%","18.16%","4.68%","0.691%"],
-      note:t("Equal amounts left more risk in a single fund.",
-        "每檔花一樣的錢，風險反而較集中。")},
-    {label:t("Fixed","固定"),values:["29.1%","30.7%","17.52%","4.49%","0.712%"],
-      note:t("Fixed weights use 2004–07 volatility. Drawdowns were similar.",
-        "比重按 2004–07 年波動固定。兩組回撤相近。")}
+    {button:t("20% each","各投 20%"),label:t("Equal","等額"),left:equal,right:adjusted,
+      note:t("Smaller stakes in volatile ETFs spread risk more evenly.",
+        "波動越大，投入越少。風險更分散。")},
+    {button:t("Fixed mix","固定比重"),label:t("Fixed","固定"),left:fixed,right:adjusted,
+      note:t("The fixed mix uses 2004–07 volatility. Both had similar drawdowns.",
+        "固定比重以 2004–07 年波動計算。兩組回撤相近。")},
+    {button:t("Trade less","少換手"),label:t("Full","每期調整"),left:adjusted,right:partial,
+      note:t("Weights can drift up to 2 percentage points before a trade.",
+        "偏離目標超過 2 個百分點才調整。")}
   ];
-  const adjusted=["25.7%","26.0%","17.49%","4.50%","0.680%"];
-  const metrics=[t("Top risk share","最高風險占比"),t("Top weight","最大投入占比"),t("Annualized vol.","年化波動"),
-    t("Max drawdown","最大回撤"),t("Net return","費後報酬")];
+  const metrics={risk:t("Top risk share","最高風險占比"),weight:t("Top weight","最大投入占比"),
+    vol:t("Annualized vol.","年化波動"),draw:t("Max drawdown","最大回撤"),
+    turn:t("Buys + sells","雙邊換手率"),net:t("Net return","費後報酬")};
   const box=make("details","");
   box.id="mix-weights";box.className="quiet-details";
-  const headline=make("summary",t("Do equal investments split risk equally?","五檔各投 20%，風險也平分嗎？"));
+  const headline=make("summary",t("Five ETFs. How much to trade?","五檔 ETF 怎麼分、要常換嗎？"));
   headline.prepend(icon("mix"));
   const group=make("div","");
   group.className="lab-choices";
@@ -815,8 +826,17 @@ function weightStudy(){
   view.id="mix-comparison";
   view.setAttribute("aria-live","polite");
   view.setAttribute("aria-atomic","true");
-  const buttons=choices.map((row,i)=>{
-    const button=make("button",i?t("Fixed mix","固定比重"):t("20% each","各投 20%"));
+  const fee=make("select","");
+  fee.id="mix-fee";
+  fee.setAttribute("aria-controls",view.id);
+  for(const bp of [0,15,30])fee.add(new Option((bp/100).toFixed(2)+"%",String(bp),bp===15,bp===15));
+  const rate=make("label",t("Fee per side","單邊費率"));
+  rate.htmlFor=fee.id;
+  rate.append(fee);
+  let current=choices[0];
+  fee.onchange=()=>show(current);
+  const buttons=choices.map(row=>{
+    const button=make("button",row.button);
     button.type="button";
     button.setAttribute("aria-controls",view.id);
     button.onclick=()=>show(row);
@@ -824,38 +844,52 @@ function weightStudy(){
     return button;
   });
   function show(ref){
+    current=ref;
+    const less=ref.right===partial;
     buttons.forEach((button,i)=>button.setAttribute("aria-pressed",String(choices[i]===ref)));
     const table=make("table","");
+    if(less)table.className="turnover";
     table.setAttribute("aria-label",t("Average results for 20 sessions","20 個交易日的平均結果"));
     const head=table.createTHead().insertRow();
-    for(const label of [ref.label,t("20-day avg.","20 日平均"),t("Adjusted","按波動")]){
+    for(const label of [ref.label,t("20-day avg.","20 日平均"),less?t("Partial","部分調整"):t("Adjusted","按波動")]){
       const col=make("th",label);
       col.scope="col";
       head.append(col);
     }
     const body=table.createTBody();
-    metrics.forEach((label,i)=>{
-      const title=make("th",label);
+    const order=less?["turn","risk","weight","vol","draw","net"]:Object.keys(metrics);
+    order.forEach((key,i)=>{
+      const title=make("th",metrics[key]);
       title.scope="row";
-      const left=make("td",ref.values[i]), right=make("td",adjusted[i]);
+      const value=row=>key==="net"?row.net[fee.value]:row[key];
+      const left=make("td",value(ref.left)), right=make("td",value(ref.right));
       if(i===0){
-        for(const cell of [left,right])cell.style.setProperty("--portion",cell.textContent);
+        // Within a pair both bars start at zero and share the same scale.
+        for(const cell of [left,right]){
+          cell.style.setProperty("--portion",less?parseFloat(cell.textContent)*10+"%":cell.textContent);
+        }
       }
       body.insertRow().append(left,title,right);
     });
-    view.replaceChildren(table,make("p",ref.note));
+    view.replaceChildren(table);
+    if(less){
+      // One basis point on $10,000 costs $1 for each full turn.
+      const saved=((parseFloat(adjusted.turn)-parseFloat(partial.turn))*Number(fee.value)/100).toFixed(2);
+      view.append(make("p",fee.value==="0"?t("No fees on either side.","買賣都不計手續費。"):
+        t("About $"+saved+" less per $10,000 each period.",
+          "每 1 萬美元，每期約省 "+saved+" 美元手續費。")));
+    }
+    view.append(make("p",ref.note));
   }
-  show(choices[0]);
+  show(current);
   const link=make("a",t("Funds and calculations","各檔占比與算法"));
   link.href="https://github.com/WenyuChiou/moodring/blob/main/reports/etf-risk-share.md";
   link.className="source-note";
   link.prepend(icon("external"));
+  const limits=make("small",t("4,508 overlapping periods from the next close. ","次日收盤起算，4,508 期有重疊。"));
+  limits.append(make("span",t("No reliable return advantage.","未見穩定超額報酬。")));
   box.append(headline,make("small",t("2008–2025 · US-listed ETFs · USD","2008–2025 · 美國掛牌 ETF · 美元")),
-    make("small","EWT · IVV · EWJ · EWY · EZU"),group,view,
-    make("p",t("Smaller weights for volatile ETFs did not lift returns after fees of 0.15% per side.",
-      "波動越大，投入越少。買賣各扣 0.15% 後沒多賺。")),
-    make("small",t("4,508 overlapping periods from the next close. Top shares average the largest share in each period.",
-      "次日收盤起，4,508 期有重疊。前兩列逐期取最高占比再平均。")),link);
+    make("small","EWT · IVV · EWJ · EWY · EZU"),group,view,rate,limits,link);
   return box;
 }
 function setupMix(){

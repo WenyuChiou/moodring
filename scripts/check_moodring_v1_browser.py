@@ -54,20 +54,39 @@ def check_mix(page, mobile):
     summary.tap() if mobile else summary.press("Space")
     expect(table).to_be_visible()
     expect(weights).to_contain_text("4,508")
-    expect(weights).to_contain_text("0.15%")
+    fee = weights.locator("#mix-fee")
+    expect(fee).to_be_visible()
+    expect(fee).to_have_accessible_name(re.compile("單邊費率|Fee per side"))
+    expect(fee).to_have_value("15")
     expect(weights.locator("a")).to_have_attribute("href", re.compile(r"/reports/etf-risk-share\.md$"))
-    expect(table.locator("th[scope=row]")).to_have_count(5)
+    expect(table.locator("th[scope=row]")).to_have_count(6)
     buttons = weights.locator("button")
-    expect(buttons).to_have_count(2)
-    for index, column in ((0, ["28.0%", "20.0%", "18.16%", "4.68%", "0.691%"]),
-                          (1, ["29.1%", "30.7%", "17.52%", "4.49%", "0.712%"])):
+    expect(buttons).to_have_count(3)
+    adjusted = ["25.7%", "26.0%", "17.49%", "4.50%", "7.91%", "0.680%"]
+    pairs = [
+        (["28.0%", "20.0%", "18.16%", "4.68%", "3.01%", "0.691%"], adjusted),
+        (["29.1%", "30.7%", "17.52%", "4.49%", "2.88%", "0.712%"], adjusted),
+        (["7.91%", "25.7%", "26.0%", "17.49%", "4.50%", "0.680%"],
+         ["3.70%", "25.8%", "25.9%", "17.51%", "4.51%", "0.686%"]),
+    ]
+    for index, (left, right) in enumerate(pairs):
         choice = buttons.nth(index)
         if index:
             choice.tap() if mobile else choice.press("Enter")
         expect(choice).to_have_attribute("aria-pressed", "true")
-        expect(buttons.nth(1 - index)).to_have_attribute("aria-pressed", "false")
-        expect(table.locator("td:first-child")).to_have_text(column)
-        expect(table.locator("td:last-child")).to_have_text(["25.7%", "26.0%", "17.49%", "4.50%", "0.680%"])
+        expect(weights.locator('button[aria-pressed=false]')).to_have_count(2)
+        expect(table.locator("td:first-child")).to_have_text(left)
+        expect(table.locator("td:last-child")).to_have_text(right)
+    expect(weights).to_contain_text("0.63")
+    for rate, returns in (("0", ["0.692%", "0.691%"]), ("30", ["0.668%", "0.680%"])):
+        fee.select_option(rate)
+        expect(table.locator("tbody tr:last-child td")).to_have_text(returns)
+    expect(weights).to_contain_text("1.26")
+    buttons.first.click()
+    expect(fee).to_have_value("30")
+    expect(table.locator("tbody tr:last-child td")).to_have_text(["0.687%", "0.668%"])
+    fee.select_option("15")
+    expect(table.locator("td:first-child")).to_have_text(pairs[0][0])
     expect(estimate).to_have_text("20.00%")
     expect(page.locator("#score")).to_have_text(score)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")

@@ -214,9 +214,12 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
 #mix-weights > summary {min-height: 44px}
 #mix-weights[open] {padding-bottom: 0}
 #mix-weights > :not(summary) {max-width: 640px; margin-inline: auto; text-align: center}
-#mix-weights .lab-choices {max-width: 300px; margin-block: 12px 8px; gap: 6px}
-#mix-weights button {font-size: 14px; background: transparent}
+#mix-weights .lab-choices {max-width: 366px; margin-block: 12px 8px; gap: 6px}
+#mix-weights button {font-size: 14px; background: transparent; padding-inline: 4px}
 #mix-weights button[aria-pressed=true] {border-color: var(--accent); color: var(--accent); background: var(--raised)}
+#mix-weights label {display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 14px; margin-block: 12px}
+#mix-fee {background: var(--paper); color: var(--ink); font: 16px var(--sans); font-variant-numeric: tabular-nums;
+  min-height: 44px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px}
 #mix-comparison table {table-layout: fixed; margin-bottom: 12px}
 #mix-comparison :is(th,td) {text-align: center; padding: 7px 1px}
 #mix-comparison th {line-height: 1.25; font-size: 13px; color: var(--muted); overflow-wrap: anywhere}
@@ -227,10 +230,12 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
   content: ""; position: absolute; inset: auto auto 6px 0; width: 100%; border-bottom: 4px solid var(--line);
 }
 #mix-comparison tr:first-child td::after {width: var(--portion); border-color: currentColor}
+#mix-comparison .turnover tr:first-child td::before {display: none}
 #mix-comparison tr:first-child td:first-child::after {left: auto; right: 0}
 #mix-comparison tr > :last-child {color: var(--accent)}
 #mix-comparison tr:last-child td {font-weight: 700}
 #mix-weights :is(summary,p,small) {text-wrap: balance}
+#mix-weights > small span {display: inline-block}
 #mix-weights > small {font-size: 13px}
 #mix-weights > a {display: flex; width: fit-content}
 @media (forced-colors: active) {
@@ -241,7 +246,7 @@ body, figure, h1, h2, p, dl, dd {margin: 0}
     -webkit-tap-highlight-color: transparent;
   }
   #mix-weights button[aria-pressed=true] {text-decoration: underline}
-  #mix-weights button:focus-visible {outline-color: Highlight}
+  #mix-weights :is(button,select):focus-visible {outline-color: Highlight}
   #mix-weights button:active, #mix-weights > summary:active {outline: 2px solid Highlight; outline-offset: -4px}
   #mix-weights > summary {-webkit-tap-highlight-color: transparent}
 }

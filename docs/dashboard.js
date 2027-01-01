@@ -1307,14 +1307,104 @@ function renderVolatility(m,validation,health){
   }
 }
 
-function renderPrediction(m,study,validation){
+function receiptStats(items,css){
+  const list=make("dl","");
+  list.className=css;
+  for(const [title,value] of items){
+    const group=make("div","");
+    group.append(make("dt",title),make("dd",String(value)));
+    list.append(group);
+  }
+  return list;
+}
+function hasSettlement(row){
+  return num(row.return_pct) && Date.parse(row.entry_date)<Date.parse(row.end_date) &&
+    Date.parse(row.end_date)<=Date.parse(row.settled_at);
+}
+function receiptDate(entries,zone){
+  const lookup=make("div","");
+  lookup.className="receipt-date";
+  const label=make("label",t("Signal date","訊號日")), select=make("select","");
+  label.prepend(icon("calendar"));
+  select.id="signal-day";
+  label.htmlFor=select.id;
+  for(const day of Object.keys(entries).sort().reverse())select.add(new Option(day,day));
+  const info=make("div","");
+  info.setAttribute("aria-live","polite");
+  info.setAttribute("aria-atomic","true");
+  function inspect(){
+    const row=entries[select.value];
+    const at=make("time",marketTime(row.recorded_at,zone));
+    at.dateTime=row.recorded_at;
+    at.title=row.recorded_at;
+    const received=make("small",t("Recorded ","收件時間 "));
+    received.append(at);
+    const result=hasSettlement(row)?
+      row.entry_date+" – "+row.end_date+" · "+percent(row.return_pct):
+      t("20-session return pending","20 日報酬待確認");
+    info.replaceChildren(received,make("p",result));
+  }
+  select.addEventListener("change",inspect);
+  inspect();
+  lookup.append(label,select,info);
+  return lookup;
+}
+function forwardCheck(m,validation){
+  const entries=validation?.forward?.[key];
+  if(!entries || typeof entries!=="object" || Array.isArray(entries))return;
+  const view=make("div","");
+  view.id="prediction-live";
+  const rows=Object.values(entries);
+  if(rows.some(row=>!row?.recorded_at || !Number.isFinite(Date.parse(row.recorded_at))))return;
+  const settled=rows.filter(hasSettlement);
+  const models=["history","price","heat"];
+  const paired=settled.filter(row=>models.every(k=>num(row.estimates?.[k])));
+  view.append(receiptStats([
+    [t("Received","已收件"),rows.length],
+    [t("Settled","已結算"),settled.length],
+    [t("Matched","可比較"),paired.length]
+  ],"receipt-counts"));
+  if(paired.length){
+    const mae=k=>(paired.reduce((sum,row)=>sum+Math.abs(row.return_pct-row.estimates[k]),0)/paired.length).toFixed(2);
+    view.append(make("p",t("Mean absolute error in pp. Lower is better.","平均絕對誤差（百分點），愈小愈好。")),
+      receiptStats([[t("History","歷史"),mae("history")],[t("Price","價格"),mae("price")],
+        [t("With heat","加入熱度"),mae("heat")]],"receipt-errors"));
+  }else if(settled.length){
+    view.append(make("p",t("No settled date has all three estimates.","尚無同時具備三種預估的結算日。")));
+  }
+  if(rows.length)view.append(receiptDate(entries,m.source?.timezone||"UTC"));
+  else view.append(make("p",t("No scores recorded before the next open yet.","還沒有收到符合時限的分數。")));
+  // A provisional close and its verified replacement can share a signal date.
+  const skipped=Object.keys(validation.excluded_forward?.[key]||{}).sort();
+  if(skipped.length){
+    const missing=skipped.filter(day=>!Object.hasOwn(entries,day));
+    const note=make("details","");
+    note.id="receipt-exclusions";
+    const title=t("Provisional closes · "+missing.length+" of "+skipped.length+" unverified",
+      "暫報共 "+skipped.length+" 天，"+missing.length+" 天未確認");
+    note.append(make("summary",title),make("small",missing.length?
+      t("Provisional closes excluded. Still unverified on these dates.","不採用暫報收盤價。下列日期仍無確認版本。"):
+      t("Each provisional close was replaced by a verified record.","暫報都已有確認版本，不重複計算。")));
+    if(missing.length)note.append(make("p",missing.join(", ")));
+    view.append(note);
+  }
+  const since=validation.start?t("Since "+validation.start+". ","自 "+validation.start+" 起，"):"";
+  view.append(make("small",since+t(
+    "Scores are recorded before the next open. Returns start at the next close. Return windows can overlap.",
+    "只計下次開盤前收到的分數。報酬從下次收盤起算，期間可能重疊。")));
+  if(paired.length)view.append(make("small",t("Matched dates have a return and all three estimates.",
+    "可比較的日期都有結算報酬和三種預估。")));
+  return {view,verdict:t(settled.length+" settled","已結算 "+settled.length+" 筆")};
+}
+function predictionHistory(m,study,validation){
   if(!study || study.calibration!==m.calibration?.sha256 || !Number.isInteger(study.n))return;
   const {ic,ic_ci95:icCI,low_minus_high_pp:spread,spread_ci95_pp:spreadCI}=study;
   if(![icCI,spreadCI].every(ci=>Array.isArray(ci) && ci.length===2 && ci.every(num)) || !num(ic) || !num(spread))return;
   const signed=(x,n)=>(x>0?"+":"")+x.toFixed(n);
   const range=(ci,n)=>ci.map(x=>signed(x,n)).join(" … ");
-  const box=byId("comparison");
-  byId("verdict").textContent=spreadCI[0]<=0 && spreadCI[1]>=0?t("Inconclusive","證據不足"):t("View results","查看結果");
+  const box=make("div","");
+  box.id="prediction-history";
+  const verdict=spreadCI[0]<=0 && spreadCI[1]>=0?t("Inconclusive","證據不足"):t("View results","查看結果");
   const n=study.n.toLocaleString(zh?"zh-TW":"en");
   box.replaceChildren(make("strong",t("Do lower scores precede higher returns?","低分之後，報酬比較高嗎？")),
     make("p",t("We compared the average 20-session returns after the lowest and highest 20% of scores. Returns start at the next close.",
@@ -1329,7 +1419,6 @@ function renderPrediction(m,study,validation){
     n+" dates, Jan 2022 to 10 Sep 2026. Replayed with the current formula. Quarterly cutoffs use only completed past returns. Overlapping windows, 1,600 resamples in 42-session blocks. Chart returns start at the selected close.",
     "2022 年 1 月至 2026 年 9 月 10 日，共 "+n+" 個訊號日。用現行公式回算，每季只依先前已到期的紀錄分組。報酬期間重疊，以 42 個交易日為一組重抽 1,600 次。走勢圖從所選日收盤起算。")));
   if(validation){
-    const entries=Object.values(validation.forward?.[key]||{});
     const extra=validation.heat?.markets?.[key]?.audit;
     if(extra){
       box.append(make("strong",t("Does heat add to trend and volatility?","已知漲跌與波動，熱度還有幫助嗎？")),
@@ -1338,20 +1427,6 @@ function renderPrediction(m,study,validation){
         make("small",t("Adding heat can increase error. Negative values mean worse performance.",
           "改善量為負，代表加入熱度後誤差變大。")));
     }
-    const settled=entries.filter(row=>num(row.return_pct)).length;
-    const status=t("Forward check · ","前瞻追蹤 · ")+settled+" / "+entries.length+t(" settled"," 筆已到期");
-    box.append(make("strong",status));
-    const withdrawn=Object.keys(validation.excluded_forward?.[key]||{}).length;
-    if(withdrawn)box.append(make("small",t(withdrawn+" unconfirmed closes excluded from the forward check.",
-      "已排除 "+withdrawn+" 筆未確認的收盤報價。")));
-    const scored=entries.filter(row=>num(row.return_pct) && ["price","heat","history"].every(k=>num(row.estimates?.[k])));
-    if(scored.length){
-      const error=k=>scored.reduce((sum,row)=>sum+Math.abs(row.return_pct-row.estimates[k]),0)/scored.length;
-      box.append(make("p",t("Live mean absolute error (pp) · price / with heat ","前瞻平均絕對誤差（百分點）· 價格 / 加入熱度 ")+
-        error("price").toFixed(2)+" / "+error("heat").toFixed(2)));
-    }
-    box.append(make("p",t("Starting "+validation.start+", we record each score before the next open. Recalculated scores are excluded.",
-      "從 "+validation.start+" 起，在下一次開盤前記下分數。事後重算的分數不計入。")));
     const comparison=validation.comparison?.markets?.[key];
     const error=comparison?.mae;
     if(num(error?.scaled) && num(error?.baseline) && Array.isArray(error.ci95_pp) && error.ci95_pp.length===2 && error.ci95_pp.every(num)){
@@ -1363,7 +1438,49 @@ function renderPrediction(m,study,validation){
     }
     box.append(make("small",t("Price heat is not a probability or a trading recommendation.","價格熱度無法直接換算成上漲機率，也不代表買賣建議。")));
   }
-  byId("prediction").hidden=false;
+  return {view:box,verdict};
+}
+function renderPrediction(m,study,validation){
+  const live=forwardCheck(m,validation), past=predictionHistory(m,study,validation);
+  const box=byId("comparison"), verdict=byId("verdict"), section=byId("prediction");
+  box.replaceChildren();
+  verdict.textContent="";
+  section.hidden=!live && !past;
+  if(section.hidden)return;
+  if(live && past){
+    const actions=make("div","");
+    actions.className="prediction-views";
+    actions.setAttribute("role","group");
+    actions.setAttribute("aria-label",t("Return evidence","報酬檢驗方式"));
+    const choices=[live,past];
+    const buttons=choices.map(({view},i)=>{
+      const label=i?t("Backtest","歷史回測"):t("Forward check","前瞻追蹤");
+      const button=make("button",label);
+      button.type="button";
+      button.setAttribute("aria-controls",view.id);
+      button.addEventListener("click",()=>show(i));
+      return button;
+    });
+    function show(selected){
+      choices.forEach(({view},i)=>{
+        view.hidden=i!==selected;
+        buttons[i].setAttribute("aria-pressed",String(i===selected));
+      });
+      verdict.textContent=choices[selected].verdict;
+    }
+    actions.append(...buttons);
+    box.append(actions,live.view,past.view);
+    show(0);
+  }else{
+    const only=live||past;
+    if(validation && !live)box.append(make("small",t("Forward records unavailable.","前瞻資料暫缺。")));
+    verdict.textContent=only.verdict;
+    box.append(only.view);
+  }
+  if(location.hash==="#prediction"){
+    section.open=true;
+    section.scrollIntoView({block:"start"});
+  }
 }
 function setupDownloads(m,extension,releaseDir,version){
   const observations=safeAssetName(extension?.observations_csv), candidateBundle=safeAssetName(extension?.bundle), bundle=candidateBundle?.toLowerCase().endsWith(".zip")?candidateBundle:null;

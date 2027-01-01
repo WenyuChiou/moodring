@@ -391,6 +391,91 @@ def check_risk_and_costs(page, research, market, timely):
     page.locator("#news-study summary").click()
 
 
+def check_receipt_counts(page):
+    # Synthetic rows use a detached view. No published score or DOM node is replaced.
+    result = page.evaluate("""() => {
+        const row = {recorded_at:'2025-03-03T22:00Z', entry_date:'2025-03-04', end_date:'2025-04-01',
+            settled_at:'2025-04-01T22:00Z', return_pct:0, estimates:{history:0, price:-0.5, heat:1}};
+        function summary(sample) {
+            const forward = {[key]:{'2025-03-03':sample}};
+            const {view} = forwardCheck({source:{timezone:'UTC'}}, {forward});
+            return {
+                counts: Array.from(view.querySelectorAll('.receipt-counts dd'), el => el.textContent),
+                errors: Array.from(view.querySelectorAll('.receipt-errors dd'), el => el.textContent),
+                incomplete: view.textContent.includes('undefined')
+            };
+        }
+        return [summary(row), summary({...row, end_date:null}), summary({...row, estimates:null})];
+    }""")
+    assert result == [
+        {"counts": ["1", "1", "1"], "errors": ["0.00", "0.50", "1.00"], "incomplete": False},
+        {"counts": ["1", "0", "0"], "errors": [], "incomplete": False},
+        {"counts": ["1", "1", "0"], "errors": [], "incomplete": False},
+    ]
+
+
+def check_prediction(page, market, study, research, mobile):
+    header = page.locator("#prediction > summary")
+    header.click()
+    panel = page.locator("#comparison")
+    history = panel.locator("#prediction-history")
+    entries = research.get("forward", {}).get(market)
+    if entries is not None:
+        if market == "tw":
+            check_receipt_counts(page)
+        live = panel.locator("#prediction-live")
+        expect(live).to_be_visible()
+        expect(history).to_be_hidden()
+        expect(panel).to_contain_text("前瞻追蹤" if mobile else "Forward check")
+        settled = [
+            row for row in entries.values() if row.get("return_pct") is not None
+            and all(row.get(k) for k in ("entry_date", "end_date", "settled_at"))
+        ]
+        paired = [
+            row for row in settled
+            if all((row.get("estimates") or {}).get(k) is not None for k in ("history", "price", "heat"))
+        ]
+        expect(live.locator(".receipt-counts dd")).to_have_text(
+            [str(len(group)) for group in (entries, settled, paired)]
+        )
+        if entries:
+            day = live.get_by_role("combobox", name="訊號日" if mobile else "Signal date")
+            expect(day).to_have_value(max(entries))
+            for selected in (max(entries), min(entries)):
+                day.select_option(selected)
+                expect(live.locator("time")).to_have_attribute("datetime", entries[selected]["recorded_at"])
+        excluded = research.get("excluded_forward", {}).get(market, {})
+        if excluded:
+            details = live.locator("#receipt-exclusions")
+            missing = sorted(set(excluded) - entries.keys())
+            toggle = details.locator("summary")
+            message = (f"暫報共 {len(excluded)} 天，{len(missing)} 天未確認" if mobile else
+                       f"Provisional closes · {len(missing)} of {len(excluded)} unverified")
+            expect(toggle).to_have_text(message)
+            toggle.click()
+            if missing:
+                expect(details.locator("p")).to_have_text(", ".join(missing))
+            else:
+                expect(details.locator("p")).to_have_count(0)
+            toggle.click()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        panel.locator('[aria-controls="prediction-history"]').click()
+        expect(live).to_be_hidden()
+    expect(history).to_be_visible()
+    expect(history).to_contain_text(f"{study['ic']:+.3f}")
+    expect(history).to_contain_text(f"{study['n']:,}")
+    if research:
+        expected = research["comparison"]["markets"][market]["mae"]["scaled"]
+        expect(history).to_contain_text(f"{expected:.2f}")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    if entries is not None:
+        panel.locator('[aria-controls="prediction-live"]').click()
+        expect(live).to_be_visible()
+        if entries:
+            expect(day).to_have_value(min(entries))
+    header.click()
+
+
 def exercise(browser, base, site, evidence, *, mobile):
     context = browser.new_context(viewport=dict(width=390, height=844) if mobile else dict(width=1440, height=900),
                                   is_mobile=mobile, has_touch=mobile, accept_downloads=True, reduced_motion="reduce")
@@ -516,15 +601,7 @@ def exercise(browser, base, site, evidence, *, mobile):
                         expect(page.locator("#metadata")).to_contain_text(f"{day} · {row['score']:.1f} · {label}")
                 page.locator("#observation-details > summary").click()
         if market in studies and studies[market]["calibration"] == latest_market["calibration"]["sha256"]:
-            page.locator("#prediction > summary").click()
-            expect(page.locator("#comparison")).to_contain_text(f"{studies[market]['ic']:+.3f}")
-            expect(page.locator("#comparison")).to_contain_text(f"{studies[market]['n']:,}")
-            if research:
-                expect(page.locator("#comparison")).to_contain_text("前瞻追蹤" if mobile else "Forward check")
-                expected = research["comparison"]["markets"][market]["mae"]["scaled"]
-                expect(page.locator("#comparison")).to_contain_text(f"{expected:.2f}")
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
-            page.locator("#prediction > summary").click()
+            check_prediction(page, market, studies[market], research, mobile)
         check_risk_and_costs(page, research, market, expected_state in {"verified", "closed", "pending"})
         if "heat" in research:
             report = research["heat"]["markets"][market]

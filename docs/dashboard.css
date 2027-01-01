@@ -352,6 +352,37 @@ h2 {font-size: 17px}
 #comparison {display: grid; gap: 8px; padding-bottom: 6px; font-size: 14px}
 #comparison small {color: var(--muted); font-size: 13px}
 #comparison td:not(:first-child) {white-space: nowrap}
+#comparison > div:not(.prediction-views) {display: grid; gap: 10px; min-width: 0}
+.prediction-views {display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--line)}
+.prediction-views button {
+  min-height: 44px; padding: 6px 0; background: transparent; color: var(--muted);
+  font-size: 15px; border: 0; border-bottom: 2px solid transparent;
+}
+.prediction-views [aria-pressed=true] {color: var(--ink); border-bottom-color: var(--accent); font-weight: 600}
+.receipt-counts, .receipt-errors {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px}
+.receipt-counts > div, .receipt-errors > div {display: flex; flex-direction: column; overflow-wrap: anywhere}
+.receipt-counts dt, .receipt-errors dt {color: var(--muted); font-size: 13px}
+.receipt-counts dd, .receipt-errors dd {font-size: 21px; font-weight: 600; line-height: 1.3}
+.receipt-counts dd {order: -1; font-size: 32px}
+.receipt-date {
+  display: grid; grid-template-columns: auto minmax(0,1fr); gap: 8px 16px;
+  align-items: center; border-top: 1px solid var(--line); padding-top: 12px;
+}
+.receipt-date label {display: inline-flex; align-items: center; gap: 6px}
+.receipt-date label .icon {color: var(--muted)}
+.receipt-date select {
+  min-width: 0; max-width: 100%; min-height: 44px; padding: 6px 8px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 16px var(--sans);
+}
+.receipt-date div {grid-column: 1/-1; overflow-wrap: anywhere}
+.receipt-date time {display: inline-block; max-width: 100%}
+.receipt-date p {margin-top: 4px; font-weight: 600}
+#receipt-exclusions {font-size: 13px}
+#receipt-exclusions summary {color: var(--accent)}
+#receipt-exclusions p {font-variant-numeric: tabular-nums; margin-top: 4px}
+@media (forced-colors: active) {
+  .prediction-views [aria-pressed=true] {border-bottom-color: Highlight; text-decoration: underline}
+}
 #observation-details dl {display: grid; grid-template-columns: minmax(0,max-content) minmax(0,1fr); gap: 5px 12px; font-size: 14px}
 #observation-details dt {color: var(--muted)}
 #observation-details dd {overflow-wrap: anywhere}

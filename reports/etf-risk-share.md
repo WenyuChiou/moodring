@@ -43,7 +43,11 @@
 
 扣除首次建倉後，4,488 次檢查中有 1,429 次不用下單。平均買賣金額比 G 少 53.2%，仍高於等額及固定比重。以單邊費率 0.15% 計，Z 每期比 G 多賺 0.0061 個百分點，普通配對 95% 區間為 −0.0014 至 +0.0133。比等額少賺 0.0053 個百分點，區間為 −0.0464 至 +0.0308。省下費用，報酬差異仍不確定。
 
-五地 ETF 在風險分配、波動和回撤三項都保留 G 相對等額至少八成的改善。單看部分調整，2018 年 11 月 23 日決定的那一期回撤 10.67%，比等額的 10.15% 更深。換成另外五國，回撤只通過 12 項中的 8 項。換成美國九個產業，風險分配的兩種算法各通過 4 項。
+五地 ETF 在風險分配、波動和回撤三項都保留 G 相對等額至少八成的改善。單看部分調整，2018 年 11 月 23 日決定的那一期回撤 10.67%，比等額的 10.15% 更深。換成另外五國，回撤只通過 12 項中的 8 項。換成美國九個產業，風險分配的兩種算法在原門檻下各通過 4 項。
+
+**2027 年 1 月 1 日複核**　五地 ETF 的結果不變。和每期調回目標相比，部分調整的雙邊換手率較低，20 日報酬則沒有明確改善。這次沿用原資料，累計比較增至 237,982 項，機率上界須小於 1 / 9,519,280。
+
+美國九個產業的結果較不穩。檢查能否保留八成分散效果時，未扣均值的算法從 4 項降至 2 項，另有 2 項未定。扣均值後仍通過 4 項。部分調整與等額配置相比，換手率降低的檢查通過 10 項，未達 12 項全過的要求。
 
 ## 分散風險的效果有多穩？
 
@@ -80,3 +84,7 @@ The dashboard compares five US-listed ETFs in USD from 2008 through 2025. The ad
 Fees of 0.15% per side left mean 20-session returns of 0.691% for equal weights, 0.712% for fixed weights and 0.680% for adjusted weights. The adjusted mix spread risk more evenly than either alternative. It did not reliably improve returns or reduce drawdowns relative to fixed weights. The [data table](etf-risk-share.csv) contains historical aggregates only.
 
 The [partial adjustment](etf-rebalance.csv) keeps the same targets. If the largest gap exceeds 2 percentage points, reduce all gaps proportionally until the largest is 1.75 points. Otherwise keep the shares. Average purchases plus sales fell from 7.91% to 3.70% of the portfolio. At 0.15% per side, that saved about $0.63 per $10,000 per period. The mean net return was 0.686%. The paired 95% interval for the change ranged from −0.0014 to +0.0133 percentage points. The evidence supports lower trading costs. A return advantage remains uncertain.
+
+**1 January 2027 update.** We applied a stricter threshold to the same data after the total rose to 237,982 comparisons. The five regional ETFs still showed lower turnover with partial adjustment than with full rebalancing. We found no reliable gain in 20-session returns.
+
+For the nine US sectors, only 2 of 12 checks supported retaining 80% of the improvement in risk sharing, down from 4. Two more were inconclusive. Subtracting the mean before measuring risk contributions left the count at 4 of 12. Against equal weights, the sector funds passed 10 of 12 checks for lower turnover. Our rule requires all 12.

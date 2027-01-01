@@ -22,8 +22,17 @@ class _NoticeCalendar:
         self.base = base
         self.closures = pd.DatetimeIndex(sorted(closures))
 
-    def schedule(self, *args, **kwargs):
-        schedule = self.base.schedule(*args, **kwargs)
+    def schedule(self, start_date, end_date, tz="UTC", start="market_open", end="market_close",
+                 force_special_times=True, *args, **kwargs):
+        schedule = self.base.schedule(start_date, end_date, tz, start, end, force_special_times,
+                                      *args, **kwargs)
+        # KRX delayed only the regular session open for its 2027 opening ceremony.
+        # https://kind.krx.co.kr/external/2026/12/17/000119/20261216003059/99303.htm
+        if self.base.name == "XKRX" and force_special_times is not None and "market_open" in schedule:
+            day = pd.Timestamp("2027-01-04")
+            if day in schedule.index:
+                opening = pd.Timestamp(datetime.combine(day.date(), time(10)), tz="Asia/Seoul")
+                schedule.at[day, "market_open"] = opening.tz_convert(schedule["market_open"].dt.tz)
         return schedule.loc[~schedule.index.normalize().tz_localize(None).isin(self.closures)]
 
     def valid_days(self, *args, **kwargs):

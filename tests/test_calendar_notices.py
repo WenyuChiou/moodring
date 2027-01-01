@@ -24,6 +24,44 @@ def test_announced_closure_changes_calendar_and_public_entry(market, exchange, c
         forward_observations.target_day(market, date.fromisoformat(closed))
 
 
+@pytest.mark.parametrize("tz", ["UTC", "Asia/Seoul", None])
+def test_krx_first_open_2027_only_changes_the_announced_open(tz):
+    calendar = get_calendar("XKRX")
+    legacy = get_calendar("XKRX", legacy=True)
+    start, end = "2026-12-30", "2027-01-05"
+    expected = legacy.schedule(start, end, tz=tz)
+    day = pd.Timestamp("2027-01-04")
+    assert expected.index.strftime("%Y-%m-%d").tolist() == [start, "2027-01-04", end]
+    assert expected.at[day, "market_close"] == pd.Timestamp("2027-01-04T06:30Z").tz_convert(tz)
+    unchanged = expected.copy()
+    expected.at[day, "market_open"] = pd.Timestamp("2027-01-04T01:00Z").tz_convert(tz)
+    for mode in (True, False):
+        actual = calendar.schedule(start, end, tz=tz, force_special_times=mode)
+        pd.testing.assert_frame_equal(actual, expected)
+    regular = legacy.schedule(start, end, tz=tz, force_special_times=None)
+    pd.testing.assert_frame_equal(calendar.schedule(start, end, tz=tz, force_special_times=None), regular)
+    pd.testing.assert_frame_equal(legacy.schedule(start, end, tz=tz), unchanged)
+    close_only = calendar.schedule(start, end, tz=tz, market_times=["market_close"])
+    pd.testing.assert_frame_equal(close_only, unchanged[["market_close"]])
+
+
+@pytest.mark.parametrize("at, on_time", [
+    ("2027-01-04T00:00:00Z", True),
+    ("2027-01-04T00:59:59Z", True),
+    ("2027-01-04T01:00:00Z", False),
+])
+def test_krx_year_end_receipt_uses_the_actual_next_open(at, on_time):
+    from scripts.refresh_moodring_v1 import _session_receipt
+
+    receipt = _session_receipt("kr", {
+        "status": "verified", "observed_date": "2026-12-30", "available_at": at,
+    })
+    assert receipt["next_open_at"] == "2027-01-04T01:00:00Z"
+    assert receipt["before_next_open"] is on_time
+    japan = get_calendar("JPX").schedule("2027-01-04", "2027-01-04")
+    assert japan.iloc[0].market_open == pd.Timestamp("2027-01-04T00:00Z")
+
+
 def test_twse_actual_months_and_exchange_dates_agree():
     from scripts.check_official_sources import parse_twse_json
     root = Path(__file__).resolve().parents[1] / "reports/evidence/hosted/twse"
